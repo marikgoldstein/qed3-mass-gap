@@ -1,0 +1,98 @@
+# The mass gap of the three-dimensional abelian Higgs model
+
+12/21
+
+> Template: the two paragraphs below are a draft for your own wording. The licence (Apache 2.0) is a draft too.
+
+In three Euclidean dimensions the abelian Higgs model (scalar QED in its Higgs phase) is expected to have a mass gap: the gauge field absorbs the massless mode of the scalar field and becomes massive. In the 1980s Bałaban proved the ultraviolet stability of the lattice models, King constructed the continuum and the infinite volume limits, and Bałaban, Imbrie and Jaffe built the renormalisation group meant to give the mass gap; its last steps were announced but never published.
+
+This repository contains a proof that the model has a mass gap when the coupling is small: for a suitable mass counterterm, every continuum limit of the lattice models is reflection positive, its Hamiltonian has a gap above the vacuum, and its Hilbert space contains more than the vacuum. The proof is written as a paper and checked in Lean 4. The only hypotheses of the formal theorem are two printed estimates on propagators of free fields (Bałaban 1982; Bałaban, Imbrie, Jaffe 1985).
+
+It continues our earlier work on the existence of scalar QED in three dimensions: https://github.com/marikgoldstein/scalar-qed-existence
+
+M. Goldstein and A. Guevara
+
+## Contents
+
+- `mass_gap_abelian_higgs_3d_readable.pdf`: the paper (56 pages). Section 1.5 says what is machine-checked; Section 12 gives the names of the formal statements.
+- The Lean 4 proof: the folder `Paper/` follows the paper; `ShipMain.lean` and the folders `ShipBase/`, `GGAP/`, `NewLean/`, `RecB/`, `PJ323E/` are the library (the cluster expansion and the passage to the continuum limit).
+- `LICENSE`: Apache 2.0.
+
+## The formal proof
+
+Lean 4 (v4.35.0-rc2) with Mathlib, pinned in `lean-toolchain`, `lakefile.toml` and `lake-manifest.json`. No other dependency.
+313 files, about 165,100 lines. No `sorry`; the theorems below use the axioms `propext`, `Classical.choice`, `Quot.sound` only.
+
+### Build
+    lake exe cache get
+    lake build
+The build prints the axioms of the main theorems.
+
+### The main theorem (`Paper/PaperMainNT.lean`)
+
+    theorem PaperLean.mainThmNT (hS : LitScalar) (hG : LitGauge) : GoalNT
+
+`GoalNT` (`Paper/PaperNTs.lean`; the objects in it have one definition per file in `GGAP/Goal/`): for all small `delta0` and all large `l` there is a counterterm of the size `C / 5^N` such that
+1. the infinite volume limits of the lattice model exist for every number `N >= N0` of steps,
+2. a continuum limit exists,
+3. every continuum limit is reflection positive,
+4. every continuum limit has a mass gap,
+5. every continuum limit is not empty: for some finite sum `a` of exponentials of the smeared field strength at positive times `S(Theta a . a)` is different from `S(Theta a) S(a)`. So the mass is finite and the Hilbert space is not one-dimensional.
+
+Clause 5 matters. Without it the statement would also hold for a badly chosen counterterm that gives an empty limit with infinite mass; this is proved in `Paper/PaperRtwo.lean` (`main_infinite_mass`, `goal_from_infinite_mass`). The first version of the theorem, without clause 5, is `PaperLean.mainThm : LitScalar -> LitGauge -> Higgs3dCurv.GoalStatement` (`Paper/PaperMain.lean`); it is contained in the new one (`goal_of_goalNT`).
+
+`PaperLean.mainThmSharp : LitScalar -> LitGauge -> R3.GoalSharp` (`Paper/PaperSharp.lean`, `Paper/PaperRthree.lean`) is a sharper form: the numbers `j`, `m`, `C1` depend on `delta0` only, the counterterm is at most `C1 exp(-2 l) / 5^N`, and for EVERY family of infinite volume limits every subsequence has a convergent subsequence, and every limit is invariant under all translations and has the properties 3 to 5. It implies `GoalNT`.
+
+`PaperLean.theoremA : LitScalar -> LitGauge -> TheoremA` (`Paper/PaperNtThmA.lean`) is Theorem A of the paper, the gas expansion of the lattice model, as a theorem of its own. As a statement it is equivalent to a decay of the covariances that is uniform in the lattice spacing (`R3.theoremA_iff_rate`, `Paper/PaperRgas.lean`); the exact formula behind it is `theoremB` with `intThm`.
+
+### The two inputs
+The two hypotheses are printed theorems on LINEAR operators on finite tori (`Paper/PaperFine.lean`, lines 82 to 118). Nothing about the interacting model is assumed.
+| Name | Source | Says |
+|---|---|---|
+| `LitScalar` | Balaban, CMP 85 (1982), Proposition 2.1, (2.25), p. 610, without gauge field (operator (2.22), average (2.11), constants (2.15)); proof in CMP 89 (1983) | the inverse of the lattice Laplacian plus block average term, and its first differences, decay exponentially, uniformly in the lattice spacing and the volume |
+| `LitGauge` | Balaban, Imbrie, Jaffe, CMP 97 (1985), (4.3.1), (4.3.3), (4.4.1), (4.4.2), (7.2.2), (7.2.3); proofs in Balaban, CMP 95 (1984) and 96 (1984) | the same for the minimiser of the curvature energy with given block averages and for the propagator of one step |
+
+In `LitScalar` distances are measured between blocks, in print between points; this changes the constant only.
+
+### What is not claimed
+- That the limit is unique. One counterterm can satisfy all clauses and have two different limits (proved: `R3.goalNT_two_limits`).
+- Which counterterm it is, and how big the mass is. For the same `delta0` and `l` there are witnesses with a gap as large as one likes (proved: `R3.goalNT_any_mass`). In the proof the counterterm is the one for which the coefficient of the mass term at unit scale is 0; the statement does not say so.
+- That the limit is not Gaussian. A Gaussian functional satisfies all clauses on the limit (proved: `R3.gaussian_ok`).
+- Anything about general rotations, about other observables than exponentials of the smeared field strength, or about a Wightman theory.
+- Anything for strong coupling: the theorem is for `delta0 <= 10^(-399)` and `l` large.
+
+The two printed inputs are hypotheses; they are not proved here.
+
+### Where the steps of the paper are
+| Step | Theorem | File in `Paper/` |
+|---|---|---|
+| the model as an integral over a complex field and compact links | `start` | PaperStartProof |
+| the averaging step | `sideEq`, `fibProp` and others | PaperAvProof |
+| Lemma 5.1, choices and components | `structBij`, `famUn` | PaperStrcProof, PaperStrSumProof |
+| Lemma 6.3, the critical configuration | `minAllHol`, `minF4All` | PaperMinProof, PaperMinfProof |
+| Lemma 6.4, irrelevant terms | `irrDecay` | PaperIrrProof |
+| Proposition 6.2, the flow without regions, counterterm | `flowHF` | PaperFlowProof |
+| Lemmas 6.5 and 6.6, the induction with regions | `regThm` | PaperRegSum |
+| Theorem B, the gas formula | `theoremB` | PaperTheoremB |
+| Lemmas 8.1, 8.2, residues and ties | `section6E` | PaperSixE |
+| Lemma 8.3, determinants (proved; the formal main theorem does not use it) | `lemma63` | PaperLemma63 |
+| Lemmas 9.1, 9.2, the energy of the origins and of the labels | `energyOrigins`, `energyFloor` | PaperEnerProof |
+| Lemma 9.6 | `lemma76` | PaperLemma76 |
+| Theorem C, the price of a removed region | `ptThm`, `kepInt`, `thmCThm`, `priceC` | PaperMain, PaperKepIntProof, PaperPriceProof |
+| Lemma 10.1, the conditions of the gas | `goodOfBounds` | PaperGoodOfBounds |
+| Theorem A and the mass gap | `theoremA`, `gap_of_theoremA`, `mainThm` | PaperNtThmA, PaperAsm, PaperMain |
+| the limit is not empty (Section 11): statements | `GoalNT`, `NonTriv` and the pieces A to E | PaperNTs |
+| a function of the averaged links in the exact formula | `intSumU` | PaperNtA, PaperNtB, PaperNtC |
+| partition functions up to exp(small volume), one free link, the tilt | `gasBulk`, `unitBulk`, `freeLabel`, `unitTilt` | PaperNtGas, PaperNtUnit, PaperNtFree, PaperNtT |
+| the averaged links and the averaged curvature | `avgLow`, `avgForm`, `avgShift` | PaperNtAvg, PaperNtForm, PaperNtMdl |
+| the fluctuation of one smeared curvature, uniformly in the lattice spacing | `uniformNT` | PaperNtF, PaperNtG, PaperNtU |
+| from the lattice to the limit | `srcCont`, `srcDeriv`, `srcLow`, `limNT` | PaperNtCont, PaperNtDer, PaperNtLow, PaperNtLim |
+| what the statements say and do not say | `R2.main_infinite_mass`, `R3.finite_mass`, `R3.old_witness_excluded`, `R3.goalNT_any_mass`, `R3.goalNT_two_limits`, `R3.gaussian_ok`, `R3.theoremA_iff_rate` | PaperRtwo, PaperRthree, PaperRgas |
+
+Some module and theorem names keep older numbers (`PaperLemma76`/`lemma76` is Lemma 9.6, `PaperLemma63`/`lemma63` is Lemma 8.3, `PaperS5` is Sections 7 and 10, `PaperSix`/`section6E` is Section 8); the comments use the numbering of the paper in this repository.
+
+The folder `Paper/` belongs to the paper; the other folders are the library (the cluster expansion and the passage to the continuum limit; see the three theorems in `ShipMain.lean`).
+
+## License
+
+Apache 2.0, see `LICENSE`.
