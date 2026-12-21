@@ -2,7 +2,7 @@ import PaperIndF
 import PaperAvProof
 
 /-!
-# Geometry of the pavings and distances (prover L33)
+# Geometry of the pavings and distances
 
 Proofs of `PavEx`, `GeoDist`, `FamUnion` (module `PaperPavF`) and of `Geo1`, `Geo2` (module `PaperIndF`).
 -/

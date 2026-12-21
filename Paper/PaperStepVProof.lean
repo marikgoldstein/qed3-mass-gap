@@ -4,7 +4,7 @@ import PaperStepWProof
 import PaperStepYProof
 
 /-!
-# Proofs of `PartsMeas`, `NBFin`, `StepIntegralV` (prover L38, 12-21)
+# Proofs of `PartsMeas`, `NBFin`, `StepIntegralV`
 
 `PartsMeas` : a dense sequence in the unit ball of the norm (finitely many values of the parameters), for every element fixed parts; for `y` the first element of the sequence that is close to `F y / b y`; the remainder reads all
 parameters and is small against the largest weight. `NBFin` : compactness, with an ultrafilter on the finite sets of values. `StepIntegralV` from `StepIntegralY` : for systems with finitely many values by measurable parts of every

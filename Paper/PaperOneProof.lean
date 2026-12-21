@@ -2,7 +2,7 @@ import PaperOne
 import PaperPolyProof
 
 /-!
-# Proof of the one-point theorem `OnePoint` (prover L10, 12-21)
+# Proof of the one-point theorem `OnePoint`
 
 From `TruncBound` and `TruncLinear` (hypotheses of `onePoint`); the calculus of the norms, the merging lemma and the ratio of partition functions come from `PaperPolyProof`.
 A clusters and regrouping, B, C sums over trees, D, E the merging number of a polymer, F, G, H the norm of the activity of a polymer, I numerator and denominator, J, K assembly.

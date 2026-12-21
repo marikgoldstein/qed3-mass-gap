@@ -4,7 +4,7 @@ import PaperOneProof
 import PaperEngProof
 
 /-!
-# Proof of `StepIntegralY` (prover L37, 12-21)
+# Proof of `StepIntegralY`
 
 The integral of one step for vertices whose parts have bounds that depend on the field. The proof is that of `StepIntegralW`; new is only what sees the parts of the vertices.
 A  the one-point theorem for pieces with bounds `β p T y` of the parts, `∑_T wt T * β p T y ≤ g p y` at one cube of the support, for every field `y` (`OKY`, `onePointY`): the sum over the choices of the

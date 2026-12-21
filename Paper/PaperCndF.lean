@@ -5,7 +5,7 @@ import PaperStrc
 # The conditions of the elements, the labels relative to the centre, and «cutoffs imply windows» (T1, T2)
 
 An element of a step is a fine site, a coarse site, a fine bond or a fine plaquette. The condition of an element says that its part of the energy is not large: thresholds `t` for the scaled potential, the residual of the average, the covariant difference, the curvature. `CutWin` : if all conditions hold near a block with the threshold `t`, then the data of the next height are regular there, the labels
-relative to the centre are at most `Cw t`, and the conditions of the next height hold with `Cw t`; `Cw` does not depend on the radius `s` of the ball of the centre. (Replaces `PaperCond`, `PaperCnd`: the condition `sqrt e t² ≤ 1` was missing.)
+relative to the centre are at most `Cw t`, and the conditions of the next height hold with `Cw t`; `Cw` does not depend on the radius `s` of the ball of the centre.
 -/
 
 set_option autoImplicit false

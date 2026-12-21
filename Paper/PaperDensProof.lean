@@ -3,7 +3,7 @@ import PaperSwiProof
 import PaperLawProof
 
 /-!
-# The densities of a step with removed regions (L8) (prover L47)
+# The densities of a step with removed regions (L8)
 
 - `densReg1 (hFo : FormFl) (hSh : ShiftBd) (hGr : GradBd) : DensReg1` : the first part (proved).
 - `densFold : DensFold` : the hole-free densities at a reference and at the critical configuration of the folded data (proved, no hypothesis).

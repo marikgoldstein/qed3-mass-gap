@@ -2,7 +2,7 @@ import PaperDensProof
 import PaperShfProof
 
 /-!
-# `nearCmp : NearCmp` (prover L47c): near the site `x₁` the form and the rest of a step with regions agree with those of the hole-free side
+# `nearCmp : NearCmp`: near the site `x₁` the form and the rest of a step with regions agree with those of the hole-free side
 
 Reading guide. `x₁` is not over `W c`, `c ∈ J`, and far from the regions of `K₁`; `F` is the reference around the block of `x₁`.
 * Part A: a local function of any rate at the displaced reference in the labels of the step (`Pg`) against the same function at the folded data of the step (`ShQ.Ph`): `PgPh` (one system, labels in discs), `Ph_realg` (the real labels), from `compar`.

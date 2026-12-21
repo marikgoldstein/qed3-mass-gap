@@ -4,7 +4,7 @@ import PaperTruncProof
 import PaperPolyProof
 
 /-!
-# Proof of `StepIntegralW` and `DensCov` (prover L11, 12-21)
+# Proof of `StepIntegralW` and `DensCov`
 
 A  the inverse of a form of the class decays (Combes-Thomas); B  exponential and second moment of a Gaussian; C  the parts of `exp h - 1`;
 D  the system with one more parameter, a switch of large weight, and limits in the norms; E  integrals over the mass in the norms (Riemann sums);

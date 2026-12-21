@@ -9,7 +9,6 @@ import PaperNtDer
 `X = ∑ wXP ω`, the average of the curvature, has a second moment `≥ c₁` in all large boxes (`FlucAt`). Its weights are a product of two tents on `[0, 2]` and a slab.
 With `ψ = α τ(·/δ₀)`, `τ` a smooth function close to the tent (`smooth_tent`), `α² = s/√δ₀³`, and a plateau `χ` with short ends, `Φ(tsrc χ ψ) = s Y`, `Y = ∑ bb ω` (`cof_psi`), and the coefficients of `Y` are close to `wXP` in `ℓ²`, uniformly in the level and in the box (`dd_sq`), by counting lattice points in intervals.
 So `E Y² ≥ c₁/4` (`second`), and the Gaussian bounds of the moments give `E Y = 0`, `E Y² ≤ 800`, `E Y⁴ ≤ 12 · 800²`. Taylor's formula (`exp_three`) gives `|E exp(i s Y)| ≤ 1 - s² c₁/8 + 2 s³ (K + Q)` (`char_low`), which is `≤ 1 - s² c₁/16` for one small `s`.
-Sections up to `char_low`: prover N2. The measure of the torus and the assembly: prover N3.
 -/
 
 set_option autoImplicit false

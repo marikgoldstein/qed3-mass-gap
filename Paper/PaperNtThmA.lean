@@ -162,7 +162,7 @@ theorem theoremA (hS : LitScalar) (hG : LitGauge) : TheoremA := by
   obtain ⟨ℓmin, hℓ⟩ := hU τ hτ
   exact ⟨ℓmin, fun ℓ h => hG δ₀ hδ ℓ j (hℓ ℓ h)⟩
 
-/-- Theorem A gives the mass gap (the shipped library: Section 2 and Appendices A and B of the paper). -/
+/-- Theorem A gives the mass gap (the library: Section 2 and Appendices A and B of the paper). -/
 theorem gap_of_theoremA (h : TheoremA) : Higgs3dCurv.GoalStatement := by
   obtain ⟨δbar, h0, h1, H⟩ := h
   exact ShipMain.continuum_mass_gap_of_gas_expansion δbar h0 h1 H

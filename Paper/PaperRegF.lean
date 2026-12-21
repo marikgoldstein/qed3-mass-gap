@@ -4,7 +4,7 @@ import PaperStrcProof
 /-!
 # The functions with removed regions
 
-Replaces `PaperReg`, `PaperRegi`. For a finite family `σ` of structures (a set of separated components) the energies `mS`, the interactions `WS` and the terms `tS` that were taken out are defined by recursion from the finest level, as explicit functions of the configuration `y` of the lattice of height `h` and of the held labels `w`. One step: the centre (`Par.cnf`); the shift `shf`, a linear
+For a finite family `σ` of structures (a set of separated components) the energies `mS`, the interactions `WS` and the terms `tS` that were taken out are defined by recursion from the finest level, as explicit functions of the configuration `y` of the lattice of height `h` and of the held labels `w`. One step: the centre (`Par.cnf`); the shift `shf`, a linear
 response near every region, from first and second derivatives of HOLE-FREE local energies `eL` (exactly gauge invariant, so that all functions are exactly covariant); the integrand `wgS` in the live labels (dead labels are dummies with a Gaussian weight); the densities `dnS` of the integrand (mass formula `densF`); the rearranged relevant part with its boundary term. `GG` : the integral
 over the live labels of all steps.
 -/

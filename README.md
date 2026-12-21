@@ -6,7 +6,7 @@
 
 In three Euclidean dimensions the abelian Higgs model (scalar QED in its Higgs phase) is expected to have a mass gap: the gauge field absorbs the massless mode of the scalar field and becomes massive. In the 1980s Bałaban proved the ultraviolet stability of the lattice models, King constructed the continuum and the infinite volume limits, and Bałaban, Imbrie and Jaffe built the renormalisation group meant to give the mass gap; its last steps were announced but never published.
 
-This repository contains a proof that the model has a mass gap when the coupling is small: for a suitable mass counterterm, every continuum limit of the lattice models is reflection positive, its Hamiltonian has a gap above the vacuum, and its Hilbert space contains more than the vacuum. The proof is written as a paper and checked in Lean 4. The only hypotheses of the formal theorem are two printed estimates on propagators of free fields (Bałaban 1982; Bałaban, Imbrie, Jaffe 1985).
+This repository contains a proof that the model has a mass gap when the coupling is small: for a suitable mass counterterm, every continuum limit of the lattice models is reflection positive, its Hamiltonian has a gap above the vacuum, its Hilbert space contains more than the vacuum, and it is not a free field (a truncated four-point function of the curvature at different times is positive). The proof is written as a paper and checked in Lean 4. The only hypotheses of the formal theorem are two printed estimates on propagators of free fields (Bałaban 1982; Bałaban, Imbrie, Jaffe 1985).
 
 It continues our earlier work on the existence of scalar QED in three dimensions: https://github.com/marikgoldstein/scalar-qed-existence
 
@@ -14,30 +14,36 @@ M. Goldstein and A. Guevara
 
 ## Contents
 
-- `mass_gap_abelian_higgs_3d_readable.pdf`: the paper (56 pages). Section 1.5 says what is machine-checked; Section 12 gives the names of the formal statements.
+- `mass_gap_abelian_higgs_3d_readable.pdf`: the paper (64 pages). Section 1.5 says what is machine-checked; Section 13 gives the names of the formal statements.
 - The Lean 4 proof: the folder `Paper/` follows the paper; `ShipMain.lean` and the folders `ShipBase/`, `GGAP/`, `NewLean/`, `RecB/`, `PJ323E/` are the library (the cluster expansion and the passage to the continuum limit).
 - `LICENSE`: Apache 2.0.
 
 ## The formal proof
 
 Lean 4 (v4.35.0-rc2) with Mathlib, pinned in `lean-toolchain`, `lakefile.toml` and `lake-manifest.json`. No other dependency.
-313 files, about 165,100 lines. No `sorry`; the theorems below use the axioms `propext`, `Classical.choice`, `Quot.sound` only.
+341 files, about 180,200 lines. No `sorry`; the theorems below use the axioms `propext`, `Classical.choice`, `Quot.sound` only.
 
 ### Build
     lake exe cache get
     lake build
 The build prints the axioms of the main theorems.
 
-### The main theorem (`Paper/PaperMainNT.lean`)
+### The main theorem (`Paper/PaperMainSep.lean`)
 
-    theorem PaperLean.mainThmNT (hS : LitScalar) (hG : LitGauge) : GoalNT
+    theorem PaperLean.mainThmSep (hS : LitScalar) (hG : LitGauge) : R6.GoalInt
 
-`GoalNT` (`Paper/PaperNTs.lean`; the objects in it have one definition per file in `GGAP/Goal/`): for all small `delta0` and all large `l` there is a counterterm of the size `C / 5^N` such that
+`R6.GoalInt` (`Paper/PaperRsix.lean`; the objects in it have one definition per file in `GGAP/Goal/`): for all small `delta0` and all large `l` there is a counterterm of the size `C / 5^N` such that
 1. the infinite volume limits of the lattice model exist for every number `N >= N0` of steps,
 2. a continuum limit exists,
 3. every continuum limit is reflection positive,
 4. every continuum limit has a mass gap,
-5. every continuum limit is not empty: for some finite sum `a` of exponentials of the smeared field strength at positive times `S(Theta a . a)` is different from `S(Theta a) S(a)`. So the mass is finite and the Hilbert space is not one-dimensional.
+5. every continuum limit is not empty: for some finite sum `a` of exponentials of the smeared field strength at positive times `S(Theta a . a)` is different from `S(Theta a) S(a)`. So the mass is finite and the Hilbert space is not one-dimensional,
+6. for every continuum limit the fourth cumulant is positive for some test source `g`: `<Phi(g)^4> > 3 <Phi(g)^2>^2` (`R6.Kur`, in plain words `R6.kur_iff`),
+7. for every continuum limit there are four test sources in four disjoint, consecutive time slabs with a positive truncated four-point function: `<x0 x1 x2 x3> - <x0 x1><x2 x3> - <x0 x2><x1 x3> - <x0 x3><x1 x2> > 0` (`R6.SepKur`). So the limit is not a free field, also not at separated points.
+
+Clause 7 matters. Without it a free field plus an independent noise at coinciding points would satisfy all the others; this is proved (`R6.contact_ok`, `R6.contact_free`, `R6.contact_not_sep`). Clause 7 fails for every functional that is free at different times (`R6.not_sep_of_free`).
+
+`PaperLean.mainThmNG : LitScalar -> LitGauge -> GoalNG` (`Paper/PaperMainNG.lean`, `Paper/PaperNGs.lean`) is the weaker form with «for some source the smeared field does not have a normal law» in place of clauses 6 and 7; it is contained in the new one (`goalNG_of_goalInt`). The theorem without clauses 6 and 7 is `PaperLean.mainThmNT : LitScalar -> LitGauge -> GoalNT` (`Paper/PaperMainNT.lean`); it is contained in both (`mainThmNT_of_NG`).
 
 Clause 5 matters. Without it the statement would also hold for a badly chosen counterterm that gives an empty limit with infinite mass; this is proved in `Paper/PaperRtwo.lean` (`main_infinite_mass`, `goal_from_infinite_mass`). The first version of the theorem, without clause 5, is `PaperLean.mainThm : LitScalar -> LitGauge -> Higgs3dCurv.GoalStatement` (`Paper/PaperMain.lean`); it is contained in the new one (`goal_of_goalNT`).
 
@@ -55,9 +61,9 @@ The two hypotheses are printed theorems on LINEAR operators on finite tori (`Pap
 In `LitScalar` distances are measured between blocks, in print between points; this changes the constant only.
 
 ### What is not claimed
-- That the limit is unique. One counterterm can satisfy all clauses and have two different limits (proved: `R3.goalNT_two_limits`).
-- Which counterterm it is, and how big the mass is. For the same `delta0` and `l` there are witnesses with a gap as large as one likes (proved: `R3.goalNT_any_mass`). In the proof the counterterm is the one for which the coefficient of the mass term at unit scale is 0; the statement does not say so.
-- That the limit is not Gaussian. A Gaussian functional satisfies all clauses on the limit (proved: `R3.gaussian_ok`).
+- That the limit is unique. For the form without clauses 6 and 7 one counterterm can have two different limits (proved: `R3.goalNT_two_limits`).
+- Which counterterm it is, and how big the mass is. For the form without clauses 6 and 7 there are, for the same `delta0` and `l`, witnesses with a gap as large as one likes (proved: `R3.goalNT_any_mass`). In the proof the counterterm is the one for which the coefficient of the mass term at unit scale is 0; the statement does not say so.
+- That the theory is interacting in the sense of scattering, and how far it is from a free one. (A Wick square of a free field would satisfy clause 7 too. Clauses 3 to 5 alone do not exclude a free field: `R3.gaussian_ok`.)
 - Anything about general rotations, about other observables than exponentials of the smeared field strength, or about a Wightman theory.
 - Anything for strong coupling: the theorem is for `delta0 <= 10^(-399)` and `l` large.
 
@@ -88,6 +94,16 @@ The two printed inputs are hypotheses; they are not proved here.
 | the fluctuation of one smeared curvature, uniformly in the lattice spacing | `uniformNT` | PaperNtF, PaperNtG, PaperNtU |
 | from the lattice to the limit | `srcCont`, `srcDeriv`, `srcLow`, `limNT` | PaperNtCont, PaperNtDer, PaperNtLow, PaperNtLim |
 | what the statements say and do not say | `R2.main_infinite_mass`, `R3.finite_mass`, `R3.old_witness_excluded`, `R3.goalNT_any_mass`, `R3.goalNT_two_limits`, `R3.gaussian_ok`, `R3.theoremA_iff_rate` | PaperRtwo, PaperRthree, PaperRgas |
+| the limit is not Gaussian (Section 12): statements and the reduction to one lattice bound | `GoalNG`, `NonGauss`, `KapX0V`, `goalNG_of_kapV` | PaperNGs, PaperNGm, PaperNGv |
+| the fourth cumulant passes to the limit; the smooth source | `limNG`, `srcNG` | PaperNGLim, PaperNGSrc |
+| from the fourth cumulant to four separated time slabs | `R6.goalSep_of_kapV`, `kapX0V`, `mainThmSep` | PaperRsix, PaperMainSep |
+| the twelve pieces of the lattice bound, and their assembly | `kapX0V_of`, `goalNG_skel` | PaperNGlow, PaperNGSkel |
+| the positive comparison measure; components are rare | `bulkW`, `cmpOf` | PaperNGBulk, PaperNGCmp |
+| the exponent near a plaquette is one smooth function | `nearT`, `l3T` | PaperNGNear, PaperNGTri, PaperNGLthree |
+| its derivatives up to order 4 | `l5T` | PaperNGAna, PaperNGRem, PaperNGFiv, PaperNGLfive |
+| integration by parts in the unit labels: the core inequality | `boxTail`, `boxIBP`, `coreOf` | PaperNGBox, PaperNGCore |
+| the classical fourth order coefficient has a sign, uniformly in the lattice spacing | `l7T` | PaperNGSev |
+| from the averaged plaquette angle to the averaged curvature | `coupleT` | PaperNGCpl |
 
 Some module and theorem names keep older numbers (`PaperLemma76`/`lemma76` is Lemma 9.6, `PaperLemma63`/`lemma63` is Lemma 8.3, `PaperS5` is Sections 7 and 10, `PaperSix`/`section6E` is Section 8); the comments use the numbering of the paper in this repository.
 

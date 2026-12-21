@@ -1,7 +1,7 @@
 import PaperDensProof
 
 /-!
-# The hole-free side of a step (prover L47b)
+# The hole-free side of a step
 
 `holSide : HolSide` (the statement of PaperDensProof, no hypotheses). Helpers in `PaperLean.HsP`:
 - `rM`, `rT` : complex rotations of the scalar labels by `mu exp (-i t phs F)`; `tayR`, `coefR` : the power series of the exponent `OnS.ff` at one cube in the rotated labels and in the parameter `t` (at `t = 0` nothing depends on the family); `ord1R`, `ord2R` : the orders 1 and 2.

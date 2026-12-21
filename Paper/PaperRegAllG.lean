@@ -3,7 +3,7 @@ import PaperIndG
 /-!
 # The induction statement at all heights, for at least one step
 
-`RegAll` of `PaperIndF` contains the case of no step (`N = 0`), where nothing bounds the side `rh 0` from above and the statement at the top is false (prover L50). The last part uses at least one step.
+`RegAll` of `PaperIndF` contains the case of no step (`N = 0`), where nothing bounds the side `rh 0` from above and the statement at the top is false. The last part uses at least one step.
 -/
 
 set_option autoImplicit false
