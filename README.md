@@ -16,7 +16,7 @@ More precisely, for a family of Villain lattice models, we demonstrate and uncon
 - every continuum limit is non-trivial: its Hilbert space contains more than the vacuum;
 - no continuum limit is a free field: a truncated four-point function of the field strength at four different times is positive, and so is the fourth cumulant of a smeared field strength.
 
-Statements 1 and 3 are borrowed from the existence proof but formalized here. The proof holds in a window deep in the Higgs phase, where `e⁴` is small compared with `−m²`, for any fixed ratio `λ/e²`, so that the photon and the Higgs particle can have any ratio of bare masses.
+Statements 1 and 3 are borrowed from the existence proof but formalized here. The proof holds in a window deep in the Higgs phase, where `e⁴` is small compared with `−m²`, for any fixed ratio `λ/e²`.
 
 The precise statements of the theorems are found in `lean/README.md` (`RK.mainThmK`) and in Theorem 1.1 of the paper. For instance, the mass gap statement is:
 
@@ -65,8 +65,8 @@ The whole package is under the Apache License 2.0. `LICENSE` is for the files of
 
 ## Models 
 
-The main arguments were devised through various workflows orchestrating Opus 5.5 and Fable 5.2 agents. The formalization and coding more generally was carried out with the help of Claude (Opus 5.5) , Gemini (Neon, Carbon), Astra (6.2-6.3) models.
+The main arguments were devised through various workflows orchestrating Opus 5.5 and Fable 5.2 agents. The formalization and coding more generally was carried out with the help of Claude (Opus 5.5) , Gemini (Neon, Carbon), Astra (6.2-6.3) and Sol models.
 
 ## Acknowledgements
 
-We thank the Flatiron Institute, the Anthropic AI for Science program and Gemini Academic program for various computing resources. We additionally thank Huehue for initiating the collaboration.
+We thank Ed Witten for insightful comments on the physics of scalar QED and its existence. We acknowledge the support of Flatiron Institute, the Anthropic AI for Science program and Gemini Academic program through computing resources. We additionally thank Huehue for initiating the collaboration.
