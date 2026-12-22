@@ -51,7 +51,7 @@ This repository borrows from two libraries:
 
 *Note: In contrast, the proof manuscript on the existence of the Coulomb phase has NOT been formalized. Please get in touch if you'd like to help!*
 
-## What is not claimed.
+## What is not claimed
 
 - That the continuum limit is unique, or that the limits exist without passing to subsequences (we think this is not hard to prove)
 - how large the mass gap is (we don't know how to address this)
