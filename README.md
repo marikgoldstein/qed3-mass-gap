@@ -40,7 +40,9 @@ M. Goldstein and A. Guevara
 ## Contents
 
 - `paper/`: the paper, `mass_gap_abelian_higgs_3d.pdf`.
-- `lean/`: the proof in Lean 4 (v4.35.0-rc2, with Mathlib): 393 files, about 193,600 lines, no `sorry`, only the axioms `propext`, `Classical.choice` and `Quot.sound`. Build with `cd lean && lake exe cache get && lake build`. `lean/README.md` states the theorem in Lean and maps the paper to the files.
+- `lean/`: the proof in Lean 4 (v4.35.0-rc2, with Mathlib): 393 files, about 193,600 lines, no `sorry`, only the axioms `propext`, `Classical.choice` and `Quot.sound`. To build
+  
+    `cd lean && lake exe cache get && lake build`. 
 
 ## Libraries
 
