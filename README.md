@@ -8,11 +8,11 @@ S(A,\phi)=\int_{\mathbb R^3}\Big[\tfrac14F_{\mu\nu}F_{\mu\nu}+\tfrac12\big\lvert
 
 through the Higgs mechanism. It complements our previous proof of existence of the theory in both the Higgs (m² < 0) and Coulomb (m² > 0) phases, see https://github.com/marikgoldstein/scalar-qed-existence
 
-More precisely, for a family of Villain lattice models, we prove and unconditionally formalize the following: 
+More precisely, for a family of Villain lattice models (also used in the existence proof) we demonstrate and unconditionally formalize the following: 
 
 - they have infinite volume limits, and these have a continuum limit along a subsequence;
-- every continuum limit is reflection positive;
 - every continuum limit has a mass gap `m/δ₀ > 0`;
+- every continuum limit is reflection positive;
 - every continuum limit is non-trivial: its Hilbert space contains more than the vacuum;
 - no continuum limit is a free field: a truncated four-point function of the field strength at four different times is positive, and so is the fourth cumulant of a smeared field strength.
 
