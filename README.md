@@ -28,14 +28,14 @@ def Gap (μ : ℝ) (Z : Source → ℂ) : Prop :=
       ≤ Real.exp (-2 * μ * t) * (Sform Z a a).re * (Sform Z b b).re
 ```
 
-The proof is written as a paper and checked in Lean 4, without hypotheses: the formal proof contains proofs of the two estimates on linear operators that it uses, due to Bałaban (1982) and to Bałaban, Imbrie and Jaffe (1985). Bałaban, Brydges, Imbrie and Jaffe had proven a mass gap on the lattice of spacing one (Ann. Phys. 158, 1984).
+The proof is written as a paper and checked in [Lean 4](https://lean-lang.org/), without hypotheses: the formal proof contains proofs of the two estimates on linear operators that it uses, due to Bałaban (1982) and to Bałaban, Imbrie and Jaffe (1985). Bałaban, Brydges, Imbrie and Jaffe had proven a mass gap on the lattice of spacing one (Ann. Phys. 158, 1984).
 
 M. Goldstein and A. Guevara
 
 ## Contents
 
 - `paper/`: the paper, `mass_gap_abelian_higgs_3d.pdf`.
-- `lean/`: the proof in Lean 4 (v4.35.0-rc2, with Mathlib): 393 files, about 193,600 lines, no `sorry`, only the axioms `propext`, `Classical.choice` and `Quot.sound`. To build
+- `lean/`: the proof in Lean 4 (v4.35.0-rc2, with [Mathlib](https://mathlib.org/)): 393 files, about 193,600 lines, no `sorry`, only the axioms `propext`, `Classical.choice` and `Quot.sound`. To build
   
     `cd lean && lake exe cache get && lake build`. 
 
