@@ -21,7 +21,7 @@ def Gap (μ : ℝ) (Z : Source → ℂ) : Prop :=
 ```
 In particular we study the window
 
-$$0<\delta_0\le\bar\delta,\qquad 0<e\le e_*(\delta_0),\qquad \lambda=e^2/8$$
+$$0 \lt \delta_0 \le \bar\delta,\qquad 0 \lt e \le e_*(\delta_0),\qquad \lambda = e^2/8$$
 
 where `δ₀` is the unit of length, `e` the charge and `λ` the quartic coupling: weak coupling, and the photon and the Higgs particle have the same bare mass. The thresholds `δ̄ ≤ 10⁻³⁹⁹` and `e*(δ₀)` are not computed.
 
