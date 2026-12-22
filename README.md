@@ -30,7 +30,9 @@ The build prints the axioms of the main theorems.
 
 ### The main theorem (`Paper/PaperMainSep.lean`)
 
-    theorem PaperLean.mainThmSep (hS : LitScalar) (hG : LitGauge) : R6.GoalInt
+```lean
+theorem PaperLean.mainThmSep (hS : LitScalar) (hG : LitGauge) : R6.GoalInt
+```
 
 `R6.GoalInt` (`Paper/PaperRsix.lean`; the objects in it have one definition per file in `GGAP/Goal/`): for all small `delta0` and all large `l` there is a counterterm of the size `C / 5^N` such that
 1. the infinite volume limits of the lattice model exist for every number `N >= N0` of steps,
@@ -40,6 +42,42 @@ The build prints the axioms of the main theorems.
 5. every continuum limit is not empty: for some finite sum `a` of exponentials of the smeared field strength at positive times `S(Theta a . a)` is different from `S(Theta a) S(a)`. So the mass is finite and the Hilbert space is not one-dimensional,
 6. for every continuum limit the fourth cumulant is positive for some test source `g`: `<Phi(g)^4> > 3 <Phi(g)^2>^2` (`R6.Kur`, in plain words `R6.kur_iff`),
 7. for every continuum limit there are four test sources in four disjoint, consecutive time slabs with a positive truncated four-point function: `<x0 x1 x2 x3> - <x0 x1><x2 x3> - <x0 x2><x1 x3> - <x0 x3><x1 x2> > 0` (`R6.SepKur`). So the limit is not a free field, also not at separated points.
+
+The statement in Lean (`Paper/PaperRsix.lean`, namespace `R6`; `Source`, `IsTest`, `IsLevelLimit`, `IsContinuumLimit`, `ReflectionPositive` and `Gap` are defined in `GGAP/Goal/`, `NonTriv` in `Paper/PaperNTs.lean`, `tay4` and `cum4` in `Paper/PaperNGs.lean`):
+
+```lean
+def GoalInt : Prop := GoalWith fun _ Z => Kur Z ∧ SepKur Z
+
+def GoalWith (Q : ℝ → (Source → ℂ) → Prop) : Prop :=
+    ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar →
+    ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ →
+    ∃ (N₀ j : ℕ) (C m : ℝ) (δm : ℕ → ℕ → ℝ),
+      0 < j ∧ Even j ∧ 0 < m ∧ (∀ N n, |δm N n| ≤ C / 5 ^ N) ∧
+      ∃ Zlev : ℕ → Source → ℂ,
+        (∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N)) ∧
+        (∃ Z : Source → ℂ, IsContinuumLimit Zlev Z) ∧
+        (∀ Z : Source → ℂ, IsContinuumLimit Zlev Z →
+            ReflectionPositive Z ∧ Gap (m / δ₀) Z ∧ NonTriv Z ∧ Q δ₀ Z)
+
+def Kur (Z : Source → ℂ) : Prop :=
+  ∃ (g : Source) (μ : Fin 5 → ℝ) (C : ℝ), IsTest g ∧ (∀ s : ℝ, ‖Z (s • g) - tay4 μ s‖ ≤ C * |s| ^ 5) ∧ 0 < cum4 μ
+
+def SepKur (Z : Source → ℂ) : Prop :=
+  ∃ (f : Fin 4 → Source) (P : Measure (Fin 4 → ℝ)), (∀ i, IsTest (f i)) ∧ (∀ i k, i < k → ∀ x ∈ tsupport (f i), ∀ y ∈ tsupport (f k), x 2 < y 2) ∧
+    IsProbabilityMeasure P ∧ (∀ s : Fin 4 → ℝ, Z (∑ i, s i • f i) = ∫ x, Complex.exp (Complex.I * ((∑ i, s i * x i : ℝ) : ℂ)) ∂P) ∧
+    (∀ i, Integrable (fun x : Fin 4 → ℝ => x i ^ 8) P) ∧ (∀ i, ∫ x : Fin 4 → ℝ, x i ∂P = 0) ∧
+    0 < ∫ x : Fin 4 → ℝ, x 0 * x 1 * x 2 * x 3 ∂P - (∫ x : Fin 4 → ℝ, x 0 * x 1 ∂P) * (∫ x : Fin 4 → ℝ, x 2 * x 3 ∂P)
+      - (∫ x : Fin 4 → ℝ, x 0 * x 2 ∂P) * (∫ x : Fin 4 → ℝ, x 1 * x 3 ∂P) - (∫ x : Fin 4 → ℝ, x 0 * x 3 ∂P) * (∫ x : Fin 4 → ℝ, x 1 * x 2 ∂P)
+
+-- Paper/PaperNGs.lean
+def tay4 (μ : Fin 5 → ℝ) (s : ℝ) : ℂ :=
+  ∑ k : Fin 5, (Complex.I * (s : ℂ)) ^ (k : ℕ) * (μ k : ℂ) / ((Nat.factorial (k : ℕ) : ℕ) : ℂ)
+
+def cum4 (μ : Fin 5 → ℝ) : ℝ := μ 4 - 4 * μ 3 * μ 1 - 3 * μ 2 ^ 2 + 12 * μ 2 * μ 1 ^ 2 - 6 * μ 1 ^ 4
+
+-- Paper/PaperNTs.lean
+def NonTriv (Z : Source → ℂ) : Prop := ∃ a : Elt, a.IsPos ∧ Sform Z a a ≠ Sbar Z a * Sval Z a
+```
 
 Clause 7 matters. Without it a free field plus an independent noise at coinciding points would satisfy all the others; this is proved (`R6.contact_ok`, `R6.contact_free`, `R6.contact_not_sep`). Clause 7 fails for every functional that is free at different times (`R6.not_sep_of_free`).
 
@@ -53,6 +91,19 @@ Clause 5 matters. Without it the statement would also hold for a badly chosen co
 
 ### The two inputs
 The two hypotheses are printed theorems on LINEAR operators on finite tori (`Paper/PaperFine.lean`, lines 82 to 118). Nothing about the interacting model is assumed.
+
+```lean
+def LitScalar : Prop := ∃ (M₁ : ℕ) (δ₀ c₀ : ℝ), 0 < M₁ ∧ 0 < δ₀ ∧ 0 < c₀ ∧ ∀ (M N h : ℕ) [NeZero M], 2 * M₁ ∣ M → h < N → ∀ (μ : ℝ), 0 < μ → ∀ φ f : Si (side M N) → ℝ,
+  (∀ x, (25 : ℝ) ^ (N - h) * ∑ ν : Fin 3, (2 * φ x - φ (x + ev _ ν) - φ (x - ev _ ν)) + μ * φ x +
+      pin (N - h) * ((1 / 125 : ℝ) ^ (N - h) * ∑ x' ∈ univ.filter (fun x' : Si (side M N) => prj N h x' = prj N h x), φ x') = f x) →
+    ∀ (x : Si (side M N)) (D : ℕ) (B : ℝ), (∀ x', |f x'| ≤ B) → (∀ x', f x' ≠ 0 → D ≤ NewLeanP5.dT (prj N h x) (prj N h x')) →
+      |φ x| ≤ c₀ * Real.exp (-δ₀ * (D : ℝ)) * B ∧ ∀ ν, (5 : ℝ) ^ (N - h) * |φ (x + ev _ ν) - φ x| ≤ c₀ * Real.exp (-δ₀ * (D : ℝ)) * B
+
+def LitGauge : Prop := ∃ (M₁ : ℕ) (δ Mc : ℝ), 0 < M₁ ∧ 0 < δ ∧ 1 ≤ Mc ∧ ∀ (M N : ℕ) [NeZero M], 2 * M₁ ∣ M → Nonempty (GKer M N δ Mc)
+```
+
+`GKer` (the kernels of the minimiser of the curvature energy and of the propagator of one step, with their bounds), `pin`, `prj` and `side` are in the same file.
+
 | Name | Source | Says |
 |---|---|---|
 | `LitScalar` | Balaban, CMP 85 (1982), Proposition 2.1, (2.25), p. 610, without gauge field (operator (2.22), average (2.11), constants (2.15)); proof in CMP 89 (1983) | the inverse of the lattice Laplacian plus block average term, and its first differences, decay exponentially, uniformly in the lattice spacing and the volume |
