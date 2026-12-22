@@ -11,7 +11,7 @@ through the Higgs mechanism. It complements our previous proof of existence of t
 More precisely, for a family of Villain lattice models, we demonstrate and unconditionally formalize the following: 
 
 - they have infinite volume limits, and these have a continuum limit along a subsequence;
-- every continuum limit has a mass gap `m/δ₀ > 0`;
+- every continuum limit has a mass gap `μ > 0`;
 - every continuum limit is reflection positive;
 - every continuum limit is non-trivial: its Hilbert space contains more than the vacuum;
 - no continuum limit is a free field: a truncated four-point function of the field strength at four different times is positive, and so is the fourth cumulant of a smeared field strength.
@@ -27,13 +27,8 @@ def Gap (μ : ℝ) (Z : Source → ℂ) : Prop :=
     ‖SformShift Z t a b - Sbar Z a * Sval Z b‖ ^ 2
       ≤ Real.exp (-2 * μ * t) * (Sform Z a a).re * (Sform Z b b).re
 ```
-In particular we study the window
 
-```math
-0 \lt \delta_0 \le \bar\delta,\qquad 0 \lt e \le e_*(\delta_0),\qquad \lambda = e^2/8
-```
-
-where `δ₀` is the unit of length, `e` the charge and `λ` the quartic coupling: weak coupling, and the photon and the Higgs particle have the same bare mass. The thresholds `δ̄ ≤ 10⁻³⁹⁹` and `e*(δ₀)` are not computed.
+All of this holds in a window deep in the Higgs phase. In the action above, `λ = e²/8`, so that the photon and the Higgs particle have the same bare mass (the mean-field boundary between type I and type II superconductors), and the coupling is weak: `e⁴` is small compared with `−m²`, with a threshold that is not computed. In three dimensions `e²` is a mass, so the coupling is weak only relative to `m`, whose value itself just sets the unit of mass.
 
 The proof is written as a paper and checked in Lean 4, without hypotheses: the formal proof contains proofs of the two estimates on linear operators that it uses, due to Bałaban (1982) and to Bałaban, Imbrie and Jaffe (1985). Bałaban, Brydges, Imbrie and Jaffe had proven a mass gap on the lattice of spacing one (Ann. Phys. 158, 1984).
 
