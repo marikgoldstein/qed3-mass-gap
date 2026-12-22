@@ -63,6 +63,10 @@ Is the theory actually scalar QED3? It is not shown that the limit is actually t
 
 The whole package is under the Apache License 2.0. `LICENSE` is for the files of this project, copyright 2026 the authors of the package. `lean/Balaban/` contains 28 files of balaban-lean, copyright 2026 Scott Armstrong, without change, under his copy of the same license (`lean/Balaban/LICENSE`).
 
+## Models 
+
+The main arguments were devised through various workflows orchestrating Opus 5.5 and Fable 5.2 agents. The formalization and coding more generally was carried out with the help of Claude (Opus 5.5) , Gemini (Neon, Carbon), Astra (6.2-6.3) models.
+
 ## Acknowledgements
 
 We thank the Flatiron Institute, the Anthropic AI for Science program and Gemini Academic program for various computing resources. We additionally thank Huehue for initiating the collaboration.
