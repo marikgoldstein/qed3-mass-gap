@@ -1,6 +1,6 @@
 # The mass gap of the three-dimensional abelian Higgs model
 
-This repository provides a proof of the mass gap in scalar QED3,
+This repository provides a proof of the mass gap in scalar QED3 (abelian Higgs model),
 
 ```math
 S(A,\phi)=\int_{\mathbb R^3}\Big[\tfrac14F_{\mu\nu}F_{\mu\nu}+\tfrac12\big\lvert(\partial_\mu+ieA_\mu)\phi\big\rvert^2+\tfrac12m^2\lvert\phi\rvert^2+\lambda\lvert\phi\rvert^4\Big]\,dx,
