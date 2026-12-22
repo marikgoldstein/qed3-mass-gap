@@ -27,6 +27,10 @@ name = "PJ323E"
 globs = ["PJ323E.+"]
 
 [[lean_lib]]
+name = "Balaban"
+globs = ["Balaban.+"]
+
+[[lean_lib]]
 name = "ShipMain"
 
 [[lean_lib]]
@@ -262,4 +266,28 @@ roots = [
   "PaperMainNG",
   "PaperRsix",
   "PaperMainSep",
+  "PaperUnS",
+  "PaperUnTop",
+  "PaperUnG",
+  "PaperUnSc",
+  "HxA",
+  "PaperUnCx",
+  "PaperUnD",
+  "PaperUnW",
+  "HxB",
+  "HxC",
+  "HxD",
+  "HxE",
+  "HxF",
+  "HxS",
+  "HxG",
+  "HxL",
+  "HxP",
+  "PaperUnL2",
+  "PaperUnA",
+  "PaperUnCo",
+  "PaperUnE",
+  "PaperUncond",
+  "PaperUncondAll",
+  "PaperRten",
 ]
