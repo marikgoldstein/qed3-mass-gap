@@ -1,6 +1,12 @@
 # The mass gap of the three-dimensional abelian Higgs model
 
-This repository provides a proof of the mass gap in scalar QED3 through the Higgs mechanism. It complements our previous construction of the model in both the Higgs and Coulomb phases, see https://github.com/marikgoldstein/scalar-qed-existence (the Osterwalder-Schrader axioms).
+This repository provides a proof of the mass gap in scalar QED3,
+
+```math
+S(A,\phi)=\int_{\mathbb R^3}\Big[\tfrac14F_{\mu\nu}F_{\mu\nu}+\tfrac12\big\lvert(\partial_\mu+ieA_\mu)\phi\big\rvert^2+\tfrac12m^2\lvert\phi\rvert^2+\lambda\lvert\phi\rvert^4\Big]\,dx,
+```
+
+through the Higgs mechanism. It complements our previous proof of existence of the theory in both the Higgs (m² < 0) and Coulomb (m² > 0) phases, see https://github.com/marikgoldstein/scalar-qed-existence
 
 More precisely, for a family of Villain lattice models, we prove and unconditionally formalize the following: 
 
@@ -21,7 +27,9 @@ def Gap (μ : ℝ) (Z : Source → ℂ) : Prop :=
 ```
 In particular we study the window
 
-$$0 \lt \delta_0 \le \bar\delta,\qquad 0 \lt e \le e_*(\delta_0),\qquad \lambda = e^2/8$$
+```math
+0 \lt \delta_0 \le \bar\delta,\qquad 0 \lt e \le e_*(\delta_0),\qquad \lambda = e^2/8
+```
 
 where `δ₀` is the unit of length, `e` the charge and `λ` the quartic coupling: weak coupling, and the photon and the Higgs particle have the same bare mass. The thresholds `δ̄ ≤ 10⁻³⁹⁹` and `e*(δ₀)` are not computed.
 
