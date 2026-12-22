@@ -69,4 +69,4 @@ The main arguments were devised through various workflows orchestrating Opus 5.5
 
 ## Acknowledgements
 
-We thank Ed Witten for insightful comments on the physics of scalar QED and its existence. We acknowledge the support of Flatiron Institute, the Anthropic AI for Science program and Gemini Academic program through computing resources. We additionally thank Huehue for initiating the collaboration.
+We thank Ed Witten for insightful comments on the physics of scalar QED and its existence. We acknowledge the support of the Flatiron Institute, the Anthropic AI for Science program and Gemini Academic program through computing resources. We additionally thank Huehue for initiating the collaboration.
