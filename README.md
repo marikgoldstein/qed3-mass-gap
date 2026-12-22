@@ -16,7 +16,7 @@ More precisely, for a family of Villain lattice models, we demonstrate and uncon
 - every continuum limit is non-trivial: its Hilbert space contains more than the vacuum;
 - no continuum limit is a free field: a truncated four-point function of the field strength at four different times is positive, and so is the fourth cumulant of a smeared field strength.
 
-The mass gap, as stated in Lean (`lean/GGAP/Goal/Gap.lean`):
+The precise statements of the theorems are found in `lean/README.md` (the main theorem is `PaperLean.mainThmU`, in `lean/Paper/PaperUncond.lean`) and in Theorem 1.1 of the paper. For instance, the mass gap reads (`lean/GGAP/Goal/Gap.lean`):
 
 ```lean
 /-- Mass gap μ: |S(Θa · τ_t b) - S(Θa) S(b)|² ≤ exp(-2 μ t) · S(Θa · a) · S(Θb · b). -/
