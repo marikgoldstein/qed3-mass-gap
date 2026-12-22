@@ -120,11 +120,11 @@ theorem mRL_pi (c : Str g.p) : P.mRL c = Measure.pi fun u : {u : A0Var M // u �
     · intro h; exact ⟨fun y hy => (by cases hy), fun b' hb' => h⟩
 
 /-- the dominating function of a component. -/
-def Dm (P : RPar g) (n : ℕ) (K : ℝ) (D : ∀ h, Finset (Si (side M h))) (c : Str g.p) (w : HV n c × RLb (g := g) c) : ℝ≥0∞ :=
+def Dm [LamR] (P : RPar g) (n : ℕ) (K : ℝ) (D : ∀ h, Finset (Si (side M h))) (c : Str g.p) (w : HV n c × RLb (g := g) c) : ℝ≥0∞ :=
   ((∏ h : Fin (n + 1), fh n c D (Bd P K) K P.p.e₀ (P.p.x₀ / P.p.e₀) h w.1.1) * ∏ u : {u : A0Var M // u ∈ lab (c.RN g.N g.bx g.ρf)}, ENNReal.ofReal (gq P (D 0) w.1.1 u.1 (w.2 u))) *
     ∏ r : {r : Pl (5 * side M n) // r ∈ Pfc n c}, ENNReal.ofReal (Real.exp (11 - |((w.1.2 r : ℤ) : ℝ)|))
 
-theorem Dm_ms (K : ℝ) (D : ∀ h, Finset (Si (side M h))) (c : Str g.p) : Measurable (Dm P n K D c) := by
+theorem Dm_ms [LamR] (K : ℝ) (D : ∀ h, Finset (Si (side M h))) (c : Str g.p) : Measurable (Dm P n K D c) := by
   unfold Dm
   have a1 : Measurable fun w : HV n c × RLb (g := g) c => (w.1.1 : HA n c) := measurable_fst.comp measurable_fst
   have a2 : Measurable fun w : HV n c × RLb (g := g) c => w.1.2 := measurable_snd.comp measurable_fst
@@ -134,7 +134,7 @@ theorem Dm_ms (K : ℝ) (D : ∀ h, Finset (Si (side M h))) (c : Str g.p) : Meas
     exact LaP.ms_comp (gq_ms (D 0) u.1) (a1.prodMk ((measurable_pi_apply u).comp measurable_snd)) fun w => rfl
   · exact Finset.measurable_prod _ fun r _ => (measurable_from_top (f := fun k : ℤ => ENNReal.ofReal (Real.exp (11 - |(k : ℝ)|)))).comp ((measurable_pi_apply r).comp a2)
 
-theorem Dm_fin (K : ℝ) (D : ∀ h, Finset (Si (side M h))) (c : Str g.p) (w : HV n c × RLb (g := g) c) : Dm P n K D c w ≠ ⊤ := by
+theorem Dm_fin [LamR] (K : ℝ) (D : ∀ h, Finset (Si (side M h))) (c : Str g.p) (w : HV n c × RLb (g := g) c) : Dm P n K D c w ≠ ⊤ := by
   unfold Dm fh
   refine ENNReal.mul_ne_top (ENNReal.mul_ne_top ?_ ?_) ?_
   · exact ENNReal.prod_ne_top fun h _ => ENNReal.prod_ne_top fun x _ => ENNReal.ofReal_ne_top
@@ -175,10 +175,10 @@ theorem Gq_prod (D0 : Finset (Si M)) (c : Str g.p) : ∃ C : ℝ≥0∞, C ≠ �
     show _ * _ * (∏ _b ∈ univ.filter (fun b : Bo M => b.1 ∈ c.RN g.N g.bx g.ρf), ENNReal.ofReal (2 * Real.pi / P.p.eh 0)) = _
     ring
 
-theorem cs_top (B : ℕ → ℝ) (K e : ℝ) (h : ℕ) : cs n B K e h ≠ ⊤ := by unfold cs; split_ifs <;> exact ENNReal.ofReal_ne_top
+theorem cs_top [LamR] (B : ℕ → ℝ) (K e : ℝ) (h : ℕ) : cs n B K e h ≠ ⊤ := by unfold cs; split_ifs <;> exact ENNReal.ofReal_ne_top
 
 /-- **the dominating function is integrable.** -/
-theorem Dm_int {K : ℝ} (hK0 : 0 ≤ K) (D : ∀ h, Finset (Si (side M h))) (c : Str g.p) (he : ∀ i, 0 < P.p.eh i) (hρ : 0 < P.rho) (e0 : 0 < P.p.e₀) (e1 : P.p.e₀ ≤ 1) (x0 : 0 ≤ P.p.x₀) (x1 : P.p.x₀ ≤ 1) :
+theorem Dm_int [LamR] {K : ℝ} (hK0 : 0 ≤ K) (D : ∀ h, Finset (Si (side M h))) (c : Str g.p) (he : ∀ i, 0 < P.p.eh i) (hρ : 0 < P.rho) (e0 : 0 < P.p.e₀) (e1 : P.p.e₀ ≤ 1) (x0 : 0 ≤ P.p.x₀) (x1 : P.p.x₀ ≤ 1) :
     ∫⁻ w, Dm P n K D c w ∂((mHV n c).prod (P.mRL c)) ≠ ⊤ := by
   haveI : SigmaFinite (P.mRL c) := by unfold RPar.mRL; infer_instance
   obtain ⟨C, hC, hG⟩ := Gq_prod (P := P) (n := n) (D 0) c
@@ -221,7 +221,7 @@ variable {σ : Finset (P.cmp n sR hB).C} (hN : g.N = n + 1) (hσ : (P.cmp n sR h
 include hN hσ
 
 /-- `kep_le` with absolute values. -/
-theorem kep_abs (K : ℝ) (hO : P.OKw K (famS P n σ) (heldF P n σ w) g.N 0 (cfgF P n σ x w) ∧ P.OKz K (famS P n σ) (cfgF P n σ x w)) :
+theorem kep_abs [LamR] (K : ℝ) (hO : P.OKw K (famS P n σ) (heldF P n σ w) g.N 0 (cfgF P n σ x w) ∧ P.OKz K (famS P n σ) (cfgF P n σ x w)) :
     |kepF P n σ x w K| = (∏ c ∈ σ, Uc σ x w K c * Vc σ x w c) * ∏ c ∈ σ, Wc3 σ x w c := by
   have e1 : kepF P n σ x w K = (∏ c ∈ σ, Uc σ x w K c) * (∏ c ∈ σ, Wc3 σ x w c) * ∏ y ∈ RNf (famS P n σ), (1 + labF P n σ x w (Sum.inl y) / P.rho) := by
     unfold kepF
@@ -234,7 +234,7 @@ theorem kep_abs (K : ℝ) (hO : P.OKw K (famS P n σ) (heldF P n σ w) g.N 0 (cf
   ring
 
 /-- one component, without the ranges of the labels. -/
-theorem comp_dm {K : ℝ} (hpav : ∀ h, h < g.N → ∃ ρ, PavM (g.p h) ρ) (he : ∀ i, 0 < P.p.eh i) (he1 : ∀ i, i ≤ g.N → P.p.eh i ≤ 1) (hx : ∀ i, 0 < P.p.xh i) (hx1 : ∀ i, P.p.xh i ≤ 1) (hρ : 0 < P.rho) (e0 : 0 < P.p.e₀) (e1 : P.p.e₀ ≤ 1)
+theorem comp_dm [LamR] {K : ℝ} (hpav : ∀ h, h < g.N → ∃ ρ, PavM (g.p h) ρ) (he : ∀ i, 0 < P.p.eh i) (he1 : ∀ i, i ≤ g.N → P.p.eh i ≤ 1) (hx : ∀ i, 0 < P.p.xh i) (hx1 : ∀ i, P.p.xh i ≤ 1) (hρ : 0 < P.rho) (e0 : 0 < P.p.e₀) (e1 : P.p.e₀ ≤ 1)
     (hz2 : ∀ y₀ : Yy (side M 0), ∀ y, P.p.cndX 0 (2 * K * P.pk 1) y₀ y → ‖y₀.1 y‖ ≤ 2 * P.rho)
     (hO : P.OKw K (famS P n σ) (heldF P n σ w) g.N 0 (cfgF P n σ x w) ∧ P.OKz K (famS P n σ) (cfgF P n σ x w)) {c : (P.cmp n sR hB).C} (hc : c ∈ σ) :
     ENNReal.ofReal (Uc σ x w K c * Vc σ x w c * Wc3 σ x w c) ≤ Dm P n K (dpS (famS P n σ)) c.1 (w c) := by

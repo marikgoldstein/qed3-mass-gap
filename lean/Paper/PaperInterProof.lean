@@ -126,6 +126,7 @@ theorem sum_D {W : Finset (Cube M)} {D : Cube M → ℕ} (hD : ∀ q, ∃ w ∈ 
   · exact (ToP.shell (cubesD M) (by positivity) w).trans (ssh_le hC)
   · rw [Finset.sum_const, nsmul_eq_mul]; ring
 
+variable [LamR]
 variable {g : Geom M κ} {P : RPar g} {A : RBase} {K cR Ct : ℝ}
 
 theorem fam_e : IsFam g (∅ : Fam g) := ⟨fun s hs => absurd hs (Finset.notMem_empty _), fun s hs => absurd hs (Finset.notMem_empty _)⟩
@@ -264,6 +265,7 @@ variable {M κ : ℕ} [NeZero M]
 def zsw (g : Geom M κ) (Z : Finset (Cube M)) (J : Fam g) (z : A0Var M → ℝ) (b : ↥Z → Bool) (k : ↥J → Bool) (u : A0Var M) : ℝ :=
   if (∃ c : ↥J, k c = false ∧ u ∈ ShipGas.lab (c.1.RN g.N g.bx g.ρf)) ∨ ∃ q : ↥Z, b q = false ∧ own u = q.1 then 0 else z u
 
+variable [LamR]
 variable {g : Geom M κ} (P : RPar g) (A : RBase) (K cR Ct : ℝ)
 
 /-- what is used of `StartF`, `TowBd`, `RegLaw`. -/
@@ -442,6 +444,7 @@ end partB
 
 section partC
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR Ct : ℝ}
 
 theorem zof_le (hC : 0 < Ct) (hPL : 0 ≤ P.PL Ct) {σ : Fam g} {D : Cube M → ℕ} (hD : ∀ q, ∀ w ∈ WWf σ, D q ≤ dT q w) {z : A0Var M → ℝ} (hz : ∀ u, own u ∉ RNf σ → ∃ q ∈ WWf σ, |z u| ≤ P.PL Ct * Real.exp (-(dT (own u) q : ℝ) / Ct)) (u : A0Var M) :
@@ -639,7 +642,7 @@ end partC
 end IbP
 
 /-- **S12, InterBd**: the interactions of a family of structures against the vacuum. -/
-theorem interBd : InterBd := by
+theorem interBd [LamR] : InterBd := by
   refine TPre.use IbP.lmB startF fun A hA => ⟨max 1 A.CW, le_max_left _ _, fun K hK => ⟨1, one_pos, fun cR _ _ => ⟨1, one_pos, fun δ₀ _ _ => ?_⟩⟩⟩
   refine ⟨max (20 / A.γ) (max 1 (20000 * K)), (le_max_left _ _).trans (le_max_right _ _), fun Ct hCt a b _ _ => ?_⟩
   obtain ⟨l₁, _, hl⟩ := IbP.pl_ex Ct ((le_max_left _ _).trans ((le_max_right _ _).trans hCt))

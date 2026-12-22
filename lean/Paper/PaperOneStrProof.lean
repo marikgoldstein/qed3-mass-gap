@@ -20,7 +20,7 @@ section Core
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {K : ℝ} {n : ℕ} {X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ} {σ : Fam g} {y : Yy (side M 0)}
 
 /-- **the density of one structure at one configuration of the unit lattice** where the absolute density is finite. -/
-theorem core_at (L : ∀ h, h < n + 1 → ScP.Law P h) (heh : ∀ i, 0 < P.p.eh i) (hSV : ∀ h, h < n + 1 → SV P K h (RR σ h) (HO σ h))
+theorem core_at [LamR] (L : ∀ h, h < n + 1 → ScP.Law P h) (heh : ∀ i, 0 < P.p.eh i) (hSV : ∀ h, h < n + 1 → SV P K h (RR σ h) (HO σ h))
     (a1 : ∀ i, Measurable fun p : Yy (5 * side M i) × Yy (side M i) => th P K n (Str.joinF σ) (Xm n X σ) i p.1 p.2) (a2 : ∀ i, Measurable fun p : Yy (5 * side M i) × Yy (side M i) => Th P K n (Str.joinF σ) (Xm n X σ) i p.1 p.2)
     (a3 : ∀ i Z y, ‖th P K n (Str.joinF σ) (Xm n X σ) i Z y‖ₑ ≤ Th P K n (Str.joinF σ) (Xm n X σ) i Z y)
     (a4 : ∀ i, i < n + 1 → ∀ (Z : Yy (5 * side M i)) y, th P K n (Str.joinF σ) (Xm n X σ) i Z y * (P.wnS K i (HO σ i) Z y : ℂ) = th P K n (Str.joinF σ) (Xm n X σ) i Z y)
@@ -106,7 +106,7 @@ end OsP
 open OsP
 
 /-- **T5.** The density of one structure, from the intermediate statements. -/
-theorem oneStr (h1 : StepVar) (h2 : WinEq) (h3 : FactS) (h4 : FactU) (h5 : TopSum) (h6 : HelVar) (h7 : HeldOK) : OneStr := by
+theorem oneStr [LamR] (h1 : StepVar) (h2 : WinEq) (h3 : FactS) (h4 : FactU) (h5 : TopSum) (h6 : HelVar) (h7 : HeldOK) : OneStr := by
   refine RLem.impG ((((((RLem.and fcts h1).and h2).and h3).and h4).and h5).and h7) fun A K cR η M κ _ g P hG H n hN Pw hP1 hP2 hP3 hP4 X hX σ hσ => ?_
   obtain ⟨⟨⟨⟨⟨⟨⟨hK, hL, hp, heh, hρ, he₀, hx₀⟩, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h7⟩ := H
   have hnN : ∀ {h : ℕ}, h < n + 1 → h < g.N := fun h => by omega

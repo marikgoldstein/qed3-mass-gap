@@ -28,7 +28,7 @@ theorem den_abs (hσ : (P.cmp n sR hB).Sep σ) (x : A0Var M → ℝ) (w : ∀ c,
   exact prod_congr rfl fun c _ => (abs_prod _ _).symm
 
 /-- the real factor of a component is at most the densities times the constants. -/
-theorem phR_abs (he : ∀ i, 0 < P.p.eh i) (c : (P.cmp n sR hB).C) (z : A0Var M → ℝ) :
+theorem phR_abs [LamR] (he : ∀ i, 0 < P.p.eh i) (c : (P.cmp n sR hB).C) (z : A0Var M → ℝ) :
     |IsP.phR P n sR hB c z| ≤ (∏ q ∈ c.1.RN g.N g.bx g.ρf, |1 + z (Sum.inl q) / P.rho|) * (∏ h ∈ range g.N, ∏ q ∈ RR (g := g) {c.1} h, (P.Ch h q)⁻¹) * ∏ q ∈ RR (g := g) {c.1} 0, Real.exp (P.v0 q) := by
   have a1 : ∀ u, 0 ≤ chU P.Pw z u ∧ chU P.Pw z u ≤ 1 := fun u => by rcases IsP.chU_01 P.Pw z u with h | h <;> rw [h] <;> norm_num
   have b1 : 0 ≤ (∏ u ∈ c.1.fl, (1 - chU P.Pw z u)) * ∏ u ∈ lab (c.1.WW g) \ c.1.fl, chU P.Pw z u := mul_nonneg (prod_nonneg fun u _ => sub_nonneg.2 (a1 u).2) (prod_nonneg fun u _ => (a1 u).1)
@@ -42,7 +42,7 @@ theorem phR_abs (he : ∀ i, 0 < P.p.eh i) (c : (P.cmp n sR hB).C) (z : A0Var M 
   exact mul_le_of_le_one_left (prod_nonneg fun _ _ => abs_nonneg _) b2
 
 /-- **the product of the factors `Φ_c`** at an extension of the labels. -/
-theorem phi_abs (hσ : (P.cmp n sR hB).Sep σ) (hN : g.N = n + 1) (hK : 1 ≤ K) (he : ∀ i, 0 < P.p.eh i) (hp : ∀ h, h < g.N → 0 ≤ P.pk (h + 1)) (hs : P.s 0 + 1 ≤ g.ρw) {cX : Fin 2 → ℝ} (hX : ObsX (g := g) n X) (hcX : ∀ i F, ‖X i F‖ ≤ cX i)
+theorem phi_abs [LamR] (hσ : (P.cmp n sR hB).Sep σ) (hN : g.N = n + 1) (hK : 1 ≤ K) (he : ∀ i, 0 < P.p.eh i) (hp : ∀ h, h < g.N → 0 ≤ P.pk (h + 1)) (hs : P.s 0 + 1 ≤ g.ρw) {cX : Fin 2 → ℝ} (hX : ObsX (g := g) n X) (hcX : ∀ i F, ‖X i F‖ ≤ cX i)
     (hread : ∀ c : Str g.p, IsComp g c → ∀ (y y' : Yy (side M 0)) (w : HV n c), (∀ x, (∃ z ∈ ovR 0 c, dT x z ≤ P.s 0 + 1) → agr y y' x) → P.Rgc n c y w K X = P.Rgc n c y' w K X)
     {γ κ' Ck : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ck X L E) (hxy : ∀ u ∈ lab ((P.cmp n sR hB).WW σ), y u = x u) :
     ∏ c ∈ σ, ‖E.Phi c x (w c)‖ ≤ (∏ c ∈ σ, ∏ i ∈ c.1.mks, max 1 (cX i)) * ((∏ c : ↥(famS P n σ), TsP.e2 P n c.1 (cfgF P n σ y w) (EwP.wS σ w c)) * ∏ c : ↥(famS P n σ), ∏ h ∈ range (n + 1), P.kC n c.1 (cfgF P n σ y w) (EwP.wS σ w c) h) *
@@ -64,7 +64,7 @@ theorem phi_abs (hσ : (P.cmp n sR hB).Sep σ) (hN : g.N = n + 1) (hK : 1 ≤ K)
   rw [PtP.RNf_S]
 
 /-- **everything together**: the pointwise bound with the costs as numbers. -/
-theorem core_abs (hσ : (P.cmp n sR hB).Sep σ) (hN : g.N = n + 1) (hK : 1 ≤ K) (he0 : 0 < P.p.e₀) (he : ∀ i, 0 < P.p.eh i) (hp : ∀ h, h < g.N → 0 ≤ P.pk (h + 1)) (hs : P.s 0 + 1 ≤ g.ρw) (hμ : |P.μ₀| ≤ K) {cX : Fin 2 → ℝ} (hX : ObsX (g := g) n X) (hcX : ∀ i F, ‖X i F‖ ≤ cX i)
+theorem core_abs [LamR] (hσ : (P.cmp n sR hB).Sep σ) (hN : g.N = n + 1) (hK : 1 ≤ K) (he0 : 0 < P.p.e₀) (he : ∀ i, 0 < P.p.eh i) (hp : ∀ h, h < g.N → 0 ≤ P.pk (h + 1)) (hs : P.s 0 + 1 ≤ g.ρw) (hμ : |P.μ₀| ≤ K) {cX : Fin 2 → ℝ} (hX : ObsX (g := g) n X) (hcX : ∀ i F, ‖X i F‖ ≤ cX i)
     (hread : ∀ c : Str g.p, IsComp g c → ∀ (y y' : Yy (side M 0)) (w : HV n c), (∀ x, (∃ z ∈ ovR 0 c, dT x z ≤ P.s 0 + 1) → agr y y' x) → P.Rgc n c y w K X = P.Rgc n c y' w K X)
     {γ κ' Ck Co C1 C2 G : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ck X L E) (hxy : ∀ u ∈ lab ((P.cmp n sR hB).WW σ), y u = x u)
     (hok : P.OKw K (famS P n σ) (heldF P n σ w) g.N 0 (cfgF P n σ y w) ∧ P.OKz K (famS P n σ) (cfgF P n σ y w))
@@ -98,7 +98,7 @@ theorem core_abs (hσ : (P.cmp n sR hB).Sep σ) (hN : g.N = n + 1) (hK : 1 ≤ K
   set CC := ∏ h ∈ range g.N, ∏ q ∈ RR (famS P n σ) h, (P.Ch h q)⁻¹ with hCC
   set E2 := ∏ c : ↥(famS P n σ), TsP.e2 P n c.1 (cfgF P n σ y w) (EwP.wS σ w c) with hE2
   set F4 := ∑ c ∈ σ, ∑ q ∈ Pfc n c.1, P.ftr n c.1 (cfgF P n σ y w) (w c).1 q ^ 2 / 4 with hF4
-  set Q4 := ∑ q ∈ HO (famS P n σ) n, P.p.e₀ ^ 2 / 16 * (‖(P.tow (famS P n σ) (heldF P n σ w) (cfgF P n σ y w) (n + 1)).1 q‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 with hQ4
+  set Q4 := ∑ q ∈ HO (famS P n σ) n, lamLo * P.p.e₀ ^ 2 / 16 * (‖(P.tow (famS P n σ) (heldF P n σ w) (cfgF P n σ y w) (n + 1)).1 q‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 with hQ4
   set KI := PtP.KerI P n (famS P n σ) (EwP.wS σ w) (cfgF P n σ y w) with hKI
   set Ew := P.Etw (famS P n σ) (heldF P n σ w) (cfgF P n σ y w) with hEw
   have k1 : 0 ≤ CX := prod_nonneg fun c _ => prod_nonneg fun i _ => zero_le_one.trans (le_max_left _ _)

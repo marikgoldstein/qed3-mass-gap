@@ -393,7 +393,7 @@ end HiggsIF
 
 namespace Higgs3dCurv
 
-def GapStatement : Prop :=
+def GapStatement [LamR] : Prop :=
     ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar →
     ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ →
     ∃ (N₀ j : ℕ) (C m : ℝ) (δm : ℕ → ℕ → ℝ),
@@ -404,7 +404,7 @@ def GapStatement : Prop :=
         (∀ Z : Source → ℂ, IsContinuumLimit Zlev Z →
             ReflectionPositive Z ∧ Gap (m / δ₀) Z)
 
-theorem levelLimit_sequence (δ₀ ℓ : ℝ) (δm : ℕ → ℕ → ℝ) (j N : ℕ)
+theorem levelLimit_sequence [LamR] (δ₀ ℓ : ℝ) (δm : ℕ → ℕ → ℝ) (j N : ℕ)
     (R : Source → ℝ) (W : Source → ℂ) (D : Set Source)
     (hD : D.Countable) (hDt : ∀ g ∈ D, IsTest g)
     (hdense : ∀ f, IsTest f → ∀ η : ℝ, 0 < η → ∃ g ∈ D, R (f - g) < η)
@@ -471,14 +471,14 @@ end Higgs3dCurv
 
 namespace HiggsBridge
 
-def goalCoeffs (δ₀ ℓ : ℝ) (N : ℕ) (δm : ℝ) (hδ : 0 < δ₀) : HiggsIF.Coeffs where
+def goalCoeffs [LamR] (δ₀ ℓ : ℝ) (N : ℕ) (δm : ℝ) (hδ : 0 < δ₀) : HiggsIF.Coeffs where
   γ := Higgs3dCurv.ef ℓ N
   lam := Higgs3dCurv.lamf ℓ N
   ρ0 := Real.sqrt (Higgs3dCurv.rhof2 δ₀ ℓ N)
   κ := 1
   δm := δm
   γ_pos := by unfold Higgs3dCurv.ef; positivity
-  lam_pos := by unfold Higgs3dCurv.lamf; positivity
+  lam_pos := by unfold Higgs3dCurv.lamf; have := LamR.pos; positivity
   ρ0_pos := by unfold Higgs3dCurv.rhof2; positivity
   κ_nonneg := zero_le_one
 
@@ -496,7 +496,7 @@ theorem norm_exp_mul_sub_sq (θ a b : ℝ) :
   have := Real.sin_sq_add_cos_sq θ
   nlinarith [this]
 
-theorem weight_shift_eq (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n]
+theorem weight_shift_eq [LamR] (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n]
     (ρt : Higgs3dCurv.Site n → ℝ) (B : Higgs3dCurv.Bond n → ℝ) (m : Higgs3dCurv.Plaq n → ℤ) :
     Higgs3dCurv.weight n (Higgs3dCurv.ef ℓ N) (Higgs3dCurv.lamf ℓ N) (Higgs3dCurv.rhof2 δ₀ ℓ N) δm
         (fun x => ρt x + Real.sqrt (Higgs3dCurv.rhof2 δ₀ ℓ N)) B m
@@ -877,7 +877,7 @@ theorem torusIntegral_one_complex :
 
 end Swap
 
-theorem boxIntegral_eq_torusIntegral (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n]
+theorem boxIntegral_eq_torusIntegral [LamR] (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n]
     (G : HiggsIF.Cfg (ZMod n) → ℂ) (hG : Measurable G) (hb : ∃ C : ℝ, ∀ ω, ‖G ω‖ ≤ C) :
     Higgs3dCurv.boxIntegral n (Higgs3dCurv.ef ℓ N) (Higgs3dCurv.lamf ℓ N)
         (Higgs3dCurv.rhof2 δ₀ ℓ N) δm
@@ -907,7 +907,7 @@ theorem boxIntegral_eq_torusIntegral (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N 
 
 end C2aux
 
-theorem boxExpect_eq_torusExp (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n]
+theorem boxExpect_eq_torusExp [LamR] (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n]
     (G : HiggsIF.Cfg (ZMod n) → ℂ) (hG : Measurable G) (hb : ∃ C : ℝ, ∀ ω, ‖G ω‖ ≤ C) :
     Higgs3dCurv.boxExpect n (Higgs3dCurv.ef ℓ N) (Higgs3dCurv.lamf ℓ N) (Higgs3dCurv.rhof2 δ₀ ℓ N) δm
         (fun ρ B m => G (fun p => Higgs3dCurv.curv (Higgs3dCurv.ef ℓ N) B m p,
@@ -1247,7 +1247,7 @@ theorem Sform_eq (Z : Higgs3dCurv.Source → ℂ) (S : HiggsIF.Alg →ₗ[ℂ] �
     simp only [hSs, hS]
     rfl
 
-def IsClusterOfTorusMeans (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (δm : ℕ → ℕ → ℝ) (j N : ℕ)
+def IsClusterOfTorusMeans [LamR] (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (δm : ℕ → ℕ → ℝ) (j N : ℕ)
     (ωN : (HiggsIF.Cfg ℤ → ℂ) → ℂ) : Prop :=
   ∀ s : Finset (HiggsIF.Cfg ℤ → ℂ), (∀ F ∈ s, HiggsIF.IsBBL F) → ∀ η : ℝ, 0 < η → ∀ n₀ : ℕ,
     ∃ n : ℕ, n₀ ≤ n ∧ Higgs3dCurv.Admissible j N n ∧ ∀ [NeZero n], ∀ F ∈ s,
@@ -2064,7 +2064,7 @@ theorem norm_expPhi_B (ε : ℝ) (gd : ℝ → ℝ) (σ : HiggsIF.T) (ω : Higgs
   unfold HiggsIF.expPhi
   rw [mul_comm, Complex.norm_exp_ofReal_mul_I]
 
-theorem Zbox_eq_torusExp_B (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (δm' : ℝ) (N n : ℕ) [NeZero n] (hn : Even n)
+theorem Zbox_eq_torusExp_B [LamR] (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (δm' : ℝ) (N n : ℕ) [NeZero n] (hn : Even n)
     (f : Higgs3dCurv.Source) (hf : Higgs3dCurv.IsTest f)
     (hfit : HiggsIF.Fits (HiggsIF.eps δ₀ N) n (toPair f hf)) :
     Higgs3dCurv.Zbox δ₀ ℓ δm' N n f
@@ -2425,7 +2425,7 @@ theorem iota_tauA_B (ε : ℝ) (k : ℤ) (a : HiggsIF.Alg) :
   refine Finset.sum_congr rfl (fun σ _ => ?_)
   simp only [Pi.smul_apply, smul_eq_mul, HiggsIF.expPhi, Phi_transl_B]
 
-theorem levelLimit_of_fineState (H : HiggsIF.Interface) (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (δm : ℕ → ℕ → ℝ)
+theorem levelLimit_of_fineState [LamR] (H : HiggsIF.Interface) (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (δm : ℕ → ℕ → ℝ)
     (j N : ℕ) (hj : 0 < j) (hje : Even j) (ωN : (HiggsIF.Cfg ℤ → ℂ) → ℂ)
     (hstate : HiggsIF.IsState (Real.sqrt (Higgs3dCurv.rhof2 δ₀ ℓ N)) ωN)
     (hD2 : IsClusterOfTorusMeans δ₀ ℓ hδ δm j N ωN) :
@@ -2561,7 +2561,7 @@ structure PaperData where
 def PaperData.Zlev (D : PaperData) (δ₀ ℓ : ℝ) : ℕ → Higgs3dCurv.Source → ℂ :=
   fun N f => D.ω δ₀ ℓ N (HiggsIF.expPhi (HiggsIF.eps δ₀ N) (fun _ => 0) (toPairD f))
 
-structure MassGapPaper (D : PaperData) : Prop where
+structure MassGapPaper [LamR] (D : PaperData) : Prop where
 
   regime : 0 < D.δbar ∧ D.δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧
     ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ D.δbar → 0 < D.j δ₀ ∧ Even (D.j δ₀)
@@ -2582,7 +2582,7 @@ structure MassGapPaper (D : PaperData) : Prop where
     0 < D.m δ₀ ℓ ∧ ∀ Z : Higgs3dCurv.Source → ℂ, Higgs3dCurv.IsContinuumLimit (D.Zlev δ₀ ℓ) Z →
       Higgs3dCurv.Gap (D.m δ₀ ℓ / δ₀) Z
 
-theorem hasLimitFunctional_of_paper (H : HiggsIF.Interface) {D : PaperData} (P : MassGapPaper D)
+theorem hasLimitFunctional_of_paper [LamR] (H : HiggsIF.Interface) {D : PaperData} (P : MassGapPaper D)
     (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (hle : δ₀ ≤ D.δbar) (hℓ : D.ℓmin δ₀ ≤ ℓ) :
     HiggsIF.HasLimitFunctional δ₀ (D.N₀ δ₀ ℓ) (fun _ => 0) (D.ω δ₀ ℓ) := by
   classical
@@ -2646,12 +2646,12 @@ theorem hasLimitFunctional_of_paper (H : HiggsIF.Interface) {D : PaperData} (P :
     have hre := Complex.re_le_norm (D.ω δ₀ ℓ N F)
     linarith
 
-theorem continuumLimit_of_interface_and_paper (H : HiggsIF.Interface) {D : PaperData}
+theorem continuumLimit_of_interface_and_paper [LamR] (H : HiggsIF.Interface) {D : PaperData}
     (P : MassGapPaper D) (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (hle : δ₀ ≤ D.δbar) (hℓ : D.ℓmin δ₀ ≤ ℓ) :
     ∃ Z : Higgs3dCurv.Source → ℂ, Higgs3dCurv.IsContinuumLimit (D.Zlev δ₀ ℓ) Z := by
   exact continuumLimit_exists δ₀ (D.N₀ δ₀ ℓ) (D.ω δ₀ ℓ) (hasLimitFunctional_of_paper H P δ₀ ℓ hδ hle hℓ)
 
-theorem higgs3d_gap_of_interface_and_paper (H : HiggsIF.Interface) {D : PaperData}
+theorem higgs3d_gap_of_interface_and_paper [LamR] (H : HiggsIF.Interface) {D : PaperData}
     (P : MassGapPaper D) : Higgs3dCurv.GapStatement := by
   unfold Higgs3dCurv.GapStatement
   exact ⟨D.δbar, P.regime.1, P.regime.2.1, fun δ₀ hδ hle => ⟨D.ℓmin δ₀, fun ℓ hℓ =>
@@ -2668,7 +2668,7 @@ end HiggsBridge
 
 namespace HiggsBridge
 
-structure PaperFour (D : PaperData) : Prop where
+structure PaperFour [LamR] (D : PaperData) : Prop where
   regime : 0 < D.δbar ∧ D.δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧
     ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ D.δbar → 0 < D.j δ₀ ∧ Even (D.j δ₀)
   counterterm : ∀ δ₀ ℓ : ℝ, 0 < δ₀ → δ₀ ≤ D.δbar → D.ℓmin δ₀ ≤ ℓ →
@@ -4553,7 +4553,7 @@ theorem torusExp_RP_D (n : ℕ) [NeZero n] (hn : Even n) (c : Coeffs) (ε : ℝ)
 
 end Final
 
-theorem torusExp_reflectionPositive_D (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (j N n : ℕ) [NeZero n]
+theorem torusExp_reflectionPositive_D [LamR] (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (j N n : ℕ) [NeZero n]
     (hj : Even j) (hn : Higgs3dCurv.Admissible j N n) (u : ℝ) (hu : u = 0 ∨ u = δ₀)
     (a : HiggsIF.Alg) (ha : a ∈ HiggsIF.Aplus)
     (hslab : ∀ σ ∈ a.coeff.support, ∀ μ ν : Fin 3,
@@ -4575,7 +4575,7 @@ theorem torusExp_reflectionPositive_D (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (j
 
 end RPD
 
-theorem torusExp_reflectionPositive (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (j N n : ℕ) [NeZero n]
+theorem torusExp_reflectionPositive [LamR] (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (j N n : ℕ) [NeZero n]
     (hj : Even j) (hn : Higgs3dCurv.Admissible j N n) (u : ℝ) (hu : u = 0 ∨ u = δ₀)
     (a : HiggsIF.Alg) (ha : a ∈ HiggsIF.Aplus)
     (hslab : ∀ σ ∈ a.coeff.support, ∀ μ ν : Fin 3,
@@ -4693,7 +4693,7 @@ theorem supp_of_mem_Aplus_A {a : HiggsIF.Alg} (ha : a ∈ HiggsIF.Aplus) :
     rw [AddMonoidAlgebra.coeff_smul] at hσ
     exact hx σ (Finsupp.support_smul hσ)
 
-theorem fineState_reflectionPositive {D : PaperData} (P4 : PaperFour D)
+theorem fineState_reflectionPositive [LamR] {D : PaperData} (P4 : PaperFour D)
     (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (hδb : δ₀ ≤ D.δbar) (hℓ : D.ℓmin δ₀ ≤ ℓ) (N : ℕ) (hN : D.N₀ δ₀ ℓ ≤ N)
     (u : ℝ) (hu : u = 0 ∨ u = δ₀) (a : HiggsIF.Alg) (ha : a ∈ HiggsIF.Aplus) :
     ∃ x : ℝ, 0 ≤ x ∧
@@ -5344,7 +5344,7 @@ theorem levelE_shift_A (ω : (HiggsIF.Cfg ℤ → ℂ) → ℂ) (ρ0 ε : ℝ) (
   rw [levelE_apply_A, levelE_apply_A, iota_tauA_A]
   exact hinv (tShift_A k) _ (isBBL_iota_A x hε)
 
-theorem level_gap_goal_A {D : PaperData} (P4 : PaperFour D) (δ₀ ℓ : ℝ) (hδ : 0 < δ₀)
+theorem level_gap_goal_A [LamR] {D : PaperData} (P4 : PaperFour D) (δ₀ ℓ : ℝ) (hδ : 0 < δ₀)
     (hδb : δ₀ ≤ D.δbar) (hℓ : D.ℓmin δ₀ ≤ ℓ) (hFC : FineClustering D δ₀ ℓ) (N : ℕ)
     (hN : D.N₀ δ₀ ℓ ≤ N) (a b : Higgs3dCurv.Elt) (ha : a.IsPos) (hb : b.IsPos) (k : ℕ) :
     ‖Higgs3dCurv.SformShift (D.Zlev δ₀ ℓ N) (HiggsIF.eps δ₀ N * ((2 * k : ℕ) : ℝ)) a b
@@ -5449,7 +5449,7 @@ theorem continuousOn_SformShift_A (Z : Higgs3dCurv.Source → ℂ)
   exact continuousOn_finset_sum _ fun i _ => continuousOn_finset_sum _ fun j _ =>
     continuousOn_const.mul (hTC (a.f i) (b.f j) (ha i).1 (hb j).1 (ha i).2 (hb j).2)
 
-theorem gap_of_fineClustering (H : HiggsIF.Interface) {D : PaperData} (P4 : PaperFour D)
+theorem gap_of_fineClustering [LamR] (H : HiggsIF.Interface) {D : PaperData} (P4 : PaperFour D)
     (hc : ∀ δ₀ ℓ : ℝ, 0 < δ₀ → δ₀ ≤ D.δbar → D.ℓmin δ₀ ≤ ℓ → FineClustering D δ₀ ℓ) :
     ∀ δ₀ ℓ : ℝ, 0 < δ₀ → δ₀ ≤ D.δbar → D.ℓmin δ₀ ≤ ℓ →
       0 < D.m δ₀ ℓ ∧ ∀ Z : Higgs3dCurv.Source → ℂ, Higgs3dCurv.IsContinuumLimit (D.Zlev δ₀ ℓ) Z →
@@ -5532,7 +5532,7 @@ theorem gap_of_fineClustering (H : HiggsIF.Interface) {D : PaperData} (P4 : Pape
       _).mul_const _
   exact le_of_tendsto_of_tendsto' hL hR (fun M => hgrid M (kM M))
 
-structure MassGapPaper' (D : PaperData) : Prop where
+structure MassGapPaper' [LamR] (D : PaperData) : Prop where
   regime : 0 < D.δbar ∧ D.δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧
     ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ D.δbar → 0 < D.j δ₀ ∧ Even (D.j δ₀)
   counterterm : ∀ δ₀ ℓ : ℝ, 0 < δ₀ → δ₀ ≤ D.δbar → D.ℓmin δ₀ ≤ ℓ →
@@ -5547,15 +5547,15 @@ structure MassGapPaper' (D : PaperData) : Prop where
 
   fineClustering : ∀ δ₀ ℓ : ℝ, 0 < δ₀ → δ₀ ≤ D.δbar → D.ℓmin δ₀ ≤ ℓ → FineClustering D δ₀ ℓ
 
-theorem MassGapPaper'.four {D : PaperData} (P : MassGapPaper' D) : PaperFour D :=
+theorem MassGapPaper'.four [LamR] {D : PaperData} (P : MassGapPaper' D) : PaperFour D :=
   ⟨P.regime, P.counterterm, P.fineState, P.reflectionPositive⟩
 
-theorem MassGapPaper'.toMassGapPaper (H : HiggsIF.Interface) {D : PaperData} (P : MassGapPaper' D) :
+theorem MassGapPaper'.toMassGapPaper [LamR] (H : HiggsIF.Interface) {D : PaperData} (P : MassGapPaper' D) :
     MassGapPaper D :=
   ⟨P.regime, P.counterterm, P.fineState, P.reflectionPositive,
     gap_of_fineClustering H P.four P.fineClustering⟩
 
-theorem higgs3d_gap_of_interface_and_paper' (H : HiggsIF.Interface) {D : PaperData}
+theorem higgs3d_gap_of_interface_and_paper' [LamR] (H : HiggsIF.Interface) {D : PaperData}
     (P : MassGapPaper' D) : Higgs3dCurv.GapStatement :=
   higgs3d_gap_of_interface_and_paper H (P.toMassGapPaper H)
 
@@ -5571,13 +5571,13 @@ theorem measurable_per_E (n : ℕ) : Measurable (per n) := by
       (measurable_pi_apply (castSite n p.1, p.2)).comp measurable_fst
   · exact measurable_pi_iff.mpr fun x => (measurable_pi_apply (castSite n x)).comp measurable_snd
 
-def tmE (δ₀ ℓ : ℝ) (N n : ℕ) (δm : ℝ) (F : Cfg ℤ → ℂ) : ℂ :=
+def tmE [LamR] (δ₀ ℓ : ℝ) (N n : ℕ) (δm : ℝ) (F : Cfg ℤ → ℂ) : ℂ :=
   if h : 0 < δ₀ ∧ n ≠ 0 then
     haveI : NeZero n := ⟨h.2⟩
     torusExp (ZMod n) (goalCoeffs δ₀ ℓ N δm h.1) (fun ω => F (per n ω))
   else 0
 
-theorem tmE_eq (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] (δm : ℝ) (F : Cfg ℤ → ℂ) :
+theorem tmE_eq [LamR] (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] (δm : ℝ) (F : Cfg ℤ → ℂ) :
     tmE δ₀ ℓ N n δm F = torusExp (ZMod n) (goalCoeffs δ₀ ℓ N δm hδ) (fun ω => F (per n ω)) := by
   unfold tmE
   rw [dif_pos ⟨hδ, NeZero.ne n⟩]
@@ -5599,13 +5599,13 @@ theorem le_sideE (j N k : ℕ) (hj : 0 < j) : k ≤ sideE j N k := by
 
 abbrev UE : Filter ℕ := ↑(Filter.hyperfilter ℕ)
 
-def seqE (δ₀ ℓ : ℝ) (j N : ℕ) (δm : ℕ → ℕ → ℝ) (F : Cfg ℤ → ℂ) (k : ℕ) : ℂ :=
+def seqE [LamR] (δ₀ ℓ : ℝ) (j N : ℕ) (δm : ℕ → ℕ → ℝ) (F : Cfg ℤ → ℂ) (k : ℕ) : ℂ :=
   tmE δ₀ ℓ N (sideE j N k) (δm N (sideE j N k)) F
 
-def fsE (δ₀ ℓ : ℝ) (j N : ℕ) (δm : ℕ → ℕ → ℝ) (F : Cfg ℤ → ℂ) : ℂ :=
+def fsE [LamR] (δ₀ ℓ : ℝ) (j N : ℕ) (δm : ℕ → ℕ → ℝ) (F : Cfg ℤ → ℂ) : ℂ :=
   limUnder UE (seqE δ₀ ℓ j N δm F)
 
-theorem seqE_eq (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj : 0 < j) (δm : ℕ → ℕ → ℝ)
+theorem seqE_eq [LamR] (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj : 0 < j) (δm : ℕ → ℕ → ℝ)
     (F : Cfg ℤ → ℂ) (k : ℕ) :
     have : NeZero (sideE j N k) := ⟨sideE_ne_zero j N k hj⟩
     seqE δ₀ ℓ j N δm F k = torusExp (ZMod (sideE j N k))
@@ -5613,14 +5613,14 @@ theorem seqE_eq (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj : 0 < j) (δ
   have : NeZero (sideE j N k) := ⟨sideE_ne_zero j N k hj⟩
   exact tmE_eq δ₀ ℓ hδ N _ _ F
 
-theorem seqE_bound (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj : 0 < j) (δm : ℕ → ℕ → ℝ)
+theorem seqE_bound [LamR] (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj : 0 < j) (δm : ℕ → ℕ → ℝ)
     (F : Cfg ℤ → ℂ) (hF : Measurable F) (C : ℝ) (hC : ∀ ω, ‖F ω‖ ≤ C) (k : ℕ) :
     ‖seqE δ₀ ℓ j N δm F k‖ ≤ C := by
   have : NeZero (sideE j N k) := ⟨sideE_ne_zero j N k hj⟩
   rw [seqE_eq δ₀ ℓ hδ j N hj]
   exact TorusLib.torusExp_norm_le _ _ _ C (hF.comp (measurable_per_E _)) (fun ω => hC _)
 
-theorem fsE_tendsto (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj : 0 < j) (δm : ℕ → ℕ → ℝ)
+theorem fsE_tendsto [LamR] (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj : 0 < j) (δm : ℕ → ℕ → ℝ)
     (F : Cfg ℤ → ℂ) (hF : Measurable F) (hb : ∃ C : ℝ, ∀ ω, ‖F ω‖ ≤ C) :
     Tendsto (seqE δ₀ ℓ j N δm F) UE (𝓝 (fsE δ₀ ℓ j N δm F)) := by
   obtain ⟨C, hC⟩ := hb
@@ -5634,7 +5634,7 @@ theorem fsE_tendsto (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj : 0 < j)
   rw [Ultrafilter.coe_map] at hx
   exact tendsto_nhds_limUnder ⟨x, hx⟩
 
-theorem fsE_cluster (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj : 0 < j) (δm : ℕ → ℕ → ℝ) :
+theorem fsE_cluster [LamR] (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj : 0 < j) (δm : ℕ → ℕ → ℝ) :
     IsClusterOfTorusMeans δ₀ ℓ hδ δm j N (fsE δ₀ ℓ j N δm) := by
   intro s hs η hη n₀
   have hev : ∀ᶠ k in UE, n₀ ≤ k ∧
@@ -5654,7 +5654,7 @@ theorem fsE_cluster (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj : 0 < j)
   unfold seqE at h3
   rwa [tmE_eq δ₀ ℓ hδ] at h3
 
-theorem fsE_isState (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj : 0 < j) (δm : ℕ → ℕ → ℝ) :
+theorem fsE_isState [LamR] (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj : 0 < j) (δm : ℕ → ℕ → ℝ) :
     IsState (Real.sqrt (Higgs3dCurv.rhof2 δ₀ ℓ N)) (fsE δ₀ ℓ j N δm) := by
   have hT : ∀ F, IsBBL F → Tendsto (seqE δ₀ ℓ j N δm F) UE (𝓝 (fsE δ₀ ℓ j N δm F)) :=
     fun F hF => fsE_tendsto δ₀ ℓ hδ j N hj δm F hF.measurable hF.bounded
@@ -5749,7 +5749,7 @@ theorem pull_per_E (n : ℕ) (g : LatSym ℤ) (ω : Cfg (ZMod n)) :
     show ω.2 (castSite n (g.act x)) = ω.2 ((symCastE n g).act (castSite n x))
     rw [castSite_act_E]
 
-theorem fsE_latticeInvariant (H : Interface) (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj : 0 < j)
+theorem fsE_latticeInvariant [LamR] (H : Interface) (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj : 0 < j)
     (hje : Even j) (δm : ℕ → ℕ → ℝ) : LatticeInvariant (fsE δ₀ ℓ j N δm) := by
   intro g F hF
   unfold fsE
@@ -5768,7 +5768,7 @@ theorem fsE_latticeInvariant (H : Interface) (δ₀ ℓ : ℝ) (hδ : 0 < δ₀)
   show F (pull g (per (sideE j N k) ω)) = F (per (sideE j N k) (pull (symCastE (sideE j N k) g) ω))
   rw [pull_per_E]
 
-theorem levelRP_E (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hjpos : 0 < j) (hjeven : Even j)
+theorem levelRP_E [LamR] (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hjpos : 0 < j) (hjeven : Even j)
     (δm : ℕ → ℕ → ℝ) (ωN : (Cfg ℤ → ℂ) → ℂ) (hclus : IsClusterOfTorusMeans δ₀ ℓ hδ δm j N ωN)
     (u : ℝ) (hu : u = 0 ∨ u = δ₀) (a : Alg) (ha : a ∈ Aplus) :
     ∃ x : ℝ, 0 ≤ x ∧ ωN (fineObs δ₀ N (tauA u (ThetaA a * a))) = (x : ℂ) := by
@@ -5911,6 +5911,6 @@ theorem rp_E (δ₀ : ℝ) (hδ : 0 < δ₀) (N₀ : ℕ) (ρ0 : ℕ → ℝ) (�
 
 end NewLeanTop
 
-theorem NewLeanAG.gapStatement_iff_goalStatement : Higgs3dCurv.GapStatement ↔ Higgs3dCurv.GoalStatement := Iff.rfl
+theorem NewLeanAG.gapStatement_iff_goalStatement [LamR] : Higgs3dCurv.GapStatement ↔ Higgs3dCurv.GoalStatement := Iff.rfl
 
 end

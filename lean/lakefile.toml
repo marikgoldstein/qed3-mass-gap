@@ -37,6 +37,7 @@ name = "ShipMain"
 name = "Paper"
 srcDir = "Paper"
 roots = [
+  "PaperLam",
   "PaperThree",
   "PaperAv",
   "PaperRep",
@@ -290,4 +291,5 @@ roots = [
   "PaperUncond",
   "PaperUncondAll",
   "PaperRten",
+  "PaperKappa",
 ]

@@ -87,7 +87,7 @@ end EnG
 
 open EnG in
 /-- the recursion of the energy. -/
-theorem engRec : EngRec := by
+theorem engRec [LamR] : EngRec := by
   intro M N h _ hh x₀ F q
   unfold mE
   have e3 : (univ.filter fun y : Si (side M h) => prj h h y = q) = {q} := by
@@ -273,7 +273,7 @@ end EnG
 
 open EnG in
 /-- **the step identity**. -/
-theorem enStep : EnStep := by
+theorem enStep [LamR] : EnStep := by
   intro M N h _ hh x₀ F ζ ζ' q
   unfold enC kerE
   rw [rsdEq M N h hh, rsdEq M N h hh, Finset.sum_add_distrib, sum_und hh]
@@ -301,17 +301,17 @@ namespace EnG
 
 variable {M N : ℕ} [NeZero M]
 
-theorem dat_top (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) : dat N N x₀ α ψ ψ' = ψ := by
+theorem dat_top [LamR] (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) : dat N N x₀ α ψ ψ' = ψ := by
   funext y
   unfold dat
   rw [mea_top]
   simp [pin_zero]
 
-theorem dat_eq {h : ℕ} (hh : h < N) (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (ζ : Sc M h) (he : ∀ x, eqS h x₀ α ψ ψ' ζ x = 0) : dat N h x₀ α ψ ψ' = ζ := by
+theorem dat_eq [LamR] {h : ℕ} (hh : h < N) (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (ζ : Sc M h) (he : ∀ x, eqS h x₀ α ψ ψ' ζ x = 0) : dat N h x₀ α ψ ψ' = ζ := by
   funext y
   unfold dat
   obtain ⟨κ, hκ⟩ : ∃ κ, N - h = κ + 1 := ⟨N - h - 1, by omega⟩
-  have h1 : (fun x => ψ x + ((25 : ℝ) ^ (N - h) / pin (N - h) : ℝ) * (lapA α ψ x + 1 / 2 * (ψ' x * ψ x - (x₀ : ℂ) ^ 2) * ψ x)) =
+  have h1 : (fun x => ψ x + ((25 : ℝ) ^ (N - h) / pin (N - h) : ℝ) * (lapA α ψ x + 4 * lamR * (ψ' x * ψ x - (x₀ : ℂ) ^ 2) * ψ x)) =
       fun x => ψ x - Complex.exp (-Complex.I * th N h α x) * (fun y => mea N h α ψ y - ζ y) (prj N h x) := by
     funext x
     have h2 := he x
@@ -325,7 +325,7 @@ theorem dat_eq {h : ℕ} (hh : h < N) (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M 
     linear_combination (((25 : ℝ) ^ (N - h) / pin (N - h) : ℝ) : ℂ) * h2 - (Complex.exp (-Complex.I * th N h α x) * (mea N h α ψ (prj N h x) - ζ (prj N h x))) * h3
   rw [h1, mea_sub, mea_phase hh.le α (fun y => mea N h α ψ y - ζ y) y]; ring
 
-theorem dat_crit {δ Mc : ℝ} {h : ℕ} (hh : h ≤ N) {K : GKer M N δ Mc} {x₀ : ℝ} {F : FF M N} {ζ ζ' : Sc M h} {a : Bf M h} (hc : Crit K h x₀ F ζ ζ' a) :
+theorem dat_crit [LamR] {δ Mc : ℝ} {h : ℕ} (hh : h ≤ N) {K : GKer M N δ Mc} {x₀ : ℝ} {F : FF M N} {ζ ζ' : Sc M h} {a : Bf M h} (hc : Crit K h x₀ F ζ ζ' a) :
     F.dat h x₀ = ζ ∧ F.dat' h x₀ = ζ' := by
   unfold FF.dat FF.dat'
   rcases hh.lt_or_eq with hh | rfl
@@ -339,7 +339,7 @@ end EnG
 
 open EnG in
 /-- the data of a critical configuration. -/
-theorem datEq : DatEq := by
+theorem datEq [LamR] : DatEq := by
   intro δ Mc M N h _ hh K x₀ F ζ ζ' a hc
   obtain ⟨h1, h2⟩ := dat_crit hh hc
   refine ⟨h1, h2, fun i hi => ?_⟩
@@ -353,7 +353,7 @@ theorem datEq : DatEq := by
 
 open EnG in
 /-- the local energy of a critical configuration in closed form. -/
-theorem engCube : EngCube := by
+theorem engCube [LamR] : EngCube := by
   intro δ Mc M N h _ hh K x₀ F
   obtain ⟨k, hk⟩ : ∃ k, N - h = k := ⟨_, rfl⟩
   induction k generalizing h with
@@ -373,7 +373,7 @@ theorem engCube : EngCube := by
     exact Finset.sum_congr rfl fun t _ => ih (h + 1) hh' (by omega) _ _ _ hc' _
 
 /-- the total energy of a critical configuration. -/
-theorem engTot : EngTot := by
+theorem engTot [LamR] : EngTot := by
   intro δ Mc M N h _ hh K x₀ F ζ ζ' a hc
   rw [Finset.sum_congr rfl fun q _ => engCube δ Mc M N h hh K x₀ F ζ ζ' a hc q]
   unfold enC

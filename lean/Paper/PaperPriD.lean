@@ -63,7 +63,7 @@ def sp (d : Dat g) : Finset (Si M) := enl (footD g d) (40 * g.r)
 
 /-- the price of a box; of a datum. -/
 def bet (g : Geom M κ) (K₁ ε : ℝ) (i : Fin 2) : ℝ := ε / (4 * (2 * (g.r : ℝ) + 3) ^ 3) * Real.exp (-((K₁ + 1) * ((sp (dB g i)).card : ℝ) * ((g.r : ℝ) + 1)))
-def aP (P : RPar g) (K₁ ε : ℝ) (d : Dat g) : ℝ := match (show (Σ h : Fin g.N, StD g h) ⊕ A0Var M ⊕ Fin 2 from d) with
+def aP [LamR] (P : RPar g) (K₁ ε : ℝ) (d : Dat g) : ℝ := match (show (Σ h : Fin g.N, StD g h) ⊕ A0Var M ⊕ Fin 2 from d) with
   | Sum.inl _ => Real.exp (-(gain P d / 2))
   | Sum.inr (Sum.inl _) => Real.exp (-(gain P d / 2))
   | Sum.inr (Sum.inr i) => bet g K₁ ε i
@@ -77,22 +77,22 @@ section Pr
 
 variable {P : RPar g} {K : ℝ} (H : Nm P K) {K₁ ε : ℝ} (hε : 0 < ε) (hK1 : 0 ≤ K₁)
 
-theorem aP_S (b : Fin g.N) (t : StD g b) : aP P K₁ ε (dS b t) = Real.exp (-(gain P (dS b t) / 2)) := rfl
-theorem aP_L (u : A0Var M) : aP P K₁ ε (dL g u) = Real.exp (-(gain P (dL g u) / 2)) := rfl
-theorem aP_B (i : Fin 2) : aP P K₁ ε (dB g i) = bet g K₁ ε i := rfl
+theorem aP_S [LamR] (b : Fin g.N) (t : StD g b) : aP P K₁ ε (dS b t) = Real.exp (-(gain P (dS b t) / 2)) := rfl
+theorem aP_L [LamR] (u : A0Var M) : aP P K₁ ε (dL g u) = Real.exp (-(gain P (dL g u) / 2)) := rfl
+theorem aP_B [LamR] (i : Fin 2) : aP P K₁ ε (dB g i) = bet g K₁ ε i := rfl
 
 include hε in
 theorem bet_pos (i : Fin 2) : 0 < bet g K₁ ε i := by unfold bet; positivity
 
 include hε in
-theorem aP_pos (d : Dat g) : 0 < aP P K₁ ε d := by
+theorem aP_pos [LamR] (d : Dat g) : 0 < aP P K₁ ε d := by
   rcases dat_cases d with ⟨b, t, rfl⟩ | ⟨u, rfl⟩ | ⟨i, rfl⟩
   · exact Real.exp_pos _
   · exact Real.exp_pos _
   · exact bet_pos hε i
 
 include H in
-theorem r_le : ((g.r : ℝ) + 1 ≤ 8 * K * P.LL 0) ∧ (2 * (g.r : ℝ) + 3 ≤ 12 * K * P.LL 0) ∧ P.LL 1 ≤ 2 * P.LL 0 ∧ ((g.r : ℝ) + 1 ≤ 4 * K * P.LL 1) ∧ 2 * (g.r : ℝ) + 3 ≤ 6 * K * P.LL 1 := by
+theorem r_le [LamR] : ((g.r : ℝ) + 1 ≤ 8 * K * P.LL 0) ∧ (2 * (g.r : ℝ) + 3 ≤ 12 * K * P.LL 0) ∧ P.LL 1 ≤ 2 * P.LL 0 ∧ ((g.r : ℝ) + 1 ≤ 4 * K * P.LL 1) ∧ 2 * (g.r : ℝ) + 3 ≤ 6 * K * P.LL 1 := by
   have h1 := H.up 0 H.N1
   have h2 : (100 : ℝ) ≤ P.rh 1 := by exact_mod_cast H.rn.big 1
   have h3 := H.L1 0 (Nat.zero_le _)
@@ -106,7 +106,7 @@ theorem r_le : ((g.r : ℝ) + 1 ≤ 8 * K * P.LL 0) ∧ (2 * (g.r : ℝ) + 3 ≤
 
 include H in
 /-- the enlarged regions of the data of a step and of a failed label. -/
-theorem sp_S (b : Fin g.N) (t : StD g b) : ((sp (dS b t)).card : ℝ) ≤ (418 * K * P.LL 1) ^ 3 := by
+theorem sp_S [LamR] (b : Fin g.N) (t : StD g b) : ((sp (dS b t)).card : ℝ) ≤ (418 * K * P.LL 1) ^ 3 := by
   have h3 := Nr_card (S_foot H b t (40 * g.r))
   rw [card_singleton, one_mul] at h3
   have h4 := vol_1 H 209 (Rd P 0 + g.ρw + 40 * g.r) (by have h := H.rn.big 1; have e : Rd P 0 = 60 * P.rh 1 := rfl; rw [H.w, H.r, e]; omega)
@@ -114,7 +114,7 @@ theorem sp_S (b : Fin g.N) (t : StD g b) : ((sp (dS b t)).card : ℝ) ≤ (418 *
   norm_num
 
 include H in
-theorem sp_L (u : A0Var M) : ((sp (dL g u)).card : ℝ) ≤ (418 * K * P.LL 1) ^ 3 := by
+theorem sp_L [LamR] (u : A0Var M) : ((sp (dL g u)).card : ℝ) ≤ (418 * K * P.LL 1) ^ 3 := by
   have h3 := Nr_card (L_nr H u (40 * g.r))
   rw [card_singleton, one_mul] at h3
   have h4 := vol_1 H 209 (2 + g.ρw + 40 * g.r) (by have h := H.rn.big 1; rw [H.w, H.r]; omega)
@@ -122,15 +122,15 @@ theorem sp_L (u : A0Var M) : ((sp (dL g u)).card : ℝ) ≤ (418 * K * P.LL 1) ^
   norm_num
 
 include H in
-theorem sp_B (i : Fin 2) {v : ℕ} (hv : (Tb' g i).card ≤ v) : ((sp (dB g i)).card : ℝ) ≤ v * (418 * K * P.LL 1) ^ 3 := by
+theorem sp_B [LamR] (i : Fin 2) {v : ℕ} (hv : (Tb' g i).card ≤ v) : ((sp (dB g i)).card : ℝ) ≤ v * (418 * K * P.LL 1) ^ 3 := by
   have h4 := B_card H i hv (40 * g.r) 209 (by have h := H.rn.big 1; have e : Rd P 0 = 60 * P.rh 1 := rfl; rw [H.w, H.r, e]; omega)
   refine h4.trans (le_of_eq ?_)
   norm_num
 
 include H hε hK1 in
 /-- **the price of a datum pays its cost.** -/
-theorem pay {Ct δ₀ : ℝ} (hCt : 0 ≤ Ct) (hd : 0 < δ₀) (hx : P.p.xh 0 = δ₀) {v : ℕ} (hv1 : 1 ≤ v) (hv : ∀ i, (Tb' g i).card ≤ v)
-    (l1 : Ct ^ 12 * (258 * (258 * K) ^ 3) / (15 / 112000) ≤ P.LL 0) (l2 : Ct ^ 12 * (5 * (516 * K) ^ 3) / (δ₀ ^ 2 / 1200) ≤ P.LL 0)
+theorem pay [LamR] {Ct δ₀ : ℝ} (hCt : 0 ≤ Ct) (hd : 0 < δ₀) (hx : P.p.xh 0 = δ₀) {v : ℕ} (hv1 : 1 ≤ v) (hv : ∀ i, (Tb' g i).card ≤ v)
+    (l1 : Ct ^ 12 * (258 * (258 * K) ^ 3) / (lamLo * (15 / 112000)) ≤ P.LL 0) (l2 : Ct ^ 12 * (5 * (516 * K) ^ 3) / (lamLo * δ₀ ^ 2 / 1200) ≤ P.LL 0)
     (l3 : (Ct ^ 12 * (10 * (258 * K) ^ 3 * (3 * 39916800)) + (K₁ + 1) * (836 * K) ^ 3 * (8 * K) + 4 * (12 * K) ^ 3 / ε) * P.LL 0 ^ 11 ≤ Real.exp (P.LL 0)) (d : Dat g) :
     Real.exp (-gain P d + Ct ^ 12 * cst P d) ≤ bfc g (Real.exp (Real.exp (P.LL 0) * (v : ℝ) * 125 ^ (2 * g.N))) d * aP P K₁ ε d := by
   have hK := H.Kb
@@ -142,8 +142,8 @@ theorem pay {Ct δ₀ : ℝ} (hCt : 0 ≤ Ct) (hd : 0 < δ₀) (hx : P.p.xh 0 = 
     refine Real.exp_le_exp.2 ?_
     have hL : P.LL 0 ≤ P.LL ((b : ℕ) + 1) := LL_le H (Nat.zero_le _)
     have h1 := mul_le_mul_of_nonneg_left (S_cst H b t) hC12
-    have h2 : Ct ^ 12 * (258 * (258 * K) ^ 3) * P.LL ((b : ℕ) + 1) ^ 11 ≤ 15 / 112000 * P.LL ((b : ℕ) + 1) ^ 16 := beat (by norm_num) (h01.trans hL) (l1.trans hL) (by norm_num) (by positivity)
-    have h3 : gain P (dS b t) = 15 / 56000 * P.LL ((b : ℕ) + 1) ^ 16 := by rw [gain_S]; unfold RPar.pk; ring
+    have h2 : Ct ^ 12 * (258 * (258 * K) ^ 3) * P.LL ((b : ℕ) + 1) ^ 11 ≤ lamLo * (15 / 112000) * P.LL ((b : ℕ) + 1) ^ 16 := beat (by positivity) (h01.trans hL) (l1.trans hL) (by norm_num) (by positivity)
+    have h3 : gain P (dS b t) = lamLo * (15 / 56000) * P.LL ((b : ℕ) + 1) ^ 16 := by rw [gain_S]; unfold RPar.pk; ring
     rw [h3]
     have h4 : Ct ^ 12 * (258 * (258 * K) ^ 3 * P.LL ((b : ℕ) + 1) ^ 11) = Ct ^ 12 * (258 * (258 * K) ^ 3) * P.LL ((b : ℕ) + 1) ^ 11 := by ring
     linarith
@@ -151,8 +151,8 @@ theorem pay {Ct δ₀ : ℝ} (hCt : 0 ≤ Ct) (hd : 0 < δ₀) (hx : P.p.xh 0 = 
     rw [one_mul, aP_L]
     refine Real.exp_le_exp.2 ?_
     have h1 := mul_le_mul_of_nonneg_left (L_cst H u) hC12
-    have h2 : Ct ^ 12 * (5 * (516 * K) ^ 3) * P.LL 0 ^ 4 ≤ δ₀ ^ 2 / 1200 * P.LL 0 ^ 8 := beat (by positivity) h01 l2 (by norm_num) (by positivity)
-    have h3 : gain P (dL g u) = δ₀ ^ 2 / 600 * P.LL 0 ^ 8 := by rw [gain_L, hx]; unfold RPar.Pw; ring
+    have h2 : Ct ^ 12 * (5 * (516 * K) ^ 3) * P.LL 0 ^ 4 ≤ lamLo * δ₀ ^ 2 / 1200 * P.LL 0 ^ 8 := beat (by positivity) h01 l2 (by norm_num) (by positivity)
+    have h3 : gain P (dL g u) = lamLo * δ₀ ^ 2 / 600 * P.LL 0 ^ 8 := by rw [gain_L, hx]; unfold RPar.Pw; ring
     rw [h3]
     have h4 : Ct ^ 12 * (5 * (516 * K) ^ 3 * P.LL 0 ^ 4) = Ct ^ 12 * (5 * (516 * K) ^ 3) * P.LL 0 ^ 4 := by ring
     linarith

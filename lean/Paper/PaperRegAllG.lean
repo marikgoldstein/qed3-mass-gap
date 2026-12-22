@@ -11,6 +11,6 @@ set_option autoImplicit false
 namespace PaperLean
 
 /-- **the induction statement at all heights**, for at least one step (replaces `RegAll`). -/
-def RegAllN : Prop := RLem fun A K cR => fun {_ _} _ {g} P => 1 ≤ g.N → ∀ h, h ≤ g.N → P.RegInd A K cR h
+def RegAllN [LamR] : Prop := RLem fun A K cR => fun {_ _} _ {g} P => 1 ≤ g.N → ∀ h, h ≤ g.N → P.RegInd A K cR h
 
 end PaperLean

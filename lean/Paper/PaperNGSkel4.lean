@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace PaperLean
 
 open NGloc in
-theorem goalNG_skel4 (h4 : L3T) (h5 : L5T) (h9 : CoreOf) (h10 : L7T) (hS : LitScalar) (hG : LitGauge) : GoalNG :=
+theorem goalNG_skel4 [LamR] (h4 : L3T) (h5 : L5T) (h9 : CoreOf) (h10 : L7T) (hS : LitScalar) (hG : LitGauge) : GoalNG :=
   goalNG_skel schwarzLog bulkW cmpOf h4 h5 hEntT boxTail boxIBP h9 h10 c1y coupleOf hS hG
 
 end PaperLean

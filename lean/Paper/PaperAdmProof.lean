@@ -190,7 +190,7 @@ variable {M N h : ℕ} [NeZero M] {x₀ : ℝ}
 
 theorem cj_of_im {X : Type} {f : X → ℂ} (h : ∀ x, (f x).im = 0) : MiP.cj f = f := funext fun x => Complex.conj_eq_iff_im.2 (h x)
 
-theorem dat_real {F : FF M N} (hF : F.Real) (y : Si (side M h)) : F.dat' h x₀ y = (starRingEnd ℂ) (F.dat h x₀ y) := by
+theorem dat_real [LamR] {F : FF M N} (hF : F.Real) (y : Si (side M h)) : F.dat' h x₀ y = (starRingEnd ℂ) (F.dat h x₀ y) := by
   show _ = (starRingEnd ℂ) (PaperLean.dat N h x₀ F.α F.ψ F.ψ' y)
   have e1 : MiP.cj F.ψ = F.ψ' := funext fun x => (hF.1 x).symm
   have e2 : MiP.cj F.ψ' = F.ψ := by rw [← e1, MiP.cj_cj]
@@ -242,7 +242,7 @@ theorem axA_gt (hh : h < N) (α : Bf M N) (l : Sc M N) (b : Bo (side M (h + 1)))
   show (5 : ℂ) ^ (N - (h + 1)) * (Qb N (h + 1) α b + (1 / 5 : ℂ) ^ (N - (h + 1)) * (AlP.Mn N (h + 1) l (b.1 + ev _ b.2) - AlP.Mn N (h + 1) l b.1)) + _ - _ = _
   linear_combination (AlP.Mn N (h + 1) l (b.1 + ev _ b.2) - AlP.Mn N (h + 1) l b.1) * e
 
-theorem dat_gt (hh : h ≤ N) (F : FF M N) (l : Sc M N) (y : Si (side M h)) : (ElP.gtr F l).dat h x₀ y = Complex.exp (-Complex.I * AlP.Mn N h l y) * F.dat h x₀ y := by
+theorem dat_gt [LamR] (hh : h ≤ N) (F : FF M N) (l : Sc M N) (y : Si (side M h)) : (ElP.gtr F l).dat h x₀ y = Complex.exp (-Complex.I * AlP.Mn N h l y) * F.dat h x₀ y := by
   show PaperLean.dat N h x₀ (F.α + AlP.gr l) (ElP.gsc l F.ψ) (ElP.gsc (-l) F.ψ') y = _ * PaperLean.dat N h x₀ F.α F.ψ F.ψ' y
   unfold PaperLean.dat
   rw [← ElP.mea_gt hh]
@@ -251,7 +251,7 @@ theorem dat_gt (hh : h ≤ N) (F : FF M N) (l : Sc M N) (y : Si (side M h)) : (E
   rw [ElP.lapA_gt, ElP.gsc_neg]
   simp only [ElP.gsc]
   have e := ElP.e3 (l x)
-  linear_combination ((25 : ℝ) ^ (N - h) / pin (N - h) : ℝ) * (1 / 2) * F.ψ' x * F.ψ x * (Complex.exp (-Complex.I * l x) * F.ψ x) * e
+  linear_combination ((25 : ℝ) ^ (N - h) / pin (N - h) : ℝ) * (4 * (lamR : ℂ)) * F.ψ' x * F.ψ x * (Complex.exp (-Complex.I * l x) * F.ψ x) * e
 
 theorem bl_ev_in {n : ℕ} [NeZero n] (b : Bo (5 * n)) (h : (off b.1 b.2 : ℕ) ≠ 4) : bl (b.1 + ev _ b.2) = bl b.1 := by
   have h1 : ((off b.1 b.2 : Fin 5) : ℕ) + 1 < 5 := by have := (off b.1 b.2).2; omega
@@ -259,7 +259,7 @@ theorem bl_ev_in {n : ℕ} [NeZero n] (b : Bo (5 * n)) (h : (off b.1 b.2 : ℕ) 
   rw [AvP.pt_bl_off, one_smul] at h2
   rw [h2, AvP.bl_pt]
 
-theorem zf_gt (p : Par M N) (hh : h < N) (F : FF M N) (l : Sc M N) (x : Si (side M (h + 1))) :
+theorem zf_gt [LamR] (p : Par M N) (hh : h < N) (F : FF M N) (l : Sc M N) (x : Si (side M (h + 1))) :
     CeP.zf p h x (ElP.gtr F l) = Complex.exp (-Complex.I * AlP.Mn N h l (bl (n := side M h) x)) * CeP.zf p h x F := by
   unfold CeP.zf
   rw [dat_gt (by omega)]
@@ -312,7 +312,7 @@ open NewLeanP5 (cd dT)
 variable {M N h : ℕ} [NeZero M]
 
 /-- what `gaugeSol` gives for one kernel. -/
-def GSol {δ Mc : ℝ} (K : GKer M N δ Mc) (k : MinC) (h : ℕ) (cs : ℝ) : Prop := ∃ Lam : (Si (side M h) → ℝ) →ₗ[ℝ] (Si (side M N) → ℝ),
+def GSol [LamR] {δ Mc : ℝ} (K : GKer M N δ Mc) (k : MinC) (h : ℕ) (cs : ℝ) : Prop := ∃ Lam : (Si (side M h) → ℝ) →ₗ[ℝ] (Si (side M N) → ℝ),
     (∀ lam b, K.HH h (fun b => ((1 / 5 : ℝ) ^ (N - h) * (lam (b.1 + ev _ b.2) - lam b.1) : ℝ)) b = ((Lam lam (b.1 + ev _ b.2) - Lam lam b.1 : ℝ) : ℂ)) ∧
     (∀ lam y, ∑ x ∈ univ.filter (fun x : Si (side M N) => prj N h x = y), Lam lam x = 125 ^ (N - h) * lam y) ∧
     (2 * k.M₁ ∣ M → ∀ (x₀ c : ℝ), 0 ≤ x₀ → 0 ≤ c → c ≤ cs → x₀ * 5 ^ (N - h) ≤ c → ∀ (lam : Si (side M h) → ℝ) (F F' : FF M N),
@@ -323,7 +323,7 @@ def GSol {δ Mc : ℝ} (K : GKer M N δ Mc) (k : MinC) (h : ℕ) (cs : ℝ) : Pr
         ∀ b, F'.α b = F.α b + (Lam lam (b.1 + ev _ b.2) - Lam lam b.1 : ℝ))
 
 /-- the base facts at one height. -/
-structure Bs (p : Par M N) (k : MinC) (gM cs : ℝ) (h : ℕ) : Prop where
+structure Bs [LamR] (p : Par M N) (k : MinC) (gM cs : ℝ) (h : ℕ) : Prop where
   hδ : 0 < p.δ
   hMc : 1 ≤ p.Mc
   hg : 0 < gM
@@ -340,7 +340,7 @@ structure Bs (p : Par M N) (k : MinC) (gM cs : ℝ) (h : ℕ) : Prop where
   cs_le : cs ≤ k.c₂
   GS : GSol p.K k h cs
 
-theorem crit_dat {δ Mc x₀ : ℝ} {K : GKer M N δ Mc} (hh : h ≤ N) {F : FF M N} {ζ ζ' : Sc M h} {a : Bf M h} (H : Crit K h x₀ F ζ ζ' a) : F.dat h x₀ = ζ ∧ F.dat' h x₀ = ζ' ∧ Qb N h F.α = a :=
+theorem crit_dat [LamR] {δ Mc x₀ : ℝ} {K : GKer M N δ Mc} (hh : h ≤ N) {F : FF M N} {ζ ζ' : Sc M h} {a : Bf M h} (H : Crit K h x₀ F ζ ζ' a) : F.dat h x₀ = ζ ∧ F.dat' h x₀ = ζ' ∧ Qb N h F.α = a :=
   ⟨(datEq _ _ M N h hh K x₀ F ζ ζ' a H).1, (datEq _ _ M N h hh K x₀ F ζ ζ' a H).2.1, H.avg⟩
 
 theorem pt_all {F : (SysPt (Si (side M N))).Om → FF M N} {c : ℝ} (H : FBd N h (SysPt _) F c) (ω₀ : (SysPt (Si (side M N))).Om) : FBd N h (SysPt _) (fun _ => F ω₀) c :=
@@ -348,7 +348,7 @@ theorem pt_all {F : (SysPt (Si (side M N))).Om → FF M N} {c : ℝ} (H : FBd N 
     fun x => CeP.nb_pt _ ((H.α_le x).norm_le ω₀), fun x ν => CeP.nb_pt _ ((H.dα_le x ν).norm_le ω₀)⟩
 
 /-- the solution for small real data. -/
-theorem sol {p : Par M N} {k : MinC} {gM cs : ℝ} (B : Bs p k gM cs h) {τ : ℝ} (h0 : 0 ≤ τ) (hτ : τ ≤ k.c₂) (ζ : Sc M h) (a : Bf M h) (h1 : ∀ x, ‖ζ x‖ ≤ τ * (1 / 5 : ℝ) ^ (N - h)) (h2 : ∀ b, ‖a b‖ ≤ τ * (1 / 5 : ℝ) ^ (N - h)) (h3 : ∀ b, (a b).im = 0) :
+theorem sol [LamR] {p : Par M N} {k : MinC} {gM cs : ℝ} (B : Bs p k gM cs h) {τ : ℝ} (h0 : 0 ≤ τ) (hτ : τ ≤ k.c₂) (ζ : Sc M h) (a : Bf M h) (h1 : ∀ x, ‖ζ x‖ ≤ τ * (1 / 5 : ℝ) ^ (N - h)) (h2 : ∀ b, ‖a b‖ ≤ τ * (1 / 5 : ℝ) ^ (N - h)) (h3 : ∀ b, (a b).im = 0) :
     Crit p.K h p.x₀ (solv p.K h p.x₀ p.c₀ ζ (CeP.cj ζ) a) ζ (CeP.cj ζ) a ∧ FBd N h (SysPt _) (fun _ => solv p.K h p.x₀ p.c₀ ζ (CeP.cj ζ) a) (k.Cm * τ) ∧ k.Cm * τ ≤ k.c₀ ∧ (solv p.K h p.x₀ p.c₀ ζ (CeP.cj ζ) a).Real := by
   obtain ⟨e1, e2, e3⟩ := CeP.solv_small B.hg B.F1 B.div B.hh.le p.K B.hx B.hx' h0 hτ (ζ, a) ⟨h1, h2⟩
   rw [B.hc₀]
@@ -361,11 +361,11 @@ theorem sol {p : Par M N} {k : MinC} {gM cs : ℝ} (B : Bs p k gM cs h) {τ : �
   rw [h7]; exact f3 ω₀ ⟨fun _ => rfl, h3⟩
 
 /-- **the solution for the data of `F` folded around `y₀`.** -/
-def foF (p : Par M N) (h s : ℕ) (F : FF M N) (y₀ : Si (side M h)) : FF M N :=
+def foF [LamR] (p : Par M N) (h s : ℕ) (F : FF M N) (y₀ : Si (side M h)) : FF M N :=
   solv p.K h p.x₀ p.c₀ (fun x => F.dat h p.x₀ (fold s y₀ x)) (CeP.cj fun x => F.dat h p.x₀ (fold s y₀ x)) (fun b => (((1 / 5 : ℝ) ^ (N - h) * foldA s y₀ (cx (ang h F)) b : ℝ) : ℂ))
 
 /-- the data of `F` in the ball are at most `τ`. -/
-structure DB (p : Par M N) (h s : ℕ) (F : FF M N) (y₀ : Si (side M h)) (τ : ℝ) : Prop where
+structure DB [LamR] (p : Par M N) (h s : ℕ) (F : FF M N) (y₀ : Si (side M h)) (τ : ℝ) : Prop where
   z : ∀ x, dT x y₀ ≤ s → ‖F.dat h p.x₀ x‖ ≤ τ * (1 / 5 : ℝ) ^ (N - h)
   a : ∀ b : Bo (side M h), dT b.1 y₀ ≤ s → dT (b.1 + ev _ b.2) y₀ ≤ s → |ang h F b| ≤ τ
 
@@ -376,11 +376,11 @@ theorem foldA_le {n s : ℕ} [NeZero n] (hn : 4 * s + 4 ≤ n) (hs : 1 ≤ s) (y
   · rw [h]; exact h1 _ e1 e2
   · rw [h, abs_neg]; exact h1 _ e1 e2
 
-theorem c₂_le1 (k : MinC) : k.c₂ ≤ 1 := k.c₂_le.trans k.c₀_le
+theorem c₂_le1 [LamR] (k : MinC) : k.c₂ ≤ 1 := k.c₂_le.trans k.c₀_le
 
 theorem nr (r : ℝ) : ‖(r : ℂ)‖ = |r| := by rw [Complex.norm_real, Real.norm_eq_abs]
 
-theorem foF_spec {p : Par M N} {k : MinC} {gM cs : ℝ} (B : Bs p k gM cs h) {s : ℕ} (hs : 1 ≤ s) (hn : 4 * s + 4 ≤ side M h) {F : FF M N} {y₀ : Si (side M h)} {τ : ℝ} (h0 : 0 ≤ τ) (hτ : τ ≤ k.c₂) (hD : DB p h s F y₀ τ) :
+theorem foF_spec [LamR] {p : Par M N} {k : MinC} {gM cs : ℝ} (B : Bs p k gM cs h) {s : ℕ} (hs : 1 ≤ s) (hn : 4 * s + 4 ≤ side M h) {F : FF M N} {y₀ : Si (side M h)} {τ : ℝ} (h0 : 0 ≤ τ) (hτ : τ ≤ k.c₂) (hD : DB p h s F y₀ τ) :
     (Crit p.K h p.x₀ (foF p h s F y₀) (fun x => F.dat h p.x₀ (fold s y₀ x)) (CeP.cj fun x => F.dat h p.x₀ (fold s y₀ x)) (fun b => (((1 / 5 : ℝ) ^ (N - h) * foldA s y₀ (cx (ang h F)) b : ℝ) : ℂ))) ∧
     FBd N h (SysPt _) (fun _ => foF p h s F y₀) (k.Cm * τ) ∧ k.Cm * τ ≤ k.c₀ ∧ (foF p h s F y₀).Real := by
   refine sol B h0 hτ _ _ (fun x => hD.z _ (CeP.fold_ball hn y₀ x)) (fun b => ?_) fun b => Complex.ofReal_im _
@@ -388,7 +388,7 @@ theorem foF_spec {p : Par M N} {k : MinC} {gM cs : ℝ} (B : Bs p k gM cs h) {s 
   exact mul_le_mul_of_nonneg_right (foldA_le hn hs y₀ _ h0 (by linarith [c₂_le1 k]) hD.a b) (by positivity)
 
 /-- the configuration of the height `h` that is represented by `F`. -/
-def hatY (p : Par M N) (h : ℕ) (F : FF M N) : Yy (side M h) := (fun x => ((p.eps h : ℝ) : ℂ)⁻¹ * F.dat h p.x₀ x, cx (ang h F))
+def hatY [LamR] (p : Par M N) (h : ℕ) (F : FF M N) : Yy (side M h) := (fun x => ((p.eps h : ℝ) : ℂ)⁻¹ * F.dat h p.x₀ x, cx (ang h F))
 
 theorem eps_pos {p : Par M N} (he : 0 < p.e₀) : 0 < p.eps h := by unfold Par.eps; positivity
 
@@ -405,7 +405,7 @@ theorem gtr_of {F F' : FF M N} {L : Si (side M N) → ℝ} (h1 : ∀ x, F'.ψ x 
   · rw [h3, Complex.ofReal_sub]; rfl
 
 /-- two solutions with gauge related data: the labels over the block. -/
-theorem lab_gauge {p : Par M N} {k : MinC} {gM cs : ℝ} (B : Bs p k gM cs h) {c : ℝ} (hc : 0 ≤ c) (hc' : c ≤ cs) (hxc : p.x₀ * 5 ^ (N - h) ≤ c) (lam : Si (side M h) → ℝ) :
+theorem lab_gauge [LamR] {p : Par M N} {k : MinC} {gM cs : ℝ} (B : Bs p k gM cs h) {c : ℝ} (hc : 0 ≤ c) (hc' : c ≤ cs) (hxc : p.x₀ * 5 ^ (N - h) ≤ c) (lam : Si (side M h) → ℝ) :
     ∃ L : Si (side M N) → ℝ, (∀ y, AlP.Mn N h (fun x => (L x : ℂ)) y = lam y) ∧ ∀ F F' : FF M N, ∀ {ζ ζ' ξ ξ' : Sc M h} {a a' : Bf M h}, Crit p.K h p.x₀ F ζ ζ' a → Crit p.K h p.x₀ F' ξ ξ' a' → FBd N h (SysPt _) (fun _ => F) c → FBd N h (SysPt _) (fun _ => F') c →
       (∀ y, ξ y = Complex.exp (-Complex.I * lam y) * ζ y ∧ ξ' y = Complex.exp (Complex.I * lam y) * ζ' y) → (∀ b, a' b = a b + ((1 / 5 : ℝ) ^ (N - h) * (lam (b.1 + ev _ b.2) - lam b.1) : ℝ)) →
         F' = ElP.gtr F fun x => (L x : ℂ) := by
@@ -437,7 +437,7 @@ variable {M N h : ℕ} [NeZero M]
 theorem ee1 (r : ℝ) : ((Circle.exp r : Circle) : ℂ) = Complex.exp (Complex.I * r) := by rw [Circle.coe_exp, mul_comm]
 
 /-- **the centre of the configuration that is represented by `F`.** -/
-theorem cenHat {p : Par M N} {k : MinC} {gM cs : ℝ} (B : Bs p k gM cs h) {s : ℕ} (hs : 1 ≤ s) (hn : 4 * s + 4 ≤ side M h) {F : FF M N} (hF : F.Real) {y₀ : Si (side M h)} {τ c₇ Ω : ℝ} (h0 : 0 ≤ τ) (hD : DB p h s F y₀ τ)
+theorem cenHat [LamR] {p : Par M N} {k : MinC} {gM cs : ℝ} (B : Bs p k gM cs h) {s : ℕ} (hs : 1 ≤ s) (hn : 4 * s + 4 ≤ side M h) {F : FF M N} (hF : F.Real) {y₀ : Si (side M h)} {τ c₇ Ω : ℝ} (h0 : 0 ≤ τ) (hD : DB p h s F y₀ τ)
     (hΩ : 0 ≤ Ω) (hcu : ∀ q : Pl (side M h), pB s y₀ q → |cuR (ang h F) q| ≤ Ω) (hsΩ : 2 * (s : ℝ) * Ω ≤ c₇) (hτc : τ ≤ c₇) (hc : c₇ ≤ k.c₂) (hcs : k.Cm * c₇ ≤ cs) (hxc : p.x₀ * 5 ^ (N - h) ≤ k.Cm * c₇) :
     p.Rgl h s c₇ (hatY p h F) y₀ ∧ (∀ x : Si (side M (h + 1)), bl (n := side M h) x = y₀ → p.zc h s c₇ (hatY p h F) x = CeP.zf p h x (foF p h s F y₀)) ∧ ∀ b : frB (side M h), bl b.1.1 = y₀ → p.tc h s c₇ (hatY p h F) b = CeP.tf h b (foF p h s F y₀) := by
   set R := radR (ang h F) y₀ with hR
@@ -490,11 +490,11 @@ theorem cenHat {p : Par M N} {k : MinC} {gM cs : ℝ} (B : Bs p k gM cs h) {s : 
   · rw [CeP.tc_eq, hb, if_pos hRg, key, tf_gt B.hh]
 
 /-- the hypotheses of the centre. -/
-theorem cenOK {p : Par M N} {k : MinC} {gM cs : ℝ} (B : Bs p k gM cs h) {s : ℕ} (hs : 1 ≤ s) (hn : 4 * s + 4 ≤ side M h) {c₇ : ℝ} (h0 : 0 < c₇) (hc : c₇ ≤ k.c₂) : p.CenOK p.δ p.Mc k h s c₇ :=
+theorem cenOK [LamR] {p : Par M N} {k : MinC} {gM cs : ℝ} (B : Bs p k gM cs h) {s : ℕ} (hs : 1 ≤ s) (hn : 4 * s + 4 ≤ side M h) {c₇ : ℝ} (h0 : 0 < c₇) (hc : c₇ ≤ k.c₂) : p.CenOK p.δ p.Mc k h s c₇ :=
   ⟨rfl, rfl, B.hc₀, B.e_pos, B.hx, B.hx', B.div, hs, hn, h0, hc⟩
 
 /-- **the centre in the gauge of a reference**: `F` represents `y` in the gauge `lam` on the ball of radius `s` around `y₀`. -/
-theorem cenRef {κ : ℕ} {g : Geom M κ} (P : RPar g) {h : ℕ} {k : MinC} {gM cs : ℝ} (B : Bs P.p k gM cs h) {s : ℕ} (hs : 1 ≤ s) (hn : 4 * s + 4 ≤ side M h) {F : FF M g.N} (hF : F.Real) {y : Yy (side M h)} {lam : Si (side M h) → ℝ} {y₀ : Si (side M h)}
+theorem cenRef [LamR] {κ : ℕ} {g : Geom M κ} (P : RPar g) {h : ℕ} {k : MinC} {gM cs : ℝ} (B : Bs P.p k gM cs h) {s : ℕ} (hs : 1 ≤ s) (hn : 4 * s + 4 ≤ side M h) {F : FF M g.N} (hF : F.Real) {y : Yy (side M h)} {lam : Si (side M h) → ℝ} {y₀ : Si (side M h)}
     (hz : ∀ x, dT x y₀ ≤ s → F.dat h P.p.x₀ x = (P.p.eps h : ℂ) * Complex.exp (-Complex.I * lam x) * y.1 x)
     (hu : ∀ b : Bo (side M h), dT b.1 y₀ ≤ s → dT (b.1 + ev _ b.2) y₀ ≤ s → y.2 b = Circle.exp (lam b.1) * cx (ang h F) b * (Circle.exp (lam (b.1 + ev _ b.2)))⁻¹)
     {τ c₇ Ω : ℝ} (h0 : 0 < τ) (hD : DB P.p h s F y₀ τ)
@@ -535,12 +535,12 @@ open NewLeanP5 (cd dT)
 /-! ## the constants -/
 
 /-- the bounds of the data and averages (`CoP.dat_bd`). -/
-def DatP (δ Mc gM : ℝ) (k : MinC) (C : ℝ) : Prop := ∀ (M N i : ℕ) [NeZero M], i ≤ N → ∀ (K : GKer M N δ Mc) (x₀ : ℝ), 0 ≤ x₀ → x₀ * 5 ^ (N - i) ≤ k.c₂ →
+def DatP [LamR] (δ Mc gM : ℝ) (k : MinC) (C : ℝ) : Prop := ∀ (M N i : ℕ) [NeZero M], i ≤ N → ∀ (K : GKer M N δ Mc) (x₀ : ℝ), 0 ≤ x₀ → x₀ * 5 ^ (N - i) ≤ k.c₂ →
     ∀ s : Sys (Si (side M N)), SysH N i gM s → ∀ (F : s.Om → FF M N) (c : ℝ), 0 ≤ c → c ≤ k.c₀ → (∀ ω, CoP.CrF K i x₀ (F ω)) → FBd N i s F c → ∀ j, i ≤ j → j ≤ N → ∀ (x : Si (side M N)) (μ : Fin 3),
       s.NB x (fun ω => (F ω).dat j x₀ (prj N j x)) (C * c * (1 / 5 : ℝ) ^ (N - i)) ∧ s.NB x (fun ω => (F ω).dat' j x₀ (prj N j x)) (C * c * (1 / 5 : ℝ) ^ (N - i)) ∧ s.NB x (fun ω => Qb N j (F ω).α (prj N j x, μ)) (C * c * (1 / 5 : ℝ) ^ (N - i))
 
 /-- what is used of `Compar`: equal data near `q`, no gauge function. -/
-def CmpP (δ Mc gM : ℝ) (k : MinC) (C c₁ : ℝ) : Prop := ∀ (M N i : ℕ) [NeZero M], i < N → ∀ p : Par M N, p.δ = δ → p.Mc = Mc → p.c₀ = k.c₀ → 2 * k.M₁ ∣ M → 0 ≤ p.x₀ → ∀ cR : ℝ, 0 < cR → C * cR ≤ c₁ → p.x₀ * 5 ^ (N - i) ≤ cR →
+def CmpP [LamR] (δ Mc gM : ℝ) (k : MinC) (C c₁ : ℝ) : Prop := ∀ (M N i : ℕ) [NeZero M], i < N → ∀ p : Par M N, p.δ = δ → p.Mc = Mc → p.c₀ = k.c₀ → 2 * k.M₁ ∣ M → 0 ≤ p.x₀ → ∀ cR : ℝ, 0 < cR → C * cR ≤ c₁ → p.x₀ * 5 ^ (N - i) ≤ cR →
   ∀ s : Sys (Si (side M N)), SysH N i (gM / 2) s → ∀ (fld : Si (side M N) → Si (side M N)) (q : Si (side M i)) (R : ℕ), (∀ x x', dT (fld x) (fld x') ≤ dT x x') → (∀ x, dT (prj N i x) q ≤ 2 * R → fld x = x) →
     ∀ F₁ F₂ : s.Om → FF M N, (∀ ω, p.CritF i (F₁ ω)) → (∀ ω, p.CritF i (F₂ ω)) → FBd N i s F₁ cR → FBd N i (s.comap fld) F₂ cR →
       (∀ x, dT (prj N i x) q ≤ 2 * R → ∀ ω, (F₂ ω).dat i p.x₀ (prj N i x) = (F₁ ω).dat i p.x₀ (prj N i x) ∧ (F₂ ω).dat' i p.x₀ (prj N i x) = (F₁ ω).dat' i p.x₀ (prj N i x) ∧
@@ -550,7 +550,7 @@ def CmpP (δ Mc gM : ℝ) (k : MinC) (C c₁ : ℝ) : Prop := ∀ (M N i : ℕ) 
             (∀ μ, s.NB x (fun ω => Qb N (i + 1) (F₁ ω).α (prj N (i + 1) x, μ) - Qb N (i + 1) (F₂ ω).α (prj N (i + 1) x, μ)) (C * cR * Real.exp (-(gM / 2) * R) * (1 / 5 : ℝ) ^ (N - i))) ∧
             s.NB x (fun ω => phs N i (F₁ ω).α (prj N (i + 1) x) - phs N i (F₂ ω).α (prj N (i + 1) x)) (C * cR * Real.exp (-(gM / 2) * R))
 
-theorem cmpP {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0 < gM) (hg1 : gM ≤ 1) (hF1 : MinF1 δ Mc gM k) : ∃ C c₁ : ℝ, 1 ≤ C ∧ 0 < c₁ ∧ c₁ ≤ k.c₂ ∧ CmpP δ Mc gM k C c₁ := by
+theorem cmpP [LamR] {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0 < gM) (hg1 : gM ≤ 1) (hF1 : MinF1 δ Mc gM k) : ∃ C c₁ : ℝ, 1 ≤ C ∧ 0 < c₁ ∧ c₁ ≤ k.c₂ ∧ CmpP δ Mc gM k C c₁ := by
   obtain ⟨C, c₁, h1, h2, h3, H⟩ := compar δ Mc gM k hδ hMc hg hg1 hF1
   refine ⟨C, c₁, h1, h2, h3, ?_⟩
   intro M N i _ hi p e1 e2 e3 hM hx cR hcR hcR1 hxc s hs fld q R hf1 hf2 F₁ F₂ c1 c2 b1 b2 hd x hx'
@@ -593,12 +593,12 @@ theorem foldA_all {n s : ℕ} [NeZero n] (hn : 4 * s + 4 ≤ n) (y₀ : Si n) (b
   · exact Or.inl fun _ => rfl
 
 /-- a family of real references over `s`. -/
-structure Rf (p : Par M N) (h : ℕ) (s : Sys (Si (side M N))) (F : s.Om → FF M N) (c : ℝ) : Prop where
+structure Rf [LamR] (p : Par M N) (h : ℕ) (s : Sys (Si (side M N))) (F : s.Om → FF M N) (c : ℝ) : Prop where
   cr : ∀ ω, p.CritF h (F ω)
   re : ∀ ω, (F ω).Real
   bd : FBd N h s F c
 
-theorem Rf_DB {p : Par M N} {k : MinC} {gM cs Cd : ℝ} (B : Bs p k gM cs h) (hd : DatP p.δ p.Mc gM k Cd) (hs : SysH N h gM s) {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hc' : c ≤ k.c₀) (hF : Rf p h s F c) (ω : s.Om) (t : ℕ) (y₀ : Si (side M h)) :
+theorem Rf_DB [LamR] {p : Par M N} {k : MinC} {gM cs Cd : ℝ} (B : Bs p k gM cs h) (hd : DatP p.δ p.Mc gM k Cd) (hs : SysH N h gM s) {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hc' : c ≤ k.c₀) (hF : Rf p h s F c) (ω : s.Om) (t : ℕ) (y₀ : Si (side M h)) :
     (∀ x, ‖(F ω).dat h p.x₀ x‖ ≤ Cd * c * (1 / 5 : ℝ) ^ (N - h)) ∧ (∀ b, |ang h (F ω) b| ≤ Cd * c) ∧ DB p h t (F ω) y₀ (Cd * c) := by
   have H := hd M N h B.hh.le p.K p.x₀ B.hx B.hx' s hs F c hc hc' hF.cr hF.bd h le_rfl B.hh.le
   have h1 : ∀ x, ‖(F ω).dat h p.x₀ x‖ ≤ Cd * c * (1 / 5 : ℝ) ^ (N - h) := fun x => by
@@ -618,7 +618,7 @@ theorem Rf_DB {p : Par M N} {k : MinC} {gM cs Cd : ℝ} (B : Bs p k gM cs h) (hd
   exact ⟨h1, h2, fun x _ => h1 x, fun b _ _ => h2 b⟩
 
 /-- **the folded solutions are a family of the folded system.** -/
-theorem foF_fam {p : Par M N} {k : MinC} {gM cs Cd : ℝ} (B : Bs p k gM cs h) (hd : DatP p.δ p.Mc gM k Cd) (hCd : 1 ≤ Cd) (hs : SysH N h gM s) {t : ℕ} (ht : 1 ≤ t) (hn : 4 * t + 4 ≤ side M h) {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c)
+theorem foF_fam [LamR] {p : Par M N} {k : MinC} {gM cs Cd : ℝ} (B : Bs p k gM cs h) (hd : DatP p.δ p.Mc gM k Cd) (hCd : 1 ≤ Cd) (hs : SysH N h gM s) {t : ℕ} (ht : 1 ≤ t) (hn : 4 * t + 4 ≤ side M h) {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c)
     (hc' : 9 * Cd * c ≤ k.c₂) (hF : Rf p h s F c) (y₀ : Si (side M h)) {fld : Si (side M N) → Si (side M N)} (f1 : ∀ x x', dT (fld x) (fld x') ≤ dT x x') (f2 : ∀ x, prj N h (fld x) = fold t y₀ (prj N h x)) :
     Rf p h (s.comap fld) (fun ω => foF p h t (F ω) y₀) (k.Cm * (9 * Cd * c)) := by
   have hcc : 0 ≤ Cd * c := mul_nonneg (by linarith) hc
@@ -692,9 +692,9 @@ open NewLeanP5 (cd dT)
 
 variable {M N h : ℕ} [NeZero M] {s : Sys (Si (side M N))}
 
-theorem crF {p : Par M N} (F : FF M N) : p.CritF h F ↔ Crit p.K h p.x₀ F (F.dat h p.x₀) (F.dat' h p.x₀) (Qb N h F.α) := Iff.rfl
+theorem crF [LamR] {p : Par M N} (F : FF M N) : p.CritF h F ↔ Crit p.K h p.x₀ F (F.dat h p.x₀) (F.dat' h p.x₀) (Qb N h F.α) := Iff.rfl
 
-theorem foF_data {p : Par M N} {k : MinC} {gM cs : ℝ} (B : Bs p k gM cs h) {t : ℕ} (ht : 1 ≤ t) (hn : 4 * t + 4 ≤ side M h) {F : FF M N} (hF : F.Real) {y₀ : Si (side M h)} {τ : ℝ} (h0 : 0 ≤ τ) (hτ : τ ≤ k.c₂) (hD : DB p h t F y₀ τ) :
+theorem foF_data [LamR] {p : Par M N} {k : MinC} {gM cs : ℝ} (B : Bs p k gM cs h) {t : ℕ} (ht : 1 ≤ t) (hn : 4 * t + 4 ≤ side M h) {F : FF M N} (hF : F.Real) {y₀ : Si (side M h)} {τ : ℝ} (h0 : 0 ≤ τ) (hτ : τ ≤ k.c₂) (hD : DB p h t F y₀ τ) :
     (∀ x, dT x y₀ ≤ t → (foF p h t F y₀).dat h p.x₀ x = F.dat h p.x₀ x ∧ (foF p h t F y₀).dat' h p.x₀ x = F.dat' h p.x₀ x) ∧
       ∀ b : Bo (side M h), dT b.1 y₀ ≤ t → dT (b.1 + ev _ b.2) y₀ ≤ t → Qb N h (foF p h t F y₀).α b = Qb N h F.α b := by
   obtain ⟨e1, -⟩ := foF_spec B ht hn h0 hτ hD
@@ -714,10 +714,10 @@ theorem sysH_up {g' : ℝ} (hh : h < N) (hg : 0 ≤ g') (hs : SysH N (h + 1) g' 
   unfold SysH at hs ⊢; rw [← e]; exact hs
 
 /-- the numbers of the comparison: `ρ` : the size of the differences. -/
-def rhoC (k : MinC) (gM Cd Cc c : ℝ) (R : ℕ) : ℝ := Cc * (k.Cm * (9 * Cd * c)) * Real.exp (-(gM / 2) * R)
+def rhoC [LamR] (k : MinC) (gM Cd Cc c : ℝ) (R : ℕ) : ℝ := Cc * (k.Cm * (9 * Cd * c)) * Real.exp (-(gM / 2) * R)
 
 /-- **the folded solution around `y₀` against `F`**, at all fine sites near `y₀`. -/
-theorem cmpF {p : Par M N} {k : MinC} {gM cs Cd Cc c₁ : ℝ} (B : Bs p k gM cs h) (hd : DatP p.δ p.Mc gM k Cd) (hCd : 1 ≤ Cd) (hcm : CmpP p.δ p.Mc gM k Cc c₁) (hs : SysH N h (gM / 2) s) {t : ℕ} (ht : 1 ≤ t) (hn : 4 * t + 4 ≤ side M h)
+theorem cmpF [LamR] {p : Par M N} {k : MinC} {gM cs Cd Cc c₁ : ℝ} (B : Bs p k gM cs h) (hd : DatP p.δ p.Mc gM k Cd) (hCd : 1 ≤ Cd) (hcm : CmpP p.δ p.Mc gM k Cc c₁) (hs : SysH N h (gM / 2) s) {t : ℕ} (ht : 1 ≤ t) (hn : 4 * t + 4 ≤ side M h)
     {F : s.Om → FF M N} {c : ℝ} (hc : 0 < c) (hc' : 9 * Cd * c ≤ k.c₂) (hc1 : Cc * (k.Cm * (9 * Cd * c)) ≤ c₁) (hxc : p.x₀ * 5 ^ (N - h) ≤ c) (hF : Rf p h s F c) (y₀ : Si (side M h)) {R : ℕ} (hR : 2 * R + 1 ≤ t) (x : Si (side M N)) (hx : dT (prj N h x) y₀ ≤ 1) :
     s.NB x (fun ω => (foF p h t (F ω) y₀).dat (h + 1) p.x₀ (prj N (h + 1) x) - (F ω).dat (h + 1) p.x₀ (prj N (h + 1) x)) (rhoC k gM Cd Cc c R * (1 / 5 : ℝ) ^ (N - h)) ∧
     s.NB x (fun ω => (foF p h t (F ω) y₀).dat' (h + 1) p.x₀ (prj N (h + 1) x) - (F ω).dat' (h + 1) p.x₀ (prj N (h + 1) x)) (rhoC k gM Cd Cc c R * (1 / 5 : ℝ) ^ (N - h)) ∧
@@ -765,7 +765,7 @@ theorem dT_blk1 {z z' : Si (side M (h + 1))} {m : ℕ} (e : dT z z' ≤ 5 * m) :
   have h2 : dT (M := 5 * side M h) z z' ≤ 5 * m := e
   omega
 
-theorem cmpAx {p : Par M N} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} (B : Bs p k gM cs h) (hd : DatP p.δ p.Mc gM k Cd) (hCd : 1 ≤ Cd) (hcm : CmpP p.δ p.Mc gM k Cc c₁) (hCc : 1 ≤ Cc) (hg' : 0 ≤ g') (hs : SysH N (h + 1) g' s) (hg2 : 5 * g' ≤ gM / 2) (hg3 : 30 * g' ≤ 1)
+theorem cmpAx [LamR] {p : Par M N} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} (B : Bs p k gM cs h) (hd : DatP p.δ p.Mc gM k Cd) (hCd : 1 ≤ Cd) (hcm : CmpP p.δ p.Mc gM k Cc c₁) (hCc : 1 ≤ Cc) (hg' : 0 ≤ g') (hs : SysH N (h + 1) g' s) (hg2 : 5 * g' ≤ gM / 2) (hg3 : 30 * g' ≤ 1)
     {t : ℕ} (ht : 1 ≤ t) (hn : 4 * t + 4 ≤ side M h)
     {F : s.Om → FF M N} {c : ℝ} (hc : 0 < c) (hc' : 9 * Cd * c ≤ k.c₂) (hc1 : Cc * (k.Cm * (9 * Cd * c)) ≤ c₁) (hxc : p.x₀ * 5 ^ (N - h) ≤ c) (hF : Rf p h s F c) (y₀ : Si (side M h)) {R : ℕ} (hR : 2 * R + 1 ≤ t) (b : Bo (side M (h + 1)))
     (hb : bl (n := side M h) b.1 = y₀) (x : Si (side M N)) (hx : dT (prj N (h + 1) x) b.1 ≤ 9) :
@@ -956,16 +956,16 @@ open NewLeanP5 (cd dT)
 variable {M N h : ℕ} [NeZero M] {s : Sys (Si (side M N))}
 
 /-- the displacement of the scalar data, of its partner and of the angles, in the ball of radius `r` around `q`: the folded solutions against the reference `F`, and the labels `L`; `lam` : the gauge of the reference. -/
-def dZ (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (q : Si (side M (h + 1))) (r : ℕ) (L : Lb (side M h) → ℝ) (x : Si (side M (h + 1))) : ℂ :=
+def dZ [LamR] (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (q : Si (side M (h + 1))) (r : ℕ) (L : Lb (side M h) → ℝ) (x : Si (side M (h + 1))) : ℂ :=
   if dT x q ≤ r then (foF p h t F (bl (n := side M h) x)).dat (h + 1) p.x₀ x - F.dat (h + 1) p.x₀ x +
     Complex.exp (-Complex.I * lam (bl (n := side M h) x)) * Complex.exp (-Complex.I * phs N h (foF p h t F (bl (n := side M h) x)).α x) * dsZ (n := side M h) (p.ep h) (fun u => (L u : ℂ)) x else 0
-def dZ' (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (q : Si (side M (h + 1))) (r : ℕ) (L : Lb (side M h) → ℝ) (x : Si (side M (h + 1))) : ℂ :=
+def dZ' [LamR] (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (q : Si (side M (h + 1))) (r : ℕ) (L : Lb (side M h) → ℝ) (x : Si (side M (h + 1))) : ℂ :=
   if dT x q ≤ r then (foF p h t F (bl (n := side M h) x)).dat' (h + 1) p.x₀ x - F.dat' (h + 1) p.x₀ x +
     Complex.exp (Complex.I * lam (bl (n := side M h) x)) * Complex.exp (Complex.I * phs N h (foF p h t F (bl (n := side M h) x)).α x) * dsZ' (n := side M h) (p.ep h) (fun u => (L u : ℂ)) x else 0
 /-- the difference of the relative angles of the folded solution of the block and of the reference. -/
-def dT0 (p : Par M N) (h t : ℕ) (F : FF M N) (b : frB (side M h)) : ℝ := CeP.tf h b (foF p h t F (bl (n := side M h) b.1.1)) - CeP.tf h b F
-def dph (p : Par M N) (h t : ℕ) (F : FF M N) (x : Si (side M (h + 1))) : ℂ := phs N h (foF p h t F (bl (n := side M h) x)).α x - phs N h F.α x
-def dA (p : Par M N) (h t : ℕ) (F : FF M N) (q : Si (side M (h + 1))) (r : ℕ) (L : Lb (side M h) → ℝ) (b : Bo (side M (h + 1))) : ℂ :=
+def dT0 [LamR] (p : Par M N) (h t : ℕ) (F : FF M N) (b : frB (side M h)) : ℝ := CeP.tf h b (foF p h t F (bl (n := side M h) b.1.1)) - CeP.tf h b F
+def dph [LamR] (p : Par M N) (h t : ℕ) (F : FF M N) (x : Si (side M (h + 1))) : ℂ := phs N h (foF p h t F (bl (n := side M h) x)).α x - phs N h F.α x
+def dA [LamR] (p : Par M N) (h t : ℕ) (F : FF M N) (q : Si (side M (h + 1))) (r : ℕ) (L : Lb (side M h) → ℝ) (b : Bo (side M (h + 1))) : ℂ :=
   if dT b.1 q ≤ r ∧ dT (b.1 + ev _ b.2) q ≤ r then
     ((1 / 5 : ℝ) ^ (N - (h + 1)) : ℝ) * (dph p h t F (b.1 + ev _ b.2) - dph p h t F b.1 + extB (n := side M h) (fun b' => ((dT0 p h t F b' : ℝ) : ℂ)) b) + dsB (n := side M h) (p.ep h) (fun u => (L u : ℂ)) b else 0
 
@@ -977,7 +977,7 @@ theorem ep_ek (p : Par M N) (h : ℕ) : (1 / 5 : ℝ) ^ (N - (h + 1)) * p.ek h =
   linear_combination p.e₀ * (Real.sqrt 5)⁻¹ ^ (N - (h + 1)) * h2
 
 /-- the numbers and hypotheses of the comparison at one height. -/
-structure Cm8 (p : Par M N) (k : MinC) (gM cs Cd Cc c₁ g' : ℝ) (h t Rc : ℕ) (c : ℝ) : Prop where
+structure Cm8 [LamR] (p : Par M N) (k : MinC) (gM cs Cd Cc c₁ g' : ℝ) (h t Rc : ℕ) (c : ℝ) : Prop where
   B : Bs p k gM cs h
   hd : DatP p.δ p.Mc gM k Cd
   hCd : 1 ≤ Cd
@@ -997,6 +997,7 @@ structure Cm8 (p : Par M N) (k : MinC) (gM cs Cd Cc c₁ g' : ℝ) (h t Rc : ℕ
   hc2 : 2000 * c ≤ 1
   hρ : 6000 * rhoC k gM Cd Cc c Rc ≤ 1
 
+variable [LamR]
 variable {p : Par M N} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c : ℝ}
 
 theorem rho_nn (C : Cm8 p k gM cs Cd Cc c₁ g' h t Rc c) : 0 ≤ rhoC k gM Cd Cc c Rc := by
@@ -1092,7 +1093,7 @@ open NewLeanP5 (cd dT)
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ}
 
 /-- the constants of regularity. -/
-structure C7 (p : Par M g.N) (k : MinC) (cs Cd : ℝ) (t : ℕ) (c c₇ Ω : ℝ) : Prop where
+structure C7 [LamR] (p : Par M g.N) (k : MinC) (cs Cd : ℝ) (t : ℕ) (c c₇ Ω : ℝ) : Prop where
   hΩ : 0 ≤ Ω
   hsΩ : 2 * (t : ℝ) * Ω ≤ c₇
   hτc : Cd * c ≤ c₇
@@ -1100,18 +1101,19 @@ structure C7 (p : Par M g.N) (k : MinC) (cs Cd : ℝ) (t : ℕ) (c c₇ Ω : ℝ
   hcs : k.Cm * c₇ ≤ cs
 
 /-- `F` represents `y` in the gauge `lam` near the site `y₀` (radius `t`), and the curvature is small there. -/
-structure Nr (P : RPar g) (h t : ℕ) (Ω : ℝ) (F : FF M g.N) (y : Yy (side M h)) (lam : Si (side M h) → ℝ) (y₀ : Si (side M h)) : Prop where
+structure Nr [LamR] (P : RPar g) (h t : ℕ) (Ω : ℝ) (F : FF M g.N) (y : Yy (side M h)) (lam : Si (side M h) → ℝ) (y₀ : Si (side M h)) : Prop where
   z : ∀ x, dT x y₀ ≤ t → F.dat h P.p.x₀ x = (P.p.eps h : ℂ) * Complex.exp (-Complex.I * lam x) * y.1 x
   u : ∀ b : Bo (side M h), dT b.1 y₀ ≤ t → dT (b.1 + ev _ b.2) y₀ ≤ t → y.2 b = Circle.exp (lam b.1) * cx (ang h F) b * (Circle.exp (lam (b.1 + ev _ b.2)))⁻¹
   cu : ∀ q : Pl (side M h), pB t y₀ q → |cuR (ang h F) q| ≤ Ω
 
 /-- the new configuration in the ball of radius `r` around `q`: labels `L` relative to the centre, a gauge function `gam` that removes the phases of the folded solutions up to `ν`. -/
-structure Nw (P : RPar g) (h t : ℕ) (c₇ : ℝ) (F : FF M g.N) (y : Yy (side M h)) (q : Si (side M (h + 1))) (r : ℕ) (L : Lb (side M h) → ℝ) (ν : Si (side M (h + 1)) → ℝ) (Yn : Yy (side M (h + 1))) (gam : Si (side M (h + 1)) → Circle) : Prop where
+structure Nw [LamR] (P : RPar g) (h t : ℕ) (c₇ : ℝ) (F : FF M g.N) (y : Yy (side M h)) (q : Si (side M (h + 1))) (r : ℕ) (L : Lb (side M h) → ℝ) (ν : Si (side M (h + 1)) → ℝ) (Yn : Yy (side M (h + 1))) (gam : Si (side M (h + 1)) → Circle) : Prop where
   z : ∀ x, dT x q ≤ r → Yn.1 x = (gam x : ℂ) * (P.p.zc h t c₇ y x + ((L (Sum.inl (x, 0)) : ℂ) + Complex.I * (L (Sum.inl (x, 1)) : ℂ)))
   u : ∀ b : Bo (side M (h + 1)), dT b.1 q ≤ r → dT (b.1 + ev _ b.2) q ≤ r → Yn.2 b = gam b.1 * fib (n := side M h) y.2 (lnk fun b' => P.p.tc h t c₇ y b' + P.p.ek h * L (Sum.inr b')) b * (gam (b.1 + ev _ b.2))⁻¹
   gm : ∀ x, dT x q ≤ r → gam x = Circle.exp (-((phs g.N h (foF P.p h t F (bl (n := side M h) x)).α x).re + ν x))
   L2 : ∀ (x : Si (side M (h + 1))) (b' : frB (side M h)), dT x q ≤ r → x = b'.1.1 ∨ dT x b'.1.1 ≤ 8 → |P.p.ek h * L (Sum.inr b')| ≤ 1 / 200
 
+variable [LamR]
 variable {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c c₇ Ω : ℝ}
 
 theorem extB_cg {n : ℕ} [NeZero n] {y y' : frB n → ℂ} (b : Bo (5 * n)) (H : ∀ b' : frB n, dT b.1 b'.1.1 ≤ 8 → y b' = y' b') : extB y b = extB y' b := by
@@ -1271,6 +1273,7 @@ noncomputable section
 open NewLeanP5 (cd dT)
 
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ}
+variable [LamR]
 variable {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c c₇ Ω : ℝ}
 
 /-- a reference at the height `h+1`. -/
@@ -1429,7 +1432,7 @@ theorem mea_flat (hi : i ≤ N) (c : ℂ) (y : Si (side M i)) : mea N i (0 : Bf 
   rw [← mul_pow]; norm_num
 
 /-- **constant data have a constant solution without angles.** -/
-theorem const_sol {δ Mc : ℝ} (K : GKer M N δ Mc) (hi : i ≤ N) {x₀ : ℝ} (hx : 0 ≤ x₀) (hx1 : x₀ * 5 ^ (N - i) ≤ 1) (z : ℂ) :
+theorem const_sol [LamR] {δ Mc : ℝ} (K : GKer M N δ Mc) (hi : i ≤ N) {x₀ : ℝ} (hx : 0 ≤ x₀) (hx1 : lamHi * (x₀ * 5 ^ (N - i)) ≤ 1) (z : ℂ) :
     ∃ r : ℝ, 0 ≤ r ∧ r ≤ 2 ∧ Crit K i x₀ ⟨fun _ => r * z, fun _ => r * (starRingEnd ℂ) z, 0⟩ (fun _ => z) (fun _ => (starRingEnd ℂ) z) 0 := by
   have cJ : ∀ r : ℝ, curJ i (⟨fun _ => r * z, fun _ => r * (starRingEnd ℂ) z, 0⟩ : FF M N) (fun _ => z) (fun _ => (starRingEnd ℂ) z) = 0 := by
     intro r; funext e
@@ -1441,31 +1444,35 @@ theorem const_sol {δ Mc : ℝ} (K : GKer M N δ Mc) (hi : i ≤ N) {x₀ : ℝ}
   have hQ : Qb N i (0 : Bf M N) = 0 := by rw [← AlP.QbL_apply hi, map_zero]
   rcases Nat.lt_or_ge i N with h | h
   · set c : ℝ := pin (N - i) * (1 / 25 : ℝ) ^ (N - i) with hc
-    have hc1 : x₀ ^ 2 ≤ c := by
+    have hc1 : 8 * lamR * x₀ ^ 2 ≤ c := by
       have h1 := (MiP.pin_bd (κ := N - i) (by omega)).1
       have h2 : (1 / 25 : ℝ) ^ (N - i) * (5 ^ (N - i)) ^ 2 = 1 := by rw [← pow_mul, mul_comm (N - i) 2, pow_mul, ← mul_pow]; norm_num
-      have h3 : (x₀ * 5 ^ (N - i)) ^ 2 ≤ 1 := pow_le_one₀ (by positivity) hx1
+      have h3 : 8 * lamR * (x₀ * 5 ^ (N - i)) ^ 2 ≤ 1 := by
+        have a1 : 8 * lamR ≤ lamHi ^ 2 := le_lamHi.trans (by nlinarith [one_le_lamHi])
+        have a2 : (lamHi * (x₀ * 5 ^ (N - i))) ^ 2 ≤ 1 := pow_le_one₀ (by positivity) hx1
+        rw [mul_pow] at a2
+        exact (mul_le_mul_of_nonneg_right a1 (sq_nonneg _)).trans a2
       have h4 : (0 : ℝ) < (1 / 25 : ℝ) ^ (N - i) := by positivity
-      calc x₀ ^ 2 = (1 / 25 : ℝ) ^ (N - i) * (x₀ * 5 ^ (N - i)) ^ 2 := by linear_combination (-x₀ ^ 2) * h2
+      calc 8 * lamR * x₀ ^ 2 = (1 / 25 : ℝ) ^ (N - i) * (8 * lamR * (x₀ * 5 ^ (N - i)) ^ 2) := by linear_combination (-(8 * lamR * x₀ ^ 2)) * h2
         _ ≤ (1 / 25 : ℝ) ^ (N - i) * 1 := mul_le_mul_of_nonneg_left h3 h4.le
         _ ≤ c := by rw [hc, mul_one]; exact le_mul_of_one_le_left h4.le h1
     have hc0 : 0 ≤ c := le_trans (by positivity) hc1
-    obtain ⟨r, ⟨hr0, hr2⟩, hr⟩ : ∃ r ∈ Set.Icc (0 : ℝ) 2, c * (r - 1) + 1 / 2 * (r ^ 2 * ‖z‖ ^ 2 - x₀ ^ 2) * r = 0 := by
-      have := intermediate_value_Icc (f := fun r : ℝ => c * (r - 1) + 1 / 2 * (r ^ 2 * ‖z‖ ^ 2 - x₀ ^ 2) * r) (by norm_num : (0 : ℝ) ≤ 2) (by fun_prop)
-      exact this ⟨by norm_num; linarith, by nlinarith [sq_nonneg ‖z‖]⟩
+    obtain ⟨r, ⟨hr0, hr2⟩, hr⟩ : ∃ r ∈ Set.Icc (0 : ℝ) 2, c * (r - 1) + 4 * lamR * (r ^ 2 * ‖z‖ ^ 2 - x₀ ^ 2) * r = 0 := by
+      have := intermediate_value_Icc (f := fun r : ℝ => c * (r - 1) + 4 * lamR * (r ^ 2 * ‖z‖ ^ 2 - x₀ ^ 2) * r) (by norm_num : (0 : ℝ) ≤ 2) (by fun_prop)
+      exact this ⟨by norm_num; linarith, by have := mul_nonneg lamR_pos.le (sq_nonneg ‖z‖); norm_num; linarith⟩
     have hzz : (starRingEnd ℂ) z * z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-    have hrC : (c : ℂ) * (r - 1) + 1 / 2 * (r ^ 2 * ((‖z‖ ^ 2 : ℝ) : ℂ) - (x₀ : ℂ) ^ 2) * r = 0 := by
+    have hrC : (c : ℂ) * (r - 1) + 4 * lamR * (r ^ 2 * ((‖z‖ ^ 2 : ℝ) : ℂ) - (x₀ : ℂ) ^ 2) * r = 0 := by
       have h5 := congrArg (fun t : ℝ => (t : ℂ)) hr
       push_cast at h5 ⊢; linear_combination h5
     refine ⟨r, hr0, hr2, ⟨hQ, fun e => absurd e h.ne, fun _ x => ⟨?_, ?_⟩, hl r⟩⟩
     · unfold eqS lapA
       simp only [mea_flat hi, VaP.th_zero hi, mul_zero, Complex.exp_zero, one_mul, Pi.zero_apply, ← hc]
       rw [Finset.sum_eq_zero fun μ _ => by ring]
-      linear_combination z * hrC + 1 / 2 * r ^ 3 * z * hzz
+      linear_combination z * hrC + 4 * (lamR : ℂ) * r ^ 3 * z * hzz
     · unfold eqS lapA
       simp only [neg_zero, mea_flat hi, VaP.th_zero hi, mul_zero, Complex.exp_zero, one_mul, Pi.zero_apply, ← hc]
       rw [Finset.sum_eq_zero fun μ _ => by ring]
-      linear_combination (starRingEnd ℂ) z * hrC + 1 / 2 * r ^ 3 * (starRingEnd ℂ) z * hzz
+      linear_combination (starRingEnd ℂ) z * hrC + 4 * (lamR : ℂ) * r ^ 3 * (starRingEnd ℂ) z * hzz
   · have e : i = N := le_antisymm hi h
     refine ⟨1, zero_le_one, one_le_two, ⟨hQ, fun _ x => ⟨?_, ?_⟩, fun h' => absurd h' (by omega), hl 1⟩⟩ <;> simp
 
@@ -1495,7 +1502,7 @@ theorem eps_eh (p : Par M g.N) (i : ℕ) : (1 / 5 : ℝ) ^ (g.N - i) * p.eh i = 
   linear_combination p.e₀ * (Real.sqrt 5)⁻¹ ^ (g.N - i) * h2
 
 /-- **the reference in a ball where all conditions hold**, with the bound of the scalar field `a`, of the covariant differences and of the curvatures `t`. -/
-theorem ballRef {k : MinC} {gM : ℝ} (hδ : 0 < P.p.δ) (hMc : 1 ≤ P.p.Mc) (hg : 0 < gM) (F3 : MinF3 P.p.δ P.p.Mc gM k) (hi : i ≤ g.N) (hdiv : 2 * k.M₁ ∣ M) (he : 0 < P.p.e₀) (hx : 0 ≤ P.p.x₀) (hx1 : P.p.x₀ * 5 ^ (g.N - i) ≤ k.c₂)
+theorem ballRef [LamR] {k : MinC} {gM : ℝ} (hδ : 0 < P.p.δ) (hMc : 1 ≤ P.p.Mc) (hg : 0 < gM) (F3 : MinF3 P.p.δ P.p.Mc gM k) (hi : i ≤ g.N) (hdiv : 2 * k.M₁ ∣ M) (he : 0 < P.p.e₀) (hx : 0 ≤ P.p.x₀) (hx1 : P.p.x₀ * 5 ^ (g.N - i) ≤ k.c₂)
     (Y : Yy (side M i)) (q : Si (side M i)) {R : ℕ} (hR : 1 ≤ R) (hn : 4 * R + 4 ≤ side M i) {a t : ℝ} (ha0 : 0 ≤ a) (ht0 : 0 ≤ t)
     (hz : P.p.eh i * ‖Y.1 q‖ ≤ a)
     (hb : ∀ b : Bo (side M i), dT b.1 q ≤ R → dT (b.1 + ev _ b.2) q ≤ R → ‖covD (cl Y.2) Y.1 b‖ ≤ t)
@@ -1531,7 +1538,7 @@ theorem ballRef {k : MinC} {gM : ℝ} (hδ : 0 < P.p.δ) (hMc : 1 ≤ P.p.Mc) (h
     rw [e1, norm_mul, nr, abs_of_nonneg (eps_pos he).le, ← hue]
     calc u * e * _ ≤ u * e * (3 * R * t) := mul_le_mul_of_nonneg_left h1 (by positivity)
       _ = _ := by ring
-  obtain ⟨r, r0, r2, hcr⟩ := const_sol P.p.K hi hx (hx1.trans (c₂_le1 k)) z
+  obtain ⟨r, r0, r2, hcr⟩ := const_sol P.p.K hi hx (by have := k.lam_le₂ hx1; linarith) z
   set Fc : FF M g.N := ⟨fun _ => r * z, fun _ => r * (starRingEnd ℂ) z, 0⟩ with hFc
   have hrz : ‖(r : ℂ) * z‖ ≤ 2 * a * u := by
     rw [norm_mul, nr, abs_of_nonneg r0]
@@ -1665,7 +1672,7 @@ theorem exp_le54 {g' : ℝ} (hg4 : 70 * g' ≤ 1) : Real.exp (g' * ((12 : ℕ) +
 theorem dsB_eq (ε : ℝ) (y : Lb (side M h) → ℂ) (b : Bo (side M (h + 1))) : dsB (n := side M h) ε y b = ε * extB (n := side M h) (fun b' => y (Sum.inr b')) b := rfl
 
 /-- the labels of the live sites: the norms of the bond field grow at most by the factor 10. -/
-theorem liv_DBd {g' ε τ₀ : ℝ} (hh : h < N) (hg : 0 ≤ g') (hg4 : 70 * g' ≤ 1) (hs : SysH N (h + 1) g' s) {lab : s.Om → Lb (side M h) → ℝ} (h0 : 0 ≤ τ₀)
+theorem liv_DBd [LamR] {g' ε τ₀ : ℝ} (hh : h < N) (hg : 0 ≤ g') (hg4 : 70 * g' ≤ 1) (hs : SysH N (h + 1) g' s) {lab : s.Om → Lb (side M h) → ℝ} (h0 : 0 ≤ τ₀)
     (hD : DBd N (h + 1) s (fun ω => dsZ (n := side M h) ε fun u => (lab ω u : ℂ)) (fun ω => dsZ' (n := side M h) ε fun u => (lab ω u : ℂ)) (fun ω => dsB (n := side M h) ε fun u => (lab ω u : ℂ)) τ₀) (H : Finset (Si (side M (h + 1)))) :
     DBd N (h + 1) s (fun ω => dsZ (n := side M h) ε fun u => (liv H (lab ω) u : ℂ)) (fun ω => dsZ' (n := side M h) ε fun u => (liv H (lab ω) u : ℂ)) (fun ω => dsB (n := side M h) ε fun u => (liv H (lab ω) u : ℂ)) (10 * τ₀) := by
   have hu : (0 : ℝ) ≤ (1 / 5 : ℝ) ^ (N - (h + 1)) := by positivity
@@ -1782,20 +1789,20 @@ end
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ}
 
 /-- the held labels relative to the centre, as labels. -/
-def heldL (P : RPar g) (h : ℕ) (w : Wd M) (y : Yy (side M h)) : Lb (side M h) → ℝ
+def heldL [LamR] (P : RPar g) (h : ℕ) (w : Wd M) (y : Yy (side M h)) : Lb (side M h) → ℝ
   | Sum.inl p => if p.2 = 0 then ((w h).1 p.1 - P.p.zc h (P.s h) P.c₇ y p.1).re else ((w h).1 p.1 - P.p.zc h (P.s h) P.c₇ y p.1).im
   | Sum.inr b => (Complex.arg ((Circle.exp ((w h).2 b) : Circle) : ℂ) - P.p.tc h (P.s h) P.c₇ y b) / P.p.ek h
 
 /-- the labels without the fluctuation; all labels. -/
-def Lcs (P : RPar g) (h : ℕ) (H : Finset (Si (side M (h + 1)))) (w : Wd M) (S : Lb (side M h) → ℝ) (y : Yy (side M h)) (u : Lb (side M h)) : ℝ := if cbL u ∈ H then heldL P h w y u else S u
-def Ltt (P : RPar g) (h : ℕ) (H : Finset (Si (side M (h + 1)))) (w : Wd M) (S lab : Lb (side M h) → ℝ) (y : Yy (side M h)) (u : Lb (side M h)) : ℝ := Lcs P h H w S y u + liv H lab u
+def Lcs [LamR] (P : RPar g) (h : ℕ) (H : Finset (Si (side M (h + 1)))) (w : Wd M) (S : Lb (side M h) → ℝ) (y : Yy (side M h)) (u : Lb (side M h)) : ℝ := if cbL u ∈ H then heldL P h w y u else S u
+def Ltt [LamR] (P : RPar g) (h : ℕ) (H : Finset (Si (side M (h + 1)))) (w : Wd M) (S lab : Lb (side M h) → ℝ) (y : Yy (side M h)) (u : Lb (side M h)) : ℝ := Lcs P h H w S y u + liv H lab u
 
 theorem ek_pos (he : 0 < P.p.e₀) : 0 < P.p.ek h := by unfold Par.ek; positivity
 
 theorem exp_arg (z : Circle) : Circle.exp (Complex.arg (z : ℂ)) = z := Circle.exp_arg z
 
 /-- the configuration of a step by the labels relative to the centre. -/
-theorem cn_L (he : 0 < P.p.e₀) (σ : Fam g) (y : Yy (side M h)) (w : Wd M) (S lab : Lb (side M h) → ℝ) :
+theorem cn_L [LamR] (he : 0 < P.p.e₀) (σ : Fam g) (y : Yy (side M h)) (w : Wd M) (S lab : Lb (side M h) → ℝ) :
     (∀ x, (P.cn h σ y w fun u => S u + lab u).1 x = P.p.zc h (P.s h) P.c₇ y x + ((Ltt P h (HO σ h) w S lab y (Sum.inl (x, 0)) : ℂ) + Complex.I * (Ltt P h (HO σ h) w S lab y (Sum.inl (x, 1)) : ℂ))) ∧
     (P.cn h σ y w fun u => S u + lab u).2 = fib (n := side M h) y.2 (lnk fun b' => P.p.tc h (P.s h) P.c₇ y b' + P.p.ek h * Ltt P h (HO σ h) w S lab y (Sum.inr b')) := by
   constructor
@@ -1823,7 +1830,7 @@ theorem cn_L (he : 0 < P.p.e₀) (σ : Fam g) (y : Yy (side M h)) (w : Wd M) (S 
       rw [if_neg hx, e0]
 
 /-- the condition of the held labels in terms of the labels. -/
-theorem labLe_held (σ : Fam g) (y : Yy (side M h)) (w : Wd M) (l : Lb (side M h) → ℝ) {x : Si (side M (h + 1))} (hx : x ∈ HO σ h) (c₇ T : ℝ) (y' : Yy (side M h)) :
+theorem labLe_held [LamR] (σ : Fam g) (y : Yy (side M h)) (w : Wd M) (l : Lb (side M h) → ℝ) {x : Si (side M (h + 1))} (hx : x ∈ HO σ h) (c₇ T : ℝ) (y' : Yy (side M h)) :
     P.p.labLe h (P.s h) c₇ T (P.cn h σ y w l) y' x ↔ ‖(w h).1 x - P.p.zc h (P.s h) c₇ y' x‖ ≤ T ∧ ∀ b : frB (side M h), b.1.1 = x → |Complex.arg ((Circle.exp ((w h).2 b) : Circle) : ℂ) - P.p.tc h (P.s h) c₇ y' b| ≤ P.p.eh (h + 1) * T := by
   unfold Par.labLe
   have e1 : axY (n := side M h) (P.cn h σ y w l) = P.cn h σ y w l := axY_fib (n := side M h) _ _ _
@@ -1835,7 +1842,7 @@ theorem labLe_held (σ : Fam g) (y : Yy (side M h)) (w : Wd M) (l : Lb (side M h
   rw [e2]
   exact and_congr Iff.rfl (forall_congr' fun b => forall_congr' fun hb => by rw [e3 b hb])
 
-theorem heldL_le (he : 0 < P.p.e₀) (σ : Fam g) (y : Yy (side M h)) (w : Wd M) (l : Lb (side M h) → ℝ) {T : ℝ} {u : Lb (side M h)} (hx : cbL u ∈ HO σ h) (H : P.p.labLe h (P.s h) P.c₇ T (P.cn h σ y w l) y (cbL u)) : |heldL P h w y u| ≤ T := by
+theorem heldL_le [LamR] (he : 0 < P.p.e₀) (σ : Fam g) (y : Yy (side M h)) (w : Wd M) (l : Lb (side M h) → ℝ) {T : ℝ} {u : Lb (side M h)} (hx : cbL u ∈ HO σ h) (H : P.p.labLe h (P.s h) P.c₇ T (P.cn h σ y w l) y (cbL u)) : |heldL P h w y u| ≤ T := by
   obtain ⟨h1, h2⟩ := (labLe_held σ y w l hx _ _ _).1 H
   rcases u with ⟨x, j⟩ | b
   · show |if j = 0 then ((w h).1 x - P.p.zc h (P.s h) P.c₇ y x).re else ((w h).1 x - P.p.zc h (P.s h) P.c₇ y x).im| ≤ T
@@ -1862,7 +1869,7 @@ theorem LBd_add {s : Sys (Si (side M g.N))} {L L' : s.Om → Lb (side M h) → �
     congr 2; funext b'; push_cast; rfl
 
 /-- labels that do not depend on the parameters near the ball. -/
-theorem LBd_const (he : 0 < P.p.e₀) {s : Sys (Si (side M g.N))} {L : s.Om → Lb (side M h) → ℝ} {q : Si (side M (h + 1))} {r : ℕ} {T : ℝ} (hT : 0 ≤ T) (H : ∀ u : Lb (side M h), dT (cbL u) q ≤ r + 8 → ∃ c : ℝ, |c| ≤ T ∧ ∀ ω, L ω u = c) :
+theorem LBd_const [LamR] (he : 0 < P.p.e₀) {s : Sys (Si (side M g.N))} {L : s.Om → Lb (side M h) → ℝ} {q : Si (side M (h + 1))} {r : ℕ} {T : ℝ} (hT : 0 ≤ T) (H : ∀ u : Lb (side M h), dT (cbL u) q ≤ r + 8 → ∃ c : ℝ, |c| ≤ T ∧ ∀ ω, L ω u = c) :
     LBd P.p h s L q r (6 * (P.p.ek h * T)) := by
   intro x hx
   have hu : (0 : ℝ) ≤ (1 / 5 : ℝ) ^ (g.N - (h + 1)) := by positivity
@@ -1941,7 +1948,7 @@ end
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ}
 
 /-- the facts on the radii and the constants that are used at all heights. -/
-structure Gd (P : RPar g) (k : MinC) (gM cs : ℝ) : Prop where
+structure Gd [LamR] (P : RPar g) (k : MinC) (gM cs : ℝ) : Prop where
   B : ∀ h, h < g.N → Bs P.p k gM cs h
   pav : ∀ h, h < g.N → PavM (g.p h) (P.rh (h + 1))
   s1 : ∀ h, h < g.N → 1 ≤ P.s h
@@ -1954,6 +1961,7 @@ structure Gd (P : RPar g) (k : MinC) (gM cs : ℝ) : Prop where
   c7 : 0 < P.c₇
   c7' : P.c₇ ≤ k.c₂
 
+variable [LamR]
 variable {k : MinC} {gM cs : ℝ}
 
 theorem ca_loc (G : Gd P k gM cs) (hh : h < g.N) (y y' : Yy (side M h)) (y₀ : Si (side M h)) (H : ∀ z, dT z y₀ ≤ P.s h → agr y y' z) :
@@ -2103,7 +2111,7 @@ theorem cu_avg (hh : h ≤ g.N) {F : FF M g.N} {w : ℝ} (p : Pl (side M h)) (H 
     _ = w := by rw [p25, mul_one]
 
 /-- the links of a configuration by the angles of its reference. -/
-theorem ref_u (hh : h ≤ g.N) {F : FF M g.N} {y : Yy (side M h)} {lam : Si (side M h) → ℝ} {q : Si (side M h)} {R : ℕ} (H : P.IsRef h F y lam q R) {b : Bo (side M h)} (h1 : dT b.1 q ≤ R) (h2 : dT (b.1 + ev _ b.2) q ≤ R) :
+theorem ref_u [LamR] (hh : h ≤ g.N) {F : FF M g.N} {y : Yy (side M h)} {lam : Si (side M h) → ℝ} {q : Si (side M h)} {R : ℕ} (H : P.IsRef h F y lam q R) {b : Bo (side M h)} (h1 : dT b.1 q ≤ R) (h2 : dT (b.1 + ev _ b.2) q ≤ R) :
     y.2 b = Circle.exp (lam b.1) * cx (ang h F) b * (Circle.exp (lam (b.1 + ev _ b.2)))⁻¹ := by
   have e := H.u b h1 h2
   rw [← ang_eq hh H.real, ← ee1] at e
@@ -2132,6 +2140,7 @@ theorem cuR_le {A : Bo (side M h) → ℝ} {c : ℝ} (H : ∀ b, |A b| ≤ c) (p
   have h3 := abs_le.1 (H (p.1 + ev _ p.2.1.2, p.2.1.1)); have h4 := abs_le.1 (H (p.1, p.2.1.2))
   unfold cuR; rw [abs_le]; constructor <;> linarith
 
+variable [LamR]
 variable {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c c₇ Ω : ℝ} {s : Sys (Si (side M g.N))}
 
 /-- the numbers of the data of a family of references. -/
@@ -2262,6 +2271,7 @@ noncomputable section
 open NewLeanP5 (cd dT)
 
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ}
+variable [LamR]
 variable {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c c₇ Ω : ℝ} {s : Sys (Si (side M g.N))}
 
 /-- `F` represents `y` in the gauge `lam` on the ball. -/
@@ -2488,6 +2498,7 @@ theorem fib_cg2 {v v' : Bo n → Circle} {u u' : Bo (5 * n) → Circle} (b : Bo 
 end
 
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ}
+variable [LamR]
 variable {k : MinC} {gM cs : ℝ} {s : Sys (Si (side M g.N))}
 
 /-- the bond between two held blocks: neither the parameters nor the labels are read. -/
@@ -2617,6 +2628,7 @@ noncomputable section
 open NewLeanP5 (cd dT)
 
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ}
+variable [LamR]
 variable {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c c₇ Ω : ℝ} {s : Sys (Si (side M g.N))}
 
 /-- the configuration in a ball, trivial outside. -/
@@ -2707,6 +2719,7 @@ noncomputable section
 open NewLeanP5 (cd dT)
 
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ}
+variable [LamR]
 variable {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c c₇ Ω : ℝ} {s : Sys (Si (side M g.N))}
 
 theorem sys_fst {i : ℕ} {γ : ℝ} {s' : Sys (Si (side M g.N))} (H : SysH g.N i γ (s.prod s')) : SysH g.N i γ s := fun q q' T => by
@@ -2810,6 +2823,7 @@ noncomputable section
 open NewLeanP5 (cd dT)
 
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ}
+variable [LamR]
 variable {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c c₇ Ω : ℝ} {s : Sys (Si (side M g.N))}
 
 theorem mem_stK {K₁ J : Fam g} {κ₁ : ↥J → Bool} {c : Str g.p} : c ∈ stK K₁ J κ₁ ↔ c ∈ K₁ ∨ ∃ c' : ↥J, κ₁ c' = true ∧ c'.1 = c := by unfold stK; simp
@@ -2985,6 +2999,7 @@ noncomputable section
 
 open NewLeanP5 (cd dT)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR η : ℝ}
 
 theorem good_mono {η' : ℝ} (h0 : 0 < η) (h : η ≤ η') (H : P.Good A K cR η) : P.Good A K cR η' :=
@@ -3104,6 +3119,7 @@ noncomputable section
 
 open NewLeanP5 (cd dT)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR η : ℝ}
 
 /-- the constants from the base. -/
@@ -3383,7 +3399,7 @@ noncomputable section
 open NewLeanP5 (cd dT)
 
 /-- **the common form with the constants of this module**, from another lemma of the same form. -/
-theorem rlem_k (C' C : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop) (h' : RLem C')
+theorem rlem_k [LamR] (C' C : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop) (h' : RLem C')
     (H : ∀ (A : RBase) (Cd Cc c₁ cs m K cR η : ℝ), Kst A Cd Cc c₁ cs m → Kch A Cd Cc m K cR η → ∀ (M κ : ℕ) [NeZero M] (g : Geom M κ) (P : RPar g), P.Good A K cR η → C' A K cR P → C A K cR P) : RLem C := by
   intro δ Mc gM k hδ hMc hg hg1 F1 F3 hol
   obtain ⟨cH, CH, ν₀, a1, a2, a3, a4, γ₀, a5, H'⟩ := h' δ Mc gM k hδ hMc hg hg1 F1 F3 hol
@@ -3422,7 +3438,7 @@ theorem rlem_k (C' C : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {
   · have h2 : min η₀ (cR / (10 ^ 7 * (K ^ 10 * (A.k.Cm * Cd * Cc)))) ≤ cR / (10 ^ 7 * (K ^ 10 * (A.k.Cm * Cd * Cc))) := min_le_right _ _
     rwa [le_div_iff₀ hZ, mul_comm] at h2
 
-theorem rlem_true : RLem fun _ _ _ => fun {_ _} _ {_} _ => True := by
+theorem rlem_true [LamR] : RLem fun _ _ _ => fun {_ _} _ {_} _ => True := by
   intro δ Mc gM k _ _ _ _ _ _ _
   exact ⟨1, 1, 1, one_pos, le_rfl, le_rfl, one_pos, 1, one_pos, fun A _ _ _ _ _ _ κ₁ ε _ _ => ⟨1, 1, le_rfl, le_rfl, fun K _ => ⟨1, one_pos, fun cR _ _ => ⟨1, one_pos, fun M κ _ g P _ => trivial⟩⟩⟩⟩
 
@@ -3432,7 +3448,7 @@ end AdS
 noncomputable section
 
 /-- **L1. One step keeps admissible families**, with the norms of the gauge functions. -/
-theorem admStepN_of (hL : EffLin) (hC : EffCen) : AdmStepN := by
+theorem admStepN_of [LamR] (hL : EffLin) (hC : EffCen) : AdmStepN := by
   refine AdS.rlem_k _ _ AdS.rlem_true fun A Cd Cc c₁ cs m K cR η hKst hKch M κ _ g P hP _ => ?_
   intro h hh K₁ J w s sL r r' hr hr' Y hσ _ _ hs' hA S hS lab hlab hD
   obtain ⟨nm, nh, nf⟩ := AdS.nums hKst hKch hP hh
@@ -3457,6 +3473,7 @@ noncomputable section
 
 open NewLeanP5 (cd dT)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR η : ℝ}
 variable {Cd Cc c₁ cs m : ℝ}
 
@@ -3586,6 +3603,7 @@ noncomputable section
 
 open NewLeanP5 (cd dT)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR η : ℝ}
 variable {Cd Cc c₁ cs m : ℝ}
 
@@ -3776,7 +3794,7 @@ end AdS
 noncomputable section
 
 /-- **the tower of centres.** The bound of the shift is the lemma `ShiftBd`. -/
-theorem towBd_of (hL : EffLin) (hC : EffCen) (hSh : ShiftBd) : TowBd := by
+theorem towBd_of [LamR] (hL : EffLin) (hC : EffCen) (hSh : ShiftBd) : TowBd := by
   refine AdS.rlem_k _ _ hSh fun A Cd Cc c₁ cs m K cR η hKst hKch M κ _ g P hP hS => ?_
   intro σ w y₀ hσ hA hU
   have hrh : ∀ h, 25 ≤ P.rh h := fun h => by
@@ -3804,13 +3822,13 @@ end PaperLean
 namespace PaperLean
 
 /-- **L1 with norms**: one step keeps admissible families. -/
-theorem admStepN : AdmStepN := admStepN_of effLin effCen
+theorem admStepN [LamR] : AdmStepN := admStepN_of effLin effCen
 
 /-- **L1.** -/
-theorem admStep : AdmStep := admStep_of_N admStepN
+theorem admStep [LamR] : AdmStep := admStep_of_N admStepN
 
 /-- **the tower of centres**, from the bound of the shift (`ShiftBd`, L5). -/
-theorem towBd (h : ShiftBd) : TowBd := towBd_of effLin effCen h
+theorem towBd [LamR] (h : ShiftBd) : TowBd := towBd_of effLin effCen h
 
 end PaperLean
 

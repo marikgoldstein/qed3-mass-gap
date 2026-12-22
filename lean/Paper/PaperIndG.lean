@@ -15,7 +15,7 @@ namespace PaperLean
 
 noncomputable section
 
-def AdmStepN : Prop := RLem fun A K cR => fun {M _} _ {g} P => ∀ h, h < g.N → ∀ (K₁ J : Fam g) (w : Wd M) (s sL : Sys (Si (side M g.N))) (r r' : ℝ) (hr : 0 ≤ r) (hr' : 0 ≤ r') (Y : s.Om → (↥J → Bool) → Yy (side M h)),
+def AdmStepN [LamR] : Prop := RLem fun A K cR => fun {M _} _ {g} P => ∀ h, h < g.N → ∀ (K₁ J : Fam g) (w : Wd M) (s sL : Sys (Si (side M g.N))) (r r' : ℝ) (hr : 0 ≤ r) (hr' : 0 ≤ r') (Y : s.Om → (↥J → Bool) → Yy (side M h)),
   IsFam g (K₁ ∪ J) → Disjoint K₁ J → AdmSys A.γ h s J r hr → AdmSys A.γ (h + 1) (s.prod sL) J r' hr' → P.Adm K cR 1 h s K₁ J w Y → ∀ S, P.ShOK K h K₁ J S →
     ∀ lab : (s.prod sL).Om → Lb (side M h) → ℝ, (∀ ω u, |lab ω u| ≤ 2 * K ^ 2 * P.pk (h + 1)) →
       DBd g.N (h + 1) (s.prod sL) (fun ω => dsZ (n := side M h) (P.p.ep h) fun u => (lab ω u : ℂ)) (fun ω => dsZ' (n := side M h) (P.p.ep h) fun u => (lab ω u : ℂ)) (fun ω => dsB (n := side M h) (P.p.ep h) fun u => (lab ω u : ℂ)) (cR / (40 * A.k.Cm)) →
@@ -23,7 +23,7 @@ def AdmStepN : Prop := RLem fun A K cR => fun {M _} _ {g} P => ∀ h, h < g.N �
           (∀ k x, (s.prod sL).NB x (fun ω => ((gam ω k (prj g.N (h + 1) x) : Circle) : ℂ)) 2) ∧
           P.Adm K cR (1 / 2) (h + 1) (s.prod sL) K₁ J w fun ω k => gY (gam ω k) (P.stepY h K₁ J w Y S (fstO ω) k (lab ω))
 
-theorem admStep_of_N (h : AdmStepN) : AdmStep := by
+theorem admStep_of_N [LamR] (h : AdmStepN) : AdmStep := by
   intro δ Mc gM k h1 h2 h3 h4 h5 h6 h7
   obtain ⟨cH, CH, ν₀, a1, a2, a3, a4, γ₀, a5, H⟩ := h δ Mc gM k h1 h2 h3 h4 h5 h6 h7
   refine ⟨cH, CH, ν₀, a1, a2, a3, a4, γ₀, a5, fun A b1 b2 b3 b4 b5 b6 κ₁ ε b7 b8 => ?_⟩

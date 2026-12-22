@@ -760,19 +760,19 @@ theorem lapA_c {n : ℕ} (c : ℂ) (α : Bo n → ℂ) (ψ : Si n → ℂ) (x : 
   unfold lapA
   rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun μ _ => by ring
 
-theorem eqS_c {c c' : ℂ} (hc : c * c' = 1) (α : Bf M N) (ψ ψ' : Sc M N) (ζ : Sc M h) (x : Si (side M N)) :
+theorem eqS_c [LamR] {c c' : ℂ} (hc : c * c' = 1) (α : Bf M N) (ψ ψ' : Sc M N) (ζ : Sc M h) (x : Si (side M N)) :
     eqS h x₀ α (fun x => c * ψ x) (fun x => c' * ψ' x) (fun x => c * ζ x) x = c * eqS h x₀ α ψ ψ' ζ x := by
   unfold eqS
   rw [mea_c, lapA_c]
-  linear_combination (1 / 2 * ψ' x * ψ x * c * ψ x) * hc
+  linear_combination (4 * (lamR : ℂ) * ψ' x * ψ x * c * ψ x) * hc
 
-theorem dat_c {c c' : ℂ} (hc : c * c' = 1) (α : Bf M N) (ψ ψ' : Sc M N) (y : Si (side M h)) :
+theorem dat_c [LamR] {c c' : ℂ} (hc : c * c' = 1) (α : Bf M N) (ψ ψ' : Sc M N) (y : Si (side M h)) :
     dat N h x₀ α (fun x => c * ψ x) (fun x => c' * ψ' x) y = c * dat N h x₀ α ψ ψ' y := by
   unfold dat
   rw [← mea_c]
   congr 1; funext x
   rw [lapA_c]
-  linear_combination ((((25 : ℝ) ^ (N - h) / pin (N - h) : ℝ) : ℂ) * (1 / 2 * ψ' x * ψ x * c * ψ x)) * hc
+  linear_combination ((((25 : ℝ) ^ (N - h) / pin (N - h) : ℝ) : ℂ) * (4 * (lamR : ℂ) * ψ' x * ψ x * c * ψ x)) * hc
 
 theorem curJ_c {c c' : ℂ} (hc : c * c' = 1) (F : FF M N) (ζ ζ' : Sc M h) (e : Bo (side M N)) :
     curJ h (phF c c' F) (fun x => c * ζ x) (fun x => c' * ζ' x) e = curJ h F ζ ζ' e := by
@@ -785,7 +785,7 @@ theorem curJ_c {c c' : ℂ} (hc : c * c' = 1) (F : FF M N) (ζ ζ' : Sc M h) (e 
     congr 1
     linear_combination ((ζ' (prj N h x) - mea N h (-F.α) F.ψ' (prj N h x)) * Complex.exp (Complex.I * th N h F.α x) * F.ψ x - (ζ (prj N h x) - mea N h F.α F.ψ (prj N h x)) * Complex.exp (-Complex.I * th N h F.α x) * F.ψ' x) * hc
 
-theorem crit_c {c c' : ℂ} (hc : c * c' = 1) {K : GKer M N δ Mc} {F : FF M N} {ζ ζ' : Sc M h} {a : Bf M h} (H : Crit K h x₀ F ζ ζ' a) :
+theorem crit_c [LamR] {c c' : ℂ} (hc : c * c' = 1) {K : GKer M N δ Mc} {F : FF M N} {ζ ζ' : Sc M h} {a : Bf M h} (H : Crit K h x₀ F ζ ζ' a) :
     Crit K h x₀ (phF c c' F) (fun x => c * ζ x) (fun x => c' * ζ' x) a where
   avg := H.avg
   top e x := by
@@ -817,11 +817,11 @@ theorem fbd_c {c c' : ℂ} (hc : ‖c‖ = 1) (hc' : ‖c'‖ = 1) {F : FF M N} 
   dα_le b ν := H.dα_le b ν
 
 /-- the solution in the ball is unique, so it is `solv`. -/
-theorem solv_spec (K : GKer M N δ Mc) {c₀ : ℝ} {ζ ζ' : Sc M h} {a : Bf M h} (hh : ∃ F : FF M N, Crit K h x₀ F ζ ζ' a ∧ FBd N h (SysPt _) (fun _ => F) c₀) :
+theorem solv_spec [LamR] (K : GKer M N δ Mc) {c₀ : ℝ} {ζ ζ' : Sc M h} {a : Bf M h} (hh : ∃ F : FF M N, Crit K h x₀ F ζ ζ' a ∧ FBd N h (SysPt _) (fun _ => F) c₀) :
     Crit K h x₀ (solv K h x₀ c₀ ζ ζ' a) ζ ζ' a ∧ FBd N h (SysPt _) (fun _ => solv K h x₀ c₀ ζ ζ' a) c₀ := by
   unfold solv; rw [dif_pos hh]; exact Classical.choose_spec hh
 
-theorem solv_c {g : ℝ} {k : MinC} (hF1 : MinF1 δ Mc g k) (hM : 2 * k.M₁ ∣ M) (hh : h ≤ N) (K : GKer M N δ Mc) (hx : 0 ≤ x₀) (hx' : x₀ * 5 ^ (N - h) ≤ k.c₂) {c c' : ℂ} (hc : c * c' = 1)
+theorem solv_c [LamR] {g : ℝ} {k : MinC} (hF1 : MinF1 δ Mc g k) (hM : 2 * k.M₁ ∣ M) (hh : h ≤ N) (K : GKer M N δ Mc) (hx : 0 ≤ x₀) (hx' : x₀ * 5 ^ (N - h) ≤ k.c₂) {c c' : ℂ} (hc : c * c' = 1)
     (h1 : ‖c‖ = 1) (h1' : ‖c'‖ = 1) (ζ ζ' : Sc M h) (a : Bf M h) : solv K h x₀ k.c₀ (fun x => c * ζ x) (fun x => c' * ζ' x) a = phF c c' (solv K h x₀ k.c₀ ζ ζ' a) := by
   by_cases hex : ∃ F : FF M N, Crit K h x₀ F ζ ζ' a ∧ FBd N h (SysPt _) (fun _ => F) k.c₀
   · obtain ⟨e1, e2⟩ := solv_spec K hex
@@ -880,7 +880,7 @@ theorem fa_gauge (p : Par M N) (s : ℕ) (lam : Si (side M h) → Circle) (y : Y
 theorem cir_mul (z : Circle) : (z : ℂ) * (starRingEnd ℂ) (z : ℂ) = 1 := by
   rw [Complex.mul_conj, Circle.normSq_coe]; simp
 
-theorem cF_gauge {g : ℝ} {k : MinC} (p : Par M N) (hF1 : MinF1 p.δ p.Mc g k) (hc₀ : p.c₀ = k.c₀) (hM : 2 * k.M₁ ∣ M) (hh : h ≤ N) (hx : 0 ≤ p.x₀) (hx' : p.x₀ * 5 ^ (N - h) ≤ k.c₂) (s : ℕ)
+theorem cF_gauge [LamR] {g : ℝ} {k : MinC} (p : Par M N) (hF1 : MinF1 p.δ p.Mc g k) (hc₀ : p.c₀ = k.c₀) (hM : 2 * k.M₁ ∣ M) (hh : h ≤ N) (hx : 0 ≤ p.x₀) (hx' : p.x₀ * 5 ^ (N - h) ≤ k.c₂) (s : ℕ)
     (lam : Si (side M h) → Circle) (y : Yy (side M h)) (y₀ : Si (side M h)) : p.cF h s (gY lam y) y₀ = phF (lam y₀ : ℂ) ((starRingEnd ℂ) (lam y₀ : ℂ)) (p.cF h s y y₀) := by
   unfold Par.cF
   rw [fz_gauge, fa_gauge, hc₀]
@@ -891,7 +891,7 @@ theorem cF_gauge {g : ℝ} {k : MinC} (p : Par M N) (hF1 : MinF1 p.δ p.Mc g k) 
 end
 end CeP
 
-theorem cenCov : CenCov := by
+theorem cenCov [LamR] : CenCov := by
   intro δ Mc g k _ _ _ _ hF1 M N h s _ hh p hδ hMc hc₀ hx hx' hM _ _ lam y y₀
   subst hδ; subst hMc
   exact CeP.cF_gauge p hF1 hc₀ hM hh hx hx' s lam y y₀
@@ -956,13 +956,13 @@ theorem ct_dif {n : ℕ} {α : X → Bo n → ℂ} {ψ : X → Si n → ℂ} (h�
   unfold dif
   exact ((Complex.continuous_exp.comp (continuous_const.mul (ct_at hα _))).mul (ct_at hψ _)).sub (ct_at hψ _)
 
-theorem ct_eqS {α : X → Bf M N} {ψ ψ' : X → Sc M N} {ζ : X → Sc M h} (hα : Continuous α) (hψ : Continuous ψ) (hψ' : Continuous ψ') (hζ : Continuous ζ) (x : Si (side M N)) :
+theorem ct_eqS [LamR] {α : X → Bf M N} {ψ ψ' : X → Sc M N} {ζ : X → Sc M h} (hα : Continuous α) (hψ : Continuous ψ) (hψ' : Continuous ψ') (hζ : Continuous ζ) (x : Si (side M N)) :
     Continuous fun t => eqS h x₀ (α t) (ψ t) (ψ' t) (ζ t) x := by
   unfold eqS
   refine ((ct_lapA hα hψ x).add (continuous_const.mul ((Complex.continuous_exp.comp (continuous_const.mul (ct_th hα x))).mul ((ct_mea hα hψ _).sub (ct_at hζ _))))).add ?_
   exact (continuous_const.mul (((ct_at hψ' x).mul (ct_at hψ x)).sub continuous_const)).mul (ct_at hψ x)
 
-theorem ct_dat {α : X → Bf M N} {ψ ψ' : X → Sc M N} (hα : Continuous α) (hψ : Continuous ψ) (hψ' : Continuous ψ') (y : Si (side M h)) :
+theorem ct_dat [LamR] {α : X → Bf M N} {ψ ψ' : X → Sc M N} (hα : Continuous α) (hψ : Continuous ψ) (hψ' : Continuous ψ') (y : Si (side M h)) :
     Continuous fun t => dat N h x₀ (α t) (ψ t) (ψ' t) y := by
   unfold dat
   refine ct_mea hα (continuous_pi fun x => ?_) y
@@ -1009,7 +1009,7 @@ theorem Xs_closed (T : ℝ) : IsClosed (Xs M h T) := by
   · exact (ct_at continuous_snd b).norm
 
 /-- small data have a solution in the ball; it is `solv`, and it is bounded by the data. -/
-theorem solv_small {g : ℝ} {k : MinC} (hg : 0 < g) (hF1 : MinF1 δ Mc g k) (hM : 2 * k.M₁ ∣ M) (hh : h ≤ N) (K : GKer M N δ Mc) (hx : 0 ≤ x₀) (hx' : x₀ * 5 ^ (N - h) ≤ k.c₂)
+theorem solv_small [LamR] {g : ℝ} {k : MinC} (hg : 0 < g) (hF1 : MinF1 δ Mc g k) (hM : 2 * k.M₁ ∣ M) (hh : h ≤ N) (K : GKer M N δ Mc) (hx : 0 ≤ x₀) (hx' : x₀ * 5 ^ (N - h) ≤ k.c₂)
     {τ : ℝ} (h0 : 0 ≤ τ) (hτ : τ ≤ k.c₂) (d : Et M h) (hd : d ∈ Xs M h (τ * (1 / 5 : ℝ) ^ (N - h))) :
     Crit K h x₀ (solv K h x₀ k.c₀ d.1 (cj d.1) d.2) d.1 (cj d.1) d.2 ∧ FBd N h (SysPt _) (fun _ => solv K h x₀ k.c₀ d.1 (cj d.1) d.2) (k.Cm * τ) ∧ k.Cm * τ ≤ k.c₀ := by
   have hle : k.Cm * τ ≤ k.c₀ := by
@@ -1027,7 +1027,7 @@ theorem solv_small {g : ℝ} {k : MinC} (hg : 0 < g) (hF1 : MinF1 δ Mc g k) (hM
   exact ⟨h5, by rw [h7]; exact h3, hle⟩
 
 /-- **the solution depends continuously on small data**: the graph is closed, the values lie in a compact set, the solution is unique. -/
-theorem solv_cont {g : ℝ} {k : MinC} (hg : 0 < g) (hF1 : MinF1 δ Mc g k) (hM : 2 * k.M₁ ∣ M) (hh : h ≤ N) (K : GKer M N δ Mc) (hx : 0 ≤ x₀) (hx' : x₀ * 5 ^ (N - h) ≤ k.c₂)
+theorem solv_cont [LamR] {g : ℝ} {k : MinC} (hg : 0 < g) (hF1 : MinF1 δ Mc g k) (hM : 2 * k.M₁ ∣ M) (hh : h ≤ N) (K : GKer M N δ Mc) (hx : 0 ≤ x₀) (hx' : x₀ * 5 ^ (N - h) ≤ k.c₂)
     {τ : ℝ} (h0 : 0 ≤ τ) (hτ : τ ≤ k.c₂) : ContinuousOn (fun d : Et M h => ofF (solv K h x₀ k.c₀ d.1 (cj d.1) d.2)) (Xs M h (τ * (1 / 5 : ℝ) ^ (N - h))) := by
   set G : Et M h → Vt M N := fun d => ofF (solv K h x₀ k.c₀ d.1 (cj d.1) d.2) with hG
   set S := Xs M h (τ * (1 / 5 : ℝ) ^ (N - h)) with hS
@@ -1245,7 +1245,7 @@ theorem ms_Dt (p : Par M N) (s : ℕ) (y₀ : Si (side M h)) : Measurable (Dt p 
 theorem Rgl_iff (p : Par M N) (s : ℕ) (c₇ : ℝ) (y : Yy (side M h)) (y₀ : Si (side M h)) : p.Rgl h s c₇ y y₀ ↔ Dt p h s y₀ y ∈ Xs M h (c₇ * (1 / 5 : ℝ) ^ (N - h)) := Iff.rfl
 
 /-- a function of the solution, `0` where the data are not regular, is measurable. -/
-theorem ms_piece {g : ℝ} {k : MinC} (p : Par M N) (hg : 0 < g) (hF1 : MinF1 p.δ p.Mc g k) (hc₀ : p.c₀ = k.c₀) (hM : 2 * k.M₁ ∣ M) (hh : h ≤ N) (hx : 0 ≤ p.x₀) (hx' : p.x₀ * 5 ^ (N - h) ≤ k.c₂)
+theorem ms_piece [LamR] {g : ℝ} {k : MinC} (p : Par M N) (hg : 0 < g) (hF1 : MinF1 p.δ p.Mc g k) (hc₀ : p.c₀ = k.c₀) (hM : 2 * k.M₁ ∣ M) (hh : h ≤ N) (hx : 0 ≤ p.x₀) (hx' : p.x₀ * 5 ^ (N - h) ≤ k.c₂)
     {c₇ : ℝ} (h0 : 0 ≤ c₇) (hc : c₇ ≤ k.c₂) (s : ℕ) (y₀ : Si (side M h)) {E : Type} [TopologicalSpace E] [MeasurableSpace E] [BorelSpace E] [Zero E] (φ : Vt M N → E) (hφ : Continuous φ) :
     Measurable fun y : Yy (side M h) => if p.Rgl h s c₇ y y₀ then φ (ofF (p.cF h s y y₀)) else 0 := by
   have h1 := solv_cont (x₀ := p.x₀) hg hF1 hM hh p.K hx hx' h0 hc
@@ -1282,14 +1282,14 @@ theorem D_loc (p : Par M N) {s : ℕ} (hs : 1 ≤ s) (hn : 4 * s + 4 ≤ side M 
     rw [h2]
 
 /-- the labels of the centre as functions of the critical configuration. -/
-def zf (p : Par M N) (h : ℕ) (x : Si (side M (h + 1))) (F : FF M N) : ℂ := ((p.ep h)⁻¹ : ℝ) * Complex.exp (Complex.I * phs N h F.α x) * F.dat (h + 1) p.x₀ x
+def zf [LamR] (p : Par M N) (h : ℕ) (x : Si (side M (h + 1))) (F : FF M N) : ℂ := ((p.ep h)⁻¹ : ℝ) * Complex.exp (Complex.I * phs N h F.α x) * F.dat (h + 1) p.x₀ x
 def tf (h : ℕ) (b : frB (side M h)) (F : FF M N) : ℝ := axA N h F.α b.1 - (if (off b.1.1 b.1.2 : ℕ) = 4 then axA N h F.α (refB b.1) else 0)
-theorem zc_eq (p : Par M N) (s : ℕ) (c₇ : ℝ) (y : Yy (side M h)) (x : Si (side M (h + 1))) :
+theorem zc_eq [LamR] (p : Par M N) (s : ℕ) (c₇ : ℝ) (y : Yy (side M h)) (x : Si (side M (h + 1))) :
     p.zc h s c₇ y x = if p.Rgl h s c₇ y (bl (n := side M h) x) then zf p h x (p.cF h s y (bl (n := side M h) x)) else 0 := rfl
-theorem tc_eq (p : Par M N) (s : ℕ) (c₇ : ℝ) (y : Yy (side M h)) (b : frB (side M h)) :
+theorem tc_eq [LamR] (p : Par M N) (s : ℕ) (c₇ : ℝ) (y : Yy (side M h)) (b : frB (side M h)) :
     p.tc h s c₇ y b = if p.Rgl h s c₇ y (bl b.1.1) then tf h b (p.cF h s y (bl b.1.1)) else 0 := rfl
 
-theorem zf_ph (p : Par M N) (x : Si (side M (h + 1))) {c c' : ℂ} (hc : c * c' = 1) (F : FF M N) : zf p h x (phF c c' F) = c * zf p h x F := by
+theorem zf_ph [LamR] (p : Par M N) (x : Si (side M (h + 1))) {c c' : ℂ} (hc : c * c' = 1) (F : FF M N) : zf p h x (phF c c' F) = c * zf p h x F := by
   have e : (phF c c' F).dat (h + 1) p.x₀ x = c * F.dat (h + 1) p.x₀ x := dat_c hc F.α F.ψ F.ψ' x
   unfold zf
   rw [e]
@@ -1308,7 +1308,7 @@ theorem ct_tf (hh : h < N) (b : frB (side M h)) : Continuous fun v : Vt M N => t
   · exact ct_axA hh (refB b.1)
   · exact continuous_const
 
-theorem ct_zf (p : Par M N) (hh : h < N) (x : Si (side M (h + 1))) : Continuous fun v : Vt M N => zf p h x (toF v) := by
+theorem ct_zf [LamR] (p : Par M N) (hh : h < N) (x : Si (side M (h + 1))) : Continuous fun v : Vt M N => zf p h x (toF v) := by
   have c1 : Continuous fun v : Vt M N => v.1 := continuous_fst
   have c2 : Continuous fun v : Vt M N => v.2.1 := continuous_fst.comp continuous_snd
   have c3 : Continuous fun v : Vt M N => v.2.2 := continuous_snd.comp continuous_snd
@@ -1318,7 +1318,7 @@ theorem ct_zf (p : Par M N) (hh : h < N) (x : Si (side M (h + 1))) : Continuous 
 end
 end CeP
 
-theorem cenLaw : CenLaw := by
+theorem cenLaw [LamR] : CenLaw := by
   intro δ Mc g k hδ0 _ hg _ hF1 _
   refine ⟨20 * k.Cm, by linarith [k.Cm_le], ?_⟩
   intro M N h s _ hh p c₇ hp

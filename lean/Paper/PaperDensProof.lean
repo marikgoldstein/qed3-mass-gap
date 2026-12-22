@@ -309,6 +309,7 @@ open NewLeanP5 (cd dT)
 
 attribute [local implicit_reducible] side
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR η Cd Cc c₁ cs m : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))}
 
 /-- the constants and the numbers of the module of admissible families. -/
@@ -453,7 +454,7 @@ namespace PaperLean
 noncomputable section
 
 /-- **L8, first part.** The integral over the labels is `(2π)^(n/2)` times the exponential of minus the sum of the densities; the densities are bounded by an absolute constant. -/
-def DensReg1 : Prop := RPre fun _ _ _ _ _ Cd A K cR => fun {M _} _ {g} P => ∀ h, h < g.N → P.RegInd A K cR (h + 1) → ∀ (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (r : ℝ) (hr : 0 ≤ r) (Y : s.Om → (↥J → Bool) → Yy (side M h)),
+def DensReg1 [LamR] : Prop := RPre fun _ _ _ _ _ Cd A K cR => fun {M _} _ {g} P => ∀ h, h < g.N → P.RegInd A K cR (h + 1) → ∀ (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (r : ℝ) (hr : 0 ≤ r) (Y : s.Om → (↥J → Bool) → Yy (side M h)),
   IsFam g (K₁ ∪ J) → Disjoint K₁ J → AdmSys A.γ h s J r hr → P.Adm K cR 1 h s K₁ J w Y →
     (∀ ω k, Integrable (P.wgS h (P.Fh (h + 1)) (stK K₁ J k) (Y ω k) w) ∧
       ∫ η, P.wgS h (P.Fh (h + 1)) (stK K₁ J k) (Y ω k) w η = (2 * Real.pi) ^ ((Fintype.card (Lb (side M h)) : ℝ) / 2) * Real.exp (-∑ x, P.dnS h (P.Fh (h + 1)) (stK K₁ J k) (Y ω k) w x)) ∧
@@ -464,6 +465,7 @@ namespace DeP
 
 open NewLeanP5 (cd dT)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))}
 
 /-- the integrand of the step where the windows do not vanish. -/
@@ -504,6 +506,7 @@ open NewLeanP5 (cd dT)
 
 attribute [local implicit_reducible] side
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))}
 
 /-- a point of a system of parameters and regions. -/
@@ -653,6 +656,7 @@ namespace DeP
 
 open NewLeanP5 (cd dT)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ} {J : Fam g} {s : Sys (Si (side M g.N))}
 
 theorem num_one (hK : 1 ≤ K) (hP : P.Good A K cR 1) (hh : h < g.N) : K ≤ P.P1 h ∧ K ≤ g.r := by
@@ -681,7 +685,7 @@ end DeP
 set_option maxHeartbeats 1000000 in
 open DeP in
 /-- **L8, first part.** -/
-theorem densReg1 (hFo : FormFl) (hSh : ShiftBd) (hGr : GradBd) : DensReg1 := by
+theorem densReg1 [LamR] (hFo : FormFl) (hSh : ShiftBd) (hGr : GradBd) : DensReg1 := by
   have hV := vertBd regLaw hSh hGr
   intro δ Mc gM k h1 h2 h3 h4 h5 h6 h7
   obtain ⟨cH, CH, ν₀, a1, a2, a3, a4, γ₀, a5, hFo⟩ := hFo δ Mc gM k h1 h2 h3 h4 h5 h6 h7
@@ -994,6 +998,7 @@ namespace DeP
 open NewLeanP5 (cd dT)
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))}
 
 /-- the weight of the comparison switch. -/
@@ -1242,6 +1247,7 @@ open NewLeanP5 (cd dT)
 attribute [local implicit_reducible] side
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))}
 
 /-- the form of the two integrands, as a function of the states and of the comparison switch. -/
@@ -1500,7 +1506,7 @@ noncomputable section
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ}
 
 /-- **a hole-free reference around the coarse site `q₀`** for the state without the regions of `J`. -/
-structure RPar.RefH (P : RPar g) (K cR : ℝ) (h : ℕ) (J : Fam g) (s : Sys (Si (side M g.N))) (Y : s.Om → (↥J → Bool) → Yy (side M h)) (lam : Si (side M h) → ℝ) (F : s.Om → FF M g.N) (q₀ : Si (side M h)) : Prop where
+structure RPar.RefH [LamR] (P : RPar g) (K cR : ℝ) (h : ℕ) (J : Fam g) (s : Sys (Si (side M g.N))) (Y : s.Om → (↥J → Bool) → Yy (side M h)) (lam : Si (side M h) → ℝ) (F : s.Om → FF M g.N) (q₀ : Si (side M h)) : Prop where
   bd : FBd g.N h s F cR
   cu : ∀ ω (p : Pl (side M g.N)), NewLeanP5.dT (prj g.N h p.1) q₀ ≤ P.rh h / 2 → ‖cur (F ω).α p‖ ≤ P.Omg K h * (1 / 25 : ℝ) ^ (g.N - h)
   rf : ∀ ω, P.IsRef h (F ω) (Y ω fun _ => false) lam q₀ (P.rh h)
@@ -1509,10 +1515,10 @@ structure RPar.RefH (P : RPar g) (K cR : ℝ) (h : ℕ) (J : Fam g) (s : Sys (Si
 def RPar.phR (P : RPar g) (h : ℕ) (lam : Si (side M h) → ℝ) (F : FF M g.N) (x : Si (side M (h + 1))) : Circle := Circle.exp (-(lam (bl (n := side M h) x) + (phs g.N h F.α x).re))
 
 /-- the radius of the comparison. -/
-def RPar.Rb (P : RPar g) (A : RBase) (K : ℝ) (h : ℕ) : ℝ := K * P.LL (h + 1) + 100 / A.γ * P.LL (h + 1)
+def RPar.Rb [LamR] (P : RPar g) (A : RBase) (K : ℝ) (h : ℕ) : ℝ := K * P.LL (h + 1) + 100 / A.γ * P.LL (h + 1)
 
 /-- **OPEN 1.** The hole-free integrand around the reference, in the labels of the step, has data of the class, and near `x₁` they agree with the data of the step with regions. (`κ₁` is the small number `lam` of the vertices, `ε` the size of the perturbation of the form.) -/
-def NearHol : Prop := RPre fun cH CH ν₀ lm ε₂ _ A K cR => fun {M _} _ {g} P => ∀ h, h < g.N → P.RegInd A K cR (h + 1) → ∀ (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (r : ℝ) (hr : 0 ≤ r) (Y : s.Om → (↥J → Bool) → Yy (side M h)),
+def NearHol [LamR] : Prop := RPre fun cH CH ν₀ lm ε₂ _ A K cR => fun {M _} _ {g} P => ∀ h, h < g.N → P.RegInd A K cR (h + 1) → ∀ (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (r : ℝ) (hr : 0 ≤ r) (Y : s.Om → (↥J → Bool) → Yy (side M h)),
   IsFam g (K₁ ∪ J) → Disjoint K₁ J → AdmSys A.γ h s J r hr → P.Adm K cR 1 h s K₁ J w Y → ∀ (x₁ : Si (side M (h + 1))), (∀ c ∈ J, x₁ ∉ ovW (h + 1) c) → (∀ z ∈ RR K₁ h, P.rh h ≤ NewLeanP5.dT (bl (n := side M h) x₁) z) →
     ∀ (lam : Si (side M h) → ℝ) (F : s.Om → FF M g.N), P.RefH K cR h J s Y lam F (bl (n := side M h) x₁) → ∀ (ω₀ : s.Om) (hr' : 0 ≤ A.γ / 80),
       ∃ (Mo : s.Om → Matrix (Lb (side M h)) (Lb (side M h)) ℝ) (Ro : Si (side M (h + 1)) → (Lb (side M h) → ℝ) → s.Om → ℝ) (Io : (Lb (side M h) → ℝ) → s.Om → ℝ),
@@ -1521,7 +1527,7 @@ def NearHol : Prop := RPre fun cH CH ν₀ lm ε₂ _ A K cR => fun {M _} _ {g} 
         ∀ η ω, ((Io η ω : ℝ) : ℂ) = P.p.wgF h (P.p.WW P.μ₀ (h + 1)) (F ω) (LaP.Ro (n := side M h) (P.phR h lam (F ω)) η)
 
 /-- **OPEN 2.** The hole-free densities at the reference and at the critical configuration of the folded data. -/
-def DensFold : Prop := RPre fun _ _ _ _ _ Cd A K cR => fun {M _} _ {g} P => ∀ h, h < g.N → ∀ (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (r : ℝ) (hr : 0 ≤ r) (Y : s.Om → (↥J → Bool) → Yy (side M h)),
+def DensFold [LamR] : Prop := RPre fun _ _ _ _ _ Cd A K cR => fun {M _} _ {g} P => ∀ h, h < g.N → ∀ (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (r : ℝ) (hr : 0 ≤ r) (Y : s.Om → (↥J → Bool) → Yy (side M h)),
   IsFam g (K₁ ∪ J) → Disjoint K₁ J → AdmSys A.γ h s J r hr → P.Adm K cR 1 h s K₁ J w Y → ∀ (x₁ : Si (side M (h + 1))), (∀ c ∈ J, x₁ ∉ ovW (h + 1) c) → (∀ z ∈ RR K₁ h, P.rh h ≤ NewLeanP5.dT (bl (n := side M h) x₁) z) →
     ∀ (lam : Si (side M h) → ℝ) (F : s.Om → FF M g.N), P.RefH K cR h J s Y lam F (bl (n := side M h) x₁) → ∀ x, prj g.N (h + 1) x = x₁ →
       s.NB x (fun ω => densF (cbL (n := side M h)) (P.p.wgF h (P.p.WW P.μ₀ (h + 1)) (F ω)) x₁ - densF (cbL (n := side M h)) (P.p.wgF h (P.p.WW P.μ₀ (h + 1)) (P.cLh h (Y ω fun _ => false) (bl (n := side M h) x₁))) x₁)
@@ -1532,6 +1538,7 @@ namespace DeP
 open NewLeanP5 (cd dT)
 
 section
+variable [LamR]
 variable {P : RPar g} {A : RBase} {K cR Cc : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))}
 
 /-- the reference exists. -/
@@ -1608,6 +1615,7 @@ namespace DeP
 
 open NewLeanP5 (cd dT)
 
+variable [LamR]
 variable {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))}
 
 theorem phi_self (hγ : 0 < A.γ) (hK : 1 ≤ K) (hP : P.Good A K cR 1) (hh : h < g.N) (x₁ : Si (side M (h + 1))) (C : ℝ) :
@@ -1654,7 +1662,7 @@ end DeP
 set_option maxHeartbeats 1600000 in
 open DeP in
 /-- **L8 from the two statements on the hole-free side.** -/
-theorem densReg_of (hFo : FormFl) (hSh : ShiftBd) (hGr : GradBd) (hNH : NearHol) (hDF : DensFold) : DensReg := by
+theorem densReg_of [LamR] (hFo : FormFl) (hSh : ShiftBd) (hGr : GradBd) (hNH : NearHol) (hDF : DensFold) : DensReg := by
   have hD1 := densReg1 hFo hSh hGr
   have hHy := VeP.rlem_and (VeP.hyps regLaw hSh hGr) fx
   intro δ Mc gM k h1 h2 h3 h4 h5 h6 h7
@@ -1789,6 +1797,7 @@ namespace DeP
 open NewLeanP5 (cd dT)
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ} {s : Sys (Si (side M g.N))} {k : MinC} {gM : ℝ}
 
 /-- **the folded critical configuration**: a family of the folded system, with the data of the reference on the ball; the critical configuration of the folded data of `y` is a gauge transform of it. -/
@@ -2002,6 +2011,7 @@ namespace DeP
 
 open NewLeanP5 (cd dT)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ}
 
 /-- the radius of the ball against the radius of the comparison. -/
@@ -2044,7 +2054,7 @@ end DeP
 set_option maxHeartbeats 3200000 in
 open DeP in
 /-- **the hole-free densities at the reference and at the critical configuration of the folded data** (OPEN 2 is proved). -/
-theorem densFold : DensFold := by
+theorem densFold [LamR] : DensFold := by
   intro δ Mc gM k hδ hMc hgM hgM1 f1 f3 ho
   obtain ⟨C₁, hC₁, hT⟩ := stepTay δ Mc gM k hδ hMc hgM hgM1 f1 f3 ho
   obtain ⟨g₁, hg₁, hg₁64, hcore⟩ := OnS.core hδ hMc hgM hgM1 f1 f3 ho hC₁
@@ -2189,13 +2199,13 @@ noncomputable section
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ}
 
 /-- the hole-free energy (with the kernel) and interaction at the cube `q`, at the reference `F` displaced by the labels `η` of the step; the form; the rest at a cube (interactions, energies without the orders up to 2). -/
-def RPar.eH (P : RPar g) (h : ℕ) (lam : Si (side M h) → ℝ) (F : FF M g.N) (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ := (OnS.ff P.p h F 1 (fun u => ((LaP.Ro (n := side M h) (P.phR h lam F) η u : ℝ) : ℂ)) q).re
-def RPar.wH (P : RPar g) (h : ℕ) (lam : Si (side M h) → ℝ) (F : FF M g.N) (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ := (P.p.WW P.μ₀ (h + 1) q (P.p.dsp h F fun u => ((LaP.Ro (n := side M h) (P.phR h lam F) η u : ℝ) : ℂ))).re
-def RPar.MH (P : RPar g) (h : ℕ) (lam : Si (side M h) → ℝ) (F : FF M g.N) : Matrix (Lb (side M h)) (Lb (side M h)) ℝ := Matrix.of fun u u' => ∑ q, dv2 (P.eH h lam F q) u u'
-def RPar.RH (P : RPar g) (h : ℕ) (lam : Si (side M h) → ℝ) (F : FF M g.N) (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ := P.wH h lam F q η + (P.eH h lam F q η - VeP.T2 (P.eH h lam F q) η)
+def RPar.eH [LamR] (P : RPar g) (h : ℕ) (lam : Si (side M h) → ℝ) (F : FF M g.N) (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ := (OnS.ff P.p h F 1 (fun u => ((LaP.Ro (n := side M h) (P.phR h lam F) η u : ℝ) : ℂ)) q).re
+def RPar.wH [LamR] (P : RPar g) (h : ℕ) (lam : Si (side M h) → ℝ) (F : FF M g.N) (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ := (P.p.WW P.μ₀ (h + 1) q (P.p.dsp h F fun u => ((LaP.Ro (n := side M h) (P.phR h lam F) η u : ℝ) : ℂ))).re
+def RPar.MH [LamR] (P : RPar g) (h : ℕ) (lam : Si (side M h) → ℝ) (F : FF M g.N) : Matrix (Lb (side M h)) (Lb (side M h)) ℝ := Matrix.of fun u u' => ∑ q, dv2 (P.eH h lam F q) u u'
+def RPar.RH [LamR] (P : RPar g) (h : ℕ) (lam : Si (side M h) → ℝ) (F : FF M g.N) (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ := P.wH h lam F q η + (P.eH h lam F q η - VeP.T2 (P.eH h lam F q) η)
 
 /-- **OPEN 1a.** The hole-free integrand around a family of references, in rotated labels, has data of the class. (No regions.) -/
-def HolSide : Prop := RPre fun cH CH ν₀ lm ε₂ _ A K cR => fun {M _} _ {g} P => ∀ h, h < g.N → ∀ (s : Sys (Si (side M g.N))), SysH g.N h (9 / 10 * A.γ) s → ∀ (lam : Si (side M h) → ℝ) (F : s.Om → FF M g.N), AdS.Rf P.p h s F cR → ∀ ω₀ : s.Om,
+def HolSide [LamR] : Prop := RPre fun cH CH ν₀ lm ε₂ _ A K cR => fun {M _} _ {g} P => ∀ h, h < g.N → ∀ (s : Sys (Si (side M g.N))), SysH g.N h (9 / 10 * A.γ) s → ∀ (lam : Si (side M h) → ℝ) (F : s.Om → FF M g.N), AdS.Rf P.p h s F cR → ∀ ω₀ : s.Om,
   ((P.MH h lam (F ω₀)).IsSymm ∧ (∀ y : Lb (side M h) → ℝ, cH * (y ⬝ᵥ y) ≤ y ⬝ᵥ (P.MH h lam (F ω₀) *ᵥ y)) ∧ ∀ y : Lb (side M h) → ℝ, y ⬝ᵥ (P.MH h lam (F ω₀) *ᵥ y) ≤ CH * (y ⬝ᵥ y)) ∧
   (∀ u u', |P.MH h lam (F ω₀) u u'| ≤ CH * Real.exp (-ν₀ * (NewLeanP5.dT (cbL u) (cbL u') : ℝ))) ∧
   (∀ u u' x, prj g.N (h + 1) x = cbL u → s.NB x (fun ω => ((P.MH h lam (F ω) u u' - P.MH h lam (F ω₀) u u' : ℝ) : ℂ)) (ε₂ * Real.exp (-(6 / 5 * A.γ) * (NewLeanP5.dT (cbL u) (cbL u') : ℝ)))) ∧
@@ -2208,7 +2218,7 @@ def HolSide : Prop := RPre fun cH CH ν₀ lm ε₂ _ A K cR => fun {M _} _ {g} 
   ∀ η ω, (P.p.wgF h (P.p.WW P.μ₀ (h + 1)) (F ω) (LaP.Ro (n := side M h) (P.phR h lam (F ω)) η)).im = 0
 
 /-- **OPEN 1b.** Near `x₁` the form and the rest of the step with regions agree with those of the hole-free side. -/
-def NearCmp : Prop := RPre fun _ CH ν₀ lm ε₂ _ A K cR => fun {M _} _ {g} P => ∀ h, h < g.N → P.RegInd A K cR (h + 1) → ∀ (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (r : ℝ) (hr : 0 ≤ r) (Y : s.Om → (↥J → Bool) → Yy (side M h)),
+def NearCmp [LamR] : Prop := RPre fun _ CH ν₀ lm ε₂ _ A K cR => fun {M _} _ {g} P => ∀ h, h < g.N → P.RegInd A K cR (h + 1) → ∀ (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (r : ℝ) (hr : 0 ≤ r) (Y : s.Om → (↥J → Bool) → Yy (side M h)),
   IsFam g (K₁ ∪ J) → Disjoint K₁ J → AdmSys A.γ h s J r hr → P.Adm K cR 1 h s K₁ J w Y → ∀ (x₁ : Si (side M (h + 1))), (∀ c ∈ J, x₁ ∉ ovW (h + 1) c) → (∀ z ∈ RR K₁ h, P.rh h ≤ NewLeanP5.dT (bl (n := side M h) x₁) z) →
     ∀ (lam : Si (side M h) → ℝ) (F : s.Om → FF M g.N), P.RefH K cR h J s Y lam F (bl (n := side M h) x₁) → ∀ (ω₀ : s.Om) (hr' : 0 ≤ A.γ / 80), let S := fun k => P.shf h (stK K₁ J k) (Y ω₀ k) w
       (∀ u u' : Lb (side M h), (NewLeanP5.dT (cbL u) x₁ : ℝ) < P.Rb A K h → ∀ x, prj g.N (h + 1) x = cbL u →
@@ -2225,6 +2235,7 @@ namespace DeP
 open NewLeanP5 (cd dT)
 
 section
+variable [LamR]
 variable {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))}
 
 /-- all sites near `x₁` are live, for every state. -/
@@ -2274,7 +2285,7 @@ end DeP
 
 open DeP in
 /-- **the hole-free side and the agreement near `x₁`, from the two statements.** -/
-theorem nearHol_of (H1 : HolSide) (H2 : NearCmp) : NearHol := by
+theorem nearHol_of [LamR] (H1 : HolSide) (H2 : NearCmp) : NearHol := by
   intro δ Mc gM k h1 h2 h3 h4 h5 h6 h7
   obtain ⟨cH₁, CH₁, ν₁, a1, a2, a3, a4, γ₀, a5, H1⟩ := H1 δ Mc gM k h1 h2 h3 h4 h5 h6 h7
   obtain ⟨cH₂, CH₂, ν₂, b1, b2, b3, b4, γ₁, b5, H2⟩ := H2 δ Mc gM k h1 h2 h3 h4 h5 h6 h7
@@ -2343,7 +2354,7 @@ end PaperLean
 namespace PaperLean
 
 /-- **L8 from the two statements on the hole-free side.** -/
-theorem densReg_two (hFo : FormFl) (hSh : ShiftBd) (hGr : GradBd) (hHo : HolSide) (hNe : NearCmp) : DensReg := densReg_of hFo hSh hGr (nearHol_of hHo hNe) densFold
+theorem densReg_two [LamR] (hFo : FormFl) (hSh : ShiftBd) (hGr : GradBd) (hHo : HolSide) (hNe : NearCmp) : DensReg := densReg_of hFo hSh hGr (nearHol_of hHo hNe) densFold
 
 end PaperLean
 

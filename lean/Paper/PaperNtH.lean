@@ -16,7 +16,7 @@ noncomputable section
 
 open FoP LhP NewLeanP5 in
 /-- **B2.** The sums of the rows of the form of the unit lattice are bounded (the setting is that of `formH`). -/
-theorem rowH : RowH := by
+theorem rowH [LamR] : RowH := by
   intro δ Mc gM k hδ hMc hg hg1 F1 F3 hol
   obtain ⟨C₄, hC₄, hdat⟩ := datB_ex hδ hMc hg hg1 k
   obtain ⟨Ce, cs, hCe, hcs, hcs2, hloc⟩ := engLoc δ Mc gM k hδ hMc hg hg1 F1
@@ -41,7 +41,7 @@ theorem rowH : RowH := by
   have hS := ToP.Ssh_nonneg (gM / 4)
   set C₁ : ℝ := 4 * (128 * Ce / t₀ ^ 2) * Real.exp gM * ToP.Ssh (gM / 4) with hC₁
   have hC10 : 0 ≤ C₁ := by positivity
-  set c : ℝ := δ₀ ^ 2 / 150 with hc
+  set c : ℝ := lamLo * δ₀ ^ 2 / 150 with hc
   have hc0 : 0 < c := by positivity
   set C : ℝ := max C₁ (max (C₁ * (4 * ToP.Ssh (gM / 4))) c) with hC
   obtain ⟨ν₁, K₁, hν₁, hK₁, hCT⟩ := ctG (c := c) (C := C) (ν₀ := gM / 4) 4 hc0 ((le_max_right _ _).trans (le_max_right _ _)) (by positivity)

@@ -12,10 +12,10 @@ import PaperTayRProof
 
 `flowSum : FlowSum` and `flowHF : FlowHF` (module `PaperLoci`), no hypotheses.
 
-* Part 1: constant configurations solve the critical equations with constant data `dc c = c + (25^κ/a_κ) (1/2)(c² - x₀²) c` and no angles; the vacuum is the case `c = x₀`, its data are `x₀` at all heights.
+* Part 1: constant configurations solve the critical equations with constant data `dc c = c + (25^κ/a_κ) 4 lamR (c² - x₀²) c` and no angles; the vacuum is the case `c = x₀`, its data are `x₀` at all heights.
 * Part 2: the class `Loc` is closed under sums, real multiples, values at the vacuum, and under the sum over the 125 cubes below (`loc_down`, gauge functions by `gaugeSol`); the products of the data (`loc_zz`).
 * Part 3: the coefficients of second order are linear, real, translation covariant; the subtracted quadratic term is in the class (`loc_G`).
-* Part 4: `aX (∑_t z_(h+1)(pt q t)) = 125 (d_(h+1)/d_h)²`, `d_h = 1 - 25^κ x₀²/(2 a_κ)`, by the chain rule on constant fields.
+* Part 4: `aX (∑_t z_(h+1)(pt q t)) = 125 (d_(h+1)/d_h)²`, `d_h = 1 - 4 lamR 25^κ x₀²/a_κ`, by the chain rule on constant fields.
 * Part 5: a uniformly bounded family of holomorphic functions that is continuous in a real parameter has continuous derivatives (uniform limit of difference quotients); so the coefficients are continuous in the counterterm.
 * Part 6: the recursion and its explicit form `W_h = m_h (z_h - x₀²) + RR_h` (`WW_form`), `RR_h` the sum of the irrelevant parts of all heights above.
 * Part 7: one torus with all constants (`Su`): bound of `RR_h` (`RR_NB`: the factor of one height is `125 · 3 · 5^(-4) = 3/5`), the invariant (`inv_all`), continuity (`cont`), the recursion of the coefficient, `choice` by `shoot`.
@@ -50,7 +50,7 @@ def Fc (M N : ℕ) [NeZero M] (c : ℂ) : FF M N := ⟨fun _ => c, fun _ => c, 0
 def bt (N h : ℕ) : ℝ := (25 : ℝ) ^ (N - h) / pin (N - h)
 
 /-- the data of the constant field `c`. -/
-def dc (N h : ℕ) (x₀ : ℝ) (c : ℂ) : ℂ := c + (bt N h : ℂ) * (1 / 2 * (c * c - (x₀ : ℂ) ^ 2) * c)
+def dc [LamR] (N h : ℕ) (x₀ : ℝ) (c : ℂ) : ℂ := c + (bt N h : ℂ) * (4 * lamR * (c * c - (x₀ : ℂ) ^ 2) * c)
 
 theorem lapA_const {n : ℕ} (c : ℂ) (x : Si n) : lapA (0 : Bo n → ℂ) (fun _ => c) x = 0 := by
   unfold lapA
@@ -64,8 +64,8 @@ theorem mea_const {h : ℕ} (hh : h ≤ N) (c : ℂ) (y : Si (side M h)) : mea N
   push_cast
   rw [← mul_assoc, ← mul_pow]; norm_num
 
-theorem dat_const {h : ℕ} (hh : h ≤ N) (x₀ : ℝ) (c : ℂ) (y : Si (side M h)) : (Fc M N c).dat h x₀ y = dc N h x₀ c ∧ (Fc M N c).dat' h x₀ y = dc N h x₀ c := by
-  have e : (fun x : Si (side M N) => c + ((25 : ℝ) ^ (N - h) / pin (N - h) : ℝ) * (lapA (0 : Bf M N) (fun _ => c) x + 1 / 2 * (c * c - (x₀ : ℂ) ^ 2) * c)) = fun _ => dc N h x₀ c := funext fun x => by
+theorem dat_const [LamR] {h : ℕ} (hh : h ≤ N) (x₀ : ℝ) (c : ℂ) (y : Si (side M h)) : (Fc M N c).dat h x₀ y = dc N h x₀ c ∧ (Fc M N c).dat' h x₀ y = dc N h x₀ c := by
+  have e : (fun x : Si (side M N) => c + ((25 : ℝ) ^ (N - h) / pin (N - h) : ℝ) * (lapA (0 : Bf M N) (fun _ => c) x + 4 * lamR * (c * c - (x₀ : ℂ) ^ 2) * c)) = fun _ => dc N h x₀ c := funext fun x => by
     rw [lapA_const, zero_add]; rfl
   have key : PaperLean.dat N h x₀ (0 : Bf M N) (fun _ => c) (fun _ => c) y = dc N h x₀ c := by
     unfold PaperLean.dat
@@ -74,7 +74,7 @@ theorem dat_const {h : ℕ} (hh : h ≤ N) (x₀ : ℝ) (c : ℂ) (y : Si (side 
   show PaperLean.dat N h x₀ (-(0 : Bf M N)) (fun _ => c) (fun _ => c) y = _
   rw [neg_zero, key]
 
-theorem dc_vac (N h : ℕ) (x₀ : ℝ) : dc N h x₀ (x₀ : ℂ) = x₀ := by unfold dc; ring
+theorem dc_vac [LamR] (N h : ℕ) (x₀ : ℝ) : dc N h x₀ (x₀ : ℂ) = x₀ := by unfold dc; ring
 
 theorem pin_ge {κ : ℕ} (hκ : 1 ≤ κ) : 48 / 25 ≤ pin κ := by
   have h1 : (1 / 25 : ℝ) ^ κ ≤ (1 / 25) ^ 1 := pow_le_pow_of_le_one (by norm_num) (by norm_num) hκ
@@ -85,7 +85,7 @@ theorem pin_ge {κ : ℕ} (hκ : 1 ≤ κ) : 48 / 25 ≤ pin κ := by
 
 theorem bt_top (N : ℕ) : bt N N = 0 := by simp [bt, EnG.pin_zero]
 
-theorem crit_const {δ Mc : ℝ} (K : GKer M N δ Mc) {h : ℕ} (hh : h ≤ N) (x₀ : ℝ) (c : ℂ) : Crit K h x₀ (Fc M N c) (fun _ => dc N h x₀ c) (fun _ => dc N h x₀ c) 0 where
+theorem crit_const [LamR] {δ Mc : ℝ} (K : GKer M N δ Mc) {h : ℕ} (hh : h ≤ N) (x₀ : ℝ) (c : ℂ) : Crit K h x₀ (Fc M N c) (fun _ => dc N h x₀ c) (fun _ => dc N h x₀ c) 0 where
   avg := VaP.Qb_zero hh
   top e x := by
     subst e
@@ -135,7 +135,7 @@ theorem fbd_const {h : ℕ} {c : ℂ} {cD : ℝ} (hcD : 0 ≤ cD) (hc : ‖c‖ 
   · show ‖(0 : ℂ) - 0‖ ≤ _
     rw [sub_zero, norm_zero]; exact h2
 
-theorem critF_const (p : Par M N) {h : ℕ} (hh : h ≤ N) (c : ℂ) : p.CritF h (Fc M N c) := (datEq _ _ M N h hh p.K p.x₀ _ _ _ _ (crit_const p.K hh p.x₀ c)).2.2 h le_rfl hh
+theorem critF_const [LamR] (p : Par M N) {h : ℕ} (hh : h ≤ N) (c : ℂ) : p.CritF h (Fc M N c) := (datEq _ _ M N h hh p.K p.x₀ _ _ _ _ (crit_const p.K hh p.x₀ c)).2.2 h le_rfl hh
 
 theorem vac_eq (p : Par M N) : p.vac = Fc M N (p.x₀ : ℂ) := rfl
 
@@ -145,10 +145,10 @@ theorem lu_mul_le {h : ℕ} {x cD : ℝ} (hx : x * 5 ^ (N - h) ≤ cD) : x ≤ c
   calc x = x * 5 ^ (N - h) * lu N h := by rw [mul_assoc, mul_comm (5 ^ (N - h) : ℝ), h2, mul_one]
     _ ≤ _ := h1
 
-theorem vac_crit (p : Par M N) {h : ℕ} (hh : h ≤ N) : p.CritF h p.vac := critF_const p hh _
+theorem vac_crit [LamR] (p : Par M N) {h : ℕ} (hh : h ≤ N) : p.CritF h p.vac := critF_const p hh _
 theorem vac_fbd (p : Par M N) {h : ℕ} {cD : ℝ} (hx0 : 0 ≤ p.x₀) (hx : p.x₀ * 5 ^ (N - h) ≤ cD) (s : Sys (Si (side M N))) : FBd N h s (fun _ => p.vac) cD :=
   fbd_const ((mul_nonneg hx0 (by positivity)).trans hx) (by rw [Complex.norm_real, Real.norm_of_nonneg hx0]; exact lu_mul_le hx) s
-theorem vac_dat (p : Par M N) {h : ℕ} (hh : h ≤ N) (y : Si (side M h)) : p.vac.dat h p.x₀ y = p.x₀ ∧ p.vac.dat' h p.x₀ y = p.x₀ := by
+theorem vac_dat [LamR] (p : Par M N) {h : ℕ} (hh : h ≤ N) (y : Si (side M h)) : p.vac.dat h p.x₀ y = p.x₀ ∧ p.vac.dat' h p.x₀ y = p.x₀ := by
   obtain ⟨h1, h2⟩ := dat_const (M := M) hh p.x₀ (p.x₀ : ℂ) y
   exact ⟨h1.trans (dc_vac _ _ _), h2.trans (dc_vac _ _ _)⟩
 end const
@@ -158,10 +158,10 @@ end const
 section locs
 variable {M N : ℕ} [NeZero M] {p : Par M N} {g cD : ℝ} {l h : ℕ}
 
-theorem loc_mono {f : Si (side M l) → FF M N → ℂ} {B B' : ℝ} (H : Loc p g cD l f B) (hB : B ≤ B') : Loc p g cD l f B' :=
+theorem loc_mono [LamR] {f : Si (side M l) → FF M N → ℂ} {B B' : ℝ} (H : Loc p g cD l f B) (hB : B ≤ B') : Loc p g cD l f B' :=
   ⟨fun s hs F hF hFb x => (H.bd s hs F hF hFb x).mono hB, H.hol, H.gauge, H.conj, H.trans, H.real⟩
 
-theorem loc_add {f f' : Si (side M l) → FF M N → ℂ} {B B' : ℝ} (H : Loc p g cD l f B) (H' : Loc p g cD l f' B') : Loc p g cD l (fun q F => f q F + f' q F) (B + B') where
+theorem loc_add [LamR] {f f' : Si (side M l) → FF M N → ℂ} {B B' : ℝ} (H : Loc p g cD l f B) (H' : Loc p g cD l f' B') : Loc p g cD l (fun q F => f q F + f' q F) (B + B') where
   bd s hs F hF hFb x := (H.bd s hs F hF hFb x).add (H'.bd s hs F hF hFb x)
   hol n U F hU hF h1 h2 q := (H.hol n U F hU hF h1 h2 q).add (H'.hol n U F hU hF h1 h2 q)
   gauge F F' lam h1 h2 h3 h4 h5 h6 q := congrArg₂ (· + ·) (H.gauge F F' lam h1 h2 h3 h4 h5 h6 q) (H'.gauge F F' lam h1 h2 h3 h4 h5 h6 q)
@@ -169,7 +169,7 @@ theorem loc_add {f f' : Si (side M l) → FF M N → ℂ} {B B' : ℝ} (H : Loc 
   trans F v h1 h2 q := congrArg₂ (· + ·) (H.trans F v h1 h2 q) (H'.trans F v h1 h2 q)
   real F h1 h2 h3 q := by rw [Complex.add_im, H.real F h1 h2 h3 q, H'.real F h1 h2 h3 q, add_zero]
 
-theorem loc_smul {f : Si (side M l) → FF M N → ℂ} {B : ℝ} (c : ℂ) (hc : c.im = 0) (H : Loc p g cD l f B) : Loc p g cD l (fun q F => c * f q F) (‖c‖ * B) where
+theorem loc_smul [LamR] {f : Si (side M l) → FF M N → ℂ} {B : ℝ} (c : ℂ) (hc : c.im = 0) (H : Loc p g cD l f B) : Loc p g cD l (fun q F => c * f q F) (‖c‖ * B) where
   bd s hs F hF hFb x := (H.bd s hs F hF hFb x).const_mul c
   hol n U F hU hF h1 h2 q := (H.hol n U F hU hF h1 h2 q).const_mul c
   gauge F F' lam h1 h2 h3 h4 h5 h6 q := congrArg (c * ·) (H.gauge F F' lam h1 h2 h3 h4 h5 h6 q)
@@ -177,13 +177,13 @@ theorem loc_smul {f : Si (side M l) → FF M N → ℂ} {B : ℝ} (c : ℂ) (hc 
   trans F v h1 h2 q := congrArg (c * ·) (H.trans F v h1 h2 q)
   real F h1 h2 h3 q := by rw [Complex.mul_im, H.real F h1 h2 h3 q, hc]; ring
 
-theorem loc_sub {f f' : Si (side M l) → FF M N → ℂ} {B B' : ℝ} (H : Loc p g cD l f B) (H' : Loc p g cD l f' B') : Loc p g cD l (fun q F => f q F - f' q F) (B + B') := by
+theorem loc_sub [LamR] {f f' : Si (side M l) → FF M N → ℂ} {B B' : ℝ} (H : Loc p g cD l f B) (H' : Loc p g cD l f' B') : Loc p g cD l (fun q F => f q F - f' q F) (B + B') := by
   have h1 := loc_add H (loc_smul (-1) (by simp) H')
   rw [norm_neg, norm_one, one_mul] at h1
   have e : (fun q F => f q F - f' q F) = fun q F => f q F + -1 * f' q F := by funext q F; ring
   rw [e]; exact h1
 
-theorem loc_zero {B : ℝ} (hB : 0 ≤ B) : Loc p g cD l (fun _ _ => 0) B where
+theorem loc_zero [LamR] {B : ℝ} (hB : 0 ≤ B) : Loc p g cD l (fun _ _ => 0) B where
   bd s hs F hF hFb x := (Sys.NB.const x 0).mono (by rw [norm_zero]; exact hB)
   hol n U F hU hF h1 h2 q := differentiableOn_const _
   gauge F F' lam h1 h2 h3 h4 h5 h6 q := rfl
@@ -193,7 +193,7 @@ theorem loc_zero {B : ℝ} (hB : 0 ≤ B) : Loc p g cD l (fun _ _ => 0) B where
 
 theorem vac_real (p : Par M N) : p.vac.Real := ⟨fun x => by show (p.x₀ : ℂ) = _; exact (Complex.conj_ofReal _).symm, fun b => rfl⟩
 
-theorem loc_vac {f : Si (side M l) → FF M N → ℂ} {B : ℝ} (hl : l ≤ N) (hx0 : 0 ≤ p.x₀) (hx : p.x₀ * 5 ^ (N - l) ≤ cD) (H : Loc p g cD l f B) : Loc p g cD l (fun q _ => f q p.vac) B where
+theorem loc_vac [LamR] {f : Si (side M l) → FF M N → ℂ} {B : ℝ} (hl : l ≤ N) (hx0 : 0 ≤ p.x₀) (hx : p.x₀ * 5 ^ (N - l) ≤ cD) (H : Loc p g cD l f B) : Loc p g cD l (fun q _ => f q p.vac) B where
   bd s hs F hF hFb x := H.bd s hs (fun _ => p.vac) (fun _ => vac_crit p hl) (vac_fbd p hx0 hx s) x
   hol n U F hU hF h1 h2 q := differentiableOn_const _
   gauge F F' lam h1 h2 h3 h4 h5 h6 q := rfl
@@ -204,7 +204,7 @@ theorem loc_vac {f : Si (side M l) → FF M N → ℂ} {B : ℝ} (hl : l ≤ N) 
 /-- the sum over the 125 cubes under a cube. -/
 def sm (h : ℕ) (f : Si (side M (h + 1)) → FF M N → ℂ) (q : Si (side M h)) (F : FF M N) : ℂ := ∑ t : Offs, f (pt (n := side M h) q t) F
 
-theorem critF_up {F : FF M N} (hh : h ≤ l) (hl : l ≤ N) (hF : p.CritF h F) : p.CritF l F := (datEq _ _ M N h (hh.trans hl) p.K p.x₀ F _ _ _ hF).2.2 l hh hl
+theorem critF_up [LamR] {F : FF M N} (hh : h ≤ l) (hl : l ≤ N) (hF : p.CritF h F) : p.CritF l F := (datEq _ _ M N h (hh.trans hl) p.K p.x₀ F _ _ _ hF).2.2 l hh hl
 
 theorem fbd_up {s : Sys (Si (side M N))} {F : s.Om → FF M N} (hh : h ≤ l) (hcD : 0 ≤ cD) (H : FBd N h s F cD) : FBd N l s F cD := IrP.fbdH hh hcD H
 
@@ -237,7 +237,7 @@ theorem sm_NB {s : Sys (Si (side M N))} (hs : SysH N l g s) (hg : 0 ≤ g) (hg1 
   rw [Finset.sum_const, card_offs, nsmul_eq_mul]; norm_num
 
 /-- translations: from one unit vector to all. -/
-theorem trans_all (hh : h ≤ N) {f : Si (side M h) → FF M N → ℂ}
+theorem trans_all [LamR] (hh : h ≤ N) {f : Si (side M h) → FF M N → ℂ}
     (H1 : ∀ (ν : Fin 3) (F : FF M N), p.CritF h F → FBd N h (SysPt _) (fun _ => F) cD → ∀ q, f (q + ev _ ν) (F.shift (OnS.wF N h ν)) = f q F) : OnS.TInv p cD h f := by
   have hone : ∀ (ν : Fin 3) (F : FF M N), p.CritF h F → FBd N h (SysPt _) (fun _ => F) cD →
       p.CritF h (F.shift (upv N h (ev _ ν))) ∧ FBd N h (SysPt _) (fun _ => F.shift (upv N h (ev _ ν))) cD ∧ ∀ q, f (q + ev _ ν) (F.shift (upv N h (ev _ ν))) = f q F := fun ν F hF hFb => by
@@ -270,12 +270,12 @@ theorem trans_all (hh : h ≤ N) {f : Si (side M h) → FF M N → ℂ}
   exact fun F v hF hFb q => (hall v F hF hFb).2.2 q
 
 /-- gauge functions of the height `h` are realised by fine gauge functions (`GaugeSol` for one kernel). -/
-def GS (p : Par M N) (h : ℕ) (cD : ℝ) : Prop := ∀ (F F' : FF M N) (lam : Si (side M h) → ℝ), p.CritF h F → p.CritF h F' → FBd N h (SysPt _) (fun _ => F) cD → FBd N h (SysPt _) (fun _ => F') cD →
+def GS [LamR] (p : Par M N) (h : ℕ) (cD : ℝ) : Prop := ∀ (F F' : FF M N) (lam : Si (side M h) → ℝ), p.CritF h F → p.CritF h F' → FBd N h (SysPt _) (fun _ => F) cD → FBd N h (SysPt _) (fun _ => F') cD →
     (∀ y, F'.dat h p.x₀ y = Complex.exp (-Complex.I * lam y) * F.dat h p.x₀ y ∧ F'.dat' h p.x₀ y = Complex.exp (Complex.I * lam y) * F.dat' h p.x₀ y) →
     (∀ b, Qb N h F'.α b = Qb N h F.α b + ((1 / 5 : ℝ) ^ (N - h) * (lam (b.1 + ev _ b.2) - lam b.1) : ℝ)) → ∃ l : Si (side M N) → ℝ, F' = ElP.gtr F fun x => (l x : ℂ)
 
 /-- **one height finer**: the sum over the cubes below of a function of the height `h+1` is a function of the height `h`. -/
-theorem loc_down (hg : 0 ≤ g) (hg1 : g ≤ 1) (hcD : 0 ≤ cD) (hh : h < N) (hG : GS p h cD) {f : Si (side M (h + 1)) → FF M N → ℂ} {B : ℝ} (H : Loc p g cD (h + 1) f B) : Loc p g cD h (sm h f) (375 * B) where
+theorem loc_down [LamR] (hg : 0 ≤ g) (hg1 : g ≤ 1) (hcD : 0 ≤ cD) (hh : h < N) (hG : GS p h cD) {f : Si (side M (h + 1)) → FF M N → ℂ} {B : ℝ} (H : Loc p g cD (h + 1) f B) : Loc p g cD h (sm h f) (375 * B) where
   bd s hs F hF hFb x := by
     have h1 : ∀ x, s.NB x (fun ω => f (prj N (h + 1) x) (F ω)) B := fun x => H.bd s (IrP.sysH_up (Nat.le_succ h) hh hs (mul_le_of_le_one_right hg MiP.lu_le)) F (fun ω => critF_up (Nat.le_succ h) hh (hF ω)) (fbd_up (Nat.le_succ h) hcD hFb) x
     exact (sm_NB hs hg hg1 le_rfl hh (f := fun y ω => f y (F ω)) h1 x).mono (le_of_eq (by ring))
@@ -308,12 +308,12 @@ theorem loc_down (hg : 0 ≤ g) (hg1 : g ≤ 1) (hcD : 0 ≤ cD) (hh : h < N) (h
     exact Finset.sum_eq_zero fun t _ => H.real F (critF_up (Nat.le_succ h) hh h1) (fbd_up (Nat.le_succ h) hcD h2) h3 _
 
 /-- the product of the scalar data at a site. -/
-def zz (p : Par M N) (i : ℕ) (q : Si (side M i)) (F : FF M N) : ℂ := F.dat' i p.x₀ q * F.dat i p.x₀ q
+def zz [LamR] (p : Par M N) (i : ℕ) (q : Si (side M i)) (F : FF M N) : ℂ := F.dat' i p.x₀ q * F.dat i p.x₀ q
 
-theorem zz_vac (hl : l ≤ N) (q : Si (side M l)) : zz p l q p.vac = (p.x₀ : ℂ) ^ 2 := by
+theorem zz_vac [LamR] (hl : l ≤ N) (q : Si (side M l)) : zz p l q p.vac = (p.x₀ : ℂ) ^ 2 := by
   unfold zz; rw [(vac_dat p hl q).1, (vac_dat p hl q).2]; ring
 
-theorem loc_zz (hl : l ≤ N) {C : ℝ}
+theorem loc_zz [LamR] (hl : l ≤ N) {C : ℝ}
     (hd : ∀ s : Sys (Si (side M N)), SysH N l g s → ∀ F : s.Om → FF M N, (∀ ω, p.CritF l (F ω)) → FBd N l s F cD → ∀ x, s.NB x (fun ω => (F ω).dat l p.x₀ (prj N l x)) (C * lu N l) ∧ s.NB x (fun ω => (F ω).dat' l p.x₀ (prj N l x)) (C * lu N l)) :
     Loc p g cD l (zz p l) (C ^ 2 * (1 / 25 : ℝ) ^ (N - l)) where
   bd s hs F hF hFb x := by
@@ -361,6 +361,7 @@ open IrP (tt gq Cx Ph Qf dl d2 Sm)
 /-! ## Part 3: the coefficients of second order: linearity, the sum over the sites -/
 
 section coef
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM g cD : ℝ} {l : ℕ} {f f' : Si (side M l) → FF M N → ℂ} {B B' : ℝ}
 
 theorem d2_lin {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] {U : Set E} (hU : IsOpen U) (h0 : (0 : E) ∈ U) {Φ Ψ : E → ℂ} (hΦ : DifferentiableOn ℂ Φ U) (hΨ : DifferentiableOn ℂ Ψ U) (c : ℂ) (v w : E) :
@@ -438,37 +439,46 @@ end coef
 /-! ## Part 4: the number of the relevant part: constant fields -/
 
 section number
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM g cD : ℝ} {h : ℕ} {B : ℝ}
 
 /-- the derivative of the data of a constant field at `0`. -/
-def dd (N h : ℕ) (x₀ : ℝ) : ℝ := 1 - bt N h * x₀ ^ 2 / 2
+def dd (N h : ℕ) (x₀ : ℝ) : ℝ := 1 - 4 * lamR * bt N h * x₀ ^ 2
 
-theorem dc_deriv (N h : ℕ) (x₀ : ℝ) (c : ℂ) : HasDerivAt (dc N h x₀) ((dd N h x₀ : ℂ) + 3 / 2 * (bt N h : ℂ) * c ^ 2) c := by
-  have h1 : dc N h x₀ = fun c => (dd N h x₀ : ℂ) * c + 1 / 2 * (bt N h : ℂ) * c ^ 3 := by
+theorem dc_deriv (N h : ℕ) (x₀ : ℝ) (c : ℂ) : HasDerivAt (dc N h x₀) ((dd N h x₀ : ℂ) + 12 * (lamR : ℂ) * (bt N h : ℂ) * c ^ 2) c := by
+  have h1 : dc N h x₀ = fun c => (dd N h x₀ : ℂ) * c + 4 * (lamR : ℂ) * (bt N h : ℂ) * c ^ 3 := by
     funext c; unfold dc dd; push_cast; ring
   rw [h1]
-  have h2 := ((hasDerivAt_id c).const_mul (dd N h x₀ : ℂ)).add ((hasDerivAt_pow 3 c).const_mul (1 / 2 * (bt N h : ℂ)))
+  have h2 := ((hasDerivAt_id c).const_mul (dd N h x₀ : ℂ)).add ((hasDerivAt_pow 3 c).const_mul (4 * (lamR : ℂ) * (bt N h : ℂ)))
   refine h2.congr_deriv ?_
   push_cast; ring
 
-theorem dd_bd {x₀ cD : ℝ} (hx0 : 0 ≤ x₀) (hx : x₀ * 5 ^ (N - h) ≤ cD) (hcD : cD ≤ 1 / 2) : 9 / 10 ≤ dd N h x₀ ∧ dd N h x₀ ≤ 1 := by
+theorem dd_bd {x₀ cD : ℝ} (hx0 : 0 ≤ x₀) (hx : x₀ * 5 ^ (N - h) ≤ cD) (hcD : lamHi * cD ≤ 1 / 2) : 9 / 10 ≤ dd N h x₀ ∧ dd N h x₀ ≤ 1 := by
   unfold dd bt
   rcases Nat.eq_zero_or_pos (N - h) with h0 | h0
   · rw [h0, EnG.pin_zero]; norm_num
   · have hp := pin_ge h0
     have h1 : 0 ≤ x₀ * 5 ^ (N - h) := by positivity
     have h2 : (25 : ℝ) ^ (N - h) * x₀ ^ 2 = (x₀ * 5 ^ (N - h)) ^ 2 := by rw [MiP.lu25]; ring
-    have h3 : (25 : ℝ) ^ (N - h) * x₀ ^ 2 ≤ 1 / 4 := by rw [h2]; nlinarith
-    have h4 : 0 ≤ (25 : ℝ) ^ (N - h) * x₀ ^ 2 := by positivity
-    have h5 : (25 : ℝ) ^ (N - h) / pin (N - h) * x₀ ^ 2 / 2 = (25 : ℝ) ^ (N - h) * x₀ ^ 2 / (2 * pin (N - h)) := by field_simp
+    have h3 : 8 * lamR * ((25 : ℝ) ^ (N - h) * x₀ ^ 2) ≤ 1 / 4 := by
+      rw [h2]
+      have a1 : 8 * lamR ≤ lamHi ^ 2 := le_lamHi.trans (by nlinarith [one_le_lamHi])
+      have a2 : lamHi * (x₀ * 5 ^ (N - h)) ≤ 1 / 2 := (mul_le_mul_of_nonneg_left hx lamHi_pos.le).trans hcD
+      have a3 : (lamHi * (x₀ * 5 ^ (N - h))) ^ 2 ≤ (1 / 2) ^ 2 := pow_le_pow_left₀ (by positivity) a2 2
+      rw [mul_pow] at a3
+      have a4 := mul_le_mul_of_nonneg_right a1 (sq_nonneg (x₀ * 5 ^ (N - h)))
+      linarith
+    have h4 : 0 ≤ 8 * lamR * ((25 : ℝ) ^ (N - h) * x₀ ^ 2) := by positivity
+    have hp0 : 0 < pin (N - h) := by linarith
+    have h5 : 4 * lamR * ((25 : ℝ) ^ (N - h) / pin (N - h)) * x₀ ^ 2 = 8 * lamR * ((25 : ℝ) ^ (N - h) * x₀ ^ 2) / (2 * pin (N - h)) := by field_simp; ring
     rw [h5]
-    have h6 : (25 : ℝ) ^ (N - h) * x₀ ^ 2 / (2 * pin (N - h)) ≤ 1 / 10 := by rw [div_le_iff₀ (by linarith)]; linarith
-    have h7 : 0 ≤ (25 : ℝ) ^ (N - h) * x₀ ^ 2 / (2 * pin (N - h)) := div_nonneg h4 (by linarith)
+    have h6 : 8 * lamR * ((25 : ℝ) ^ (N - h) * x₀ ^ 2) / (2 * pin (N - h)) ≤ 1 / 10 := by rw [div_le_iff₀ (by linarith)]; linarith
+    have h7 : 0 ≤ 8 * lamR * ((25 : ℝ) ^ (N - h) * x₀ ^ 2) / (2 * pin (N - h)) := div_nonneg h4 (by linarith)
     constructor <;> linarith
 
 /-- the relevant coefficient of the products of the data one height finer. -/
 theorem aX_zz (H : Cx p k gM g cD h (sm h (zz p (h + 1))) B) (hh : h < N) (hcD : cD ≤ 1 / 2) : p.aX h (sm h (zz p (h + 1))) = ((125 * (dd N (h + 1) p.x₀ / dd N h p.x₀) ^ 2 : ℝ) : ℂ) := by
-  have hD := (dd_bd H.hx0 H.hx hcD).1
+  have hD := (dd_bd H.hx0 H.hx (by have a1 := k.lam_le₂ H.hcD2; have a2 := mul_nonneg lamHi_pos.le H.hcD.le; linarith)).1
   have hD0 : (dd N h p.x₀ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (by linarith)
   rw [aX_ray H]
   set G : ℂ → ℂ := fun t => gq p h (sm h (zz p (h + 1))) 0 (fun _ => t) (fun _ => t) 0 with hG
@@ -495,15 +505,15 @@ theorem aX_zz (H : Cx p k gM g cD h (sm h (zz p (h + 1))) B) (hh : h < N) (hcD :
     exact h1.trans h2
   have hb : ∀ᶠ c in 𝓝 (0 : ℂ), dc N h p.x₀ c ∈ Metric.ball (0 : ℂ) r := hcont (Metric.ball_mem_nhds _ hr)
   -- first derivatives
-  have hL : (deriv fun c => G (dc N h p.x₀ c)) =ᶠ[𝓝 0] fun c => deriv G (dc N h p.x₀ c) * ((dd N h p.x₀ : ℂ) + 3 / 2 * (bt N h : ℂ) * c ^ 2) := by
+  have hL : (deriv fun c => G (dc N h p.x₀ c)) =ᶠ[𝓝 0] fun c => deriv G (dc N h p.x₀ c) * ((dd N h p.x₀ : ℂ) + 12 * (lamR : ℂ) * (bt N h : ℂ) * c ^ 2) := by
     filter_upwards [hb] with c hc
     exact ((hGd.differentiableAt (Metric.isOpen_ball.mem_nhds hc)).hasDerivAt.comp c (dc_deriv N h p.x₀ c)).deriv
-  have hRr : (deriv fun c => 125 * dc N (h + 1) p.x₀ c ^ 2) = fun c => 250 * (dc N (h + 1) p.x₀ c * ((dd N (h + 1) p.x₀ : ℂ) + 3 / 2 * (bt N (h + 1) : ℂ) * c ^ 2)) := by
+  have hRr : (deriv fun c => 125 * dc N (h + 1) p.x₀ c ^ 2) = fun c => 250 * (dc N (h + 1) p.x₀ c * ((dd N (h + 1) p.x₀ : ℂ) + 12 * (lamR : ℂ) * (bt N (h + 1) : ℂ) * c ^ 2)) := by
     funext c
     refine (((dc_deriv N (h + 1) p.x₀ c).pow 2).const_mul 125).deriv.trans ?_
     push_cast; ring
-  have hpol : ∀ i, HasDerivAt (fun c : ℂ => (dd N i p.x₀ : ℂ) + 3 / 2 * (bt N i : ℂ) * c ^ 2) 0 0 := fun i => by
-    have := ((hasDerivAt_pow 2 (0 : ℂ)).const_mul (3 / 2 * (bt N i : ℂ))).const_add (dd N i p.x₀ : ℂ)
+  have hpol : ∀ i, HasDerivAt (fun c : ℂ => (dd N i p.x₀ : ℂ) + 12 * (lamR : ℂ) * (bt N i : ℂ) * c ^ 2) 0 0 := fun i => by
+    have := ((hasDerivAt_pow 2 (0 : ℂ)).const_mul (12 * (lamR : ℂ) * (bt N i : ℂ))).const_add (dd N i p.x₀ : ℂ)
     exact this.congr_deriv (by simp)
   have hc1 : dc N (h + 1) p.x₀ 0 = 0 := by unfold dc; simp
   -- second derivatives at 0
@@ -576,6 +586,7 @@ theorem cont_deriv2 {S : Set ℝ} {φ : ℝ → ℂ → ℂ} {ρ B : ℝ} (hρ :
   · have := cont_deriv (S := S) (φ := fun r y => φ r (z + y)) (ρ := ρ / 2) (B := B) (by positivity) (fun r hr => hdiff r hr z hz) (fun r hr y hy => h2 r hr _ (hsub z hz y hy)) fun y hy => h3 _ (hsub z hz y hy)
     exact this.congr fun r _ => (hsh r z).symm
 
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM g cD : ℝ} {l : ℕ} {B : ℝ}
 
 /-- the coefficients depend continuously on a parameter if the function does. -/
@@ -633,32 +644,32 @@ section flow
 variable {M N : ℕ} [NeZero M] (p : Par M N) (μ : ℝ)
 
 /-- the function whose second order part is extracted at the step to the height `h`. -/
-def ffn (h : ℕ) : Si (side M h) → FF M N → ℂ := fun q F => p.SS h (p.WW μ (h + 1)) q F + p.mm μ (h + 1) * sm h (zz p (h + 1)) q F
+def ffn [LamR] (h : ℕ) : Si (side M h) → FF M N → ℂ := fun q F => p.SS h (p.WW μ (h + 1)) q F + p.mm μ (h + 1) * sm h (zz p (h + 1)) q F
 
-theorem mm_top : p.mm μ N = μ := by unfold Par.mm; rw [Nat.sub_self]; rfl
-theorem WW_top (q : Si (side M N)) (F : FF M N) : p.WW μ N q F = μ * (zz p N q F - (p.x₀ : ℂ) ^ 2) := by unfold Par.WW; rw [Nat.sub_self]; rfl
-theorem mm_lt {h : ℕ} (hh : h < N) : p.mm μ h = p.aX h (ffn p μ h) := by
+theorem mm_top [LamR] : p.mm μ N = μ := by unfold Par.mm; rw [Nat.sub_self]; rfl
+theorem WW_top [LamR] (q : Si (side M N)) (F : FF M N) : p.WW μ N q F = μ * (zz p N q F - (p.x₀ : ℂ) ^ 2) := by unfold Par.WW; rw [Nat.sub_self]; rfl
+theorem mm_lt [LamR] {h : ℕ} (hh : h < N) : p.mm μ h = p.aX h (ffn p μ h) := by
   have e : N - h = (N - (h + 1)) + 1 := by omega
   unfold Par.mm; rw [e]; rfl
-theorem WW_lt {h : ℕ} (hh : h < N) (q : Si (side M h)) (F : FF M N) : p.WW μ h q F = sm h (p.WW μ (h + 1)) q F + (p.SS h (p.WW μ (h + 1)) q F - p.SS h (p.WW μ (h + 1)) q p.vac) -
+theorem WW_lt [LamR] {h : ℕ} (hh : h < N) (q : Si (side M h)) (F : FF M N) : p.WW μ h q F = sm h (p.WW μ (h + 1)) q F + (p.SS h (p.WW μ (h + 1)) q F - p.SS h (p.WW μ (h + 1)) q p.vac) -
     ∑ x, p.kq h (ffn p μ h) q x * (zz p h x F - (p.x₀ : ℂ) ^ 2) + p.mm μ h * (zz p h q F - (p.x₀ : ℂ) ^ 2) := by
   have e : N - h = (N - (h + 1)) + 1 := by omega
   rw [mm_lt p μ hh]
   unfold Par.WW; rw [e]; rfl
 
 /-- the irrelevant parts of all heights above `h`, summed over the cubes under a cube, minus their values at the vacuum. -/
-def RRn : ℕ → (h : ℕ) → Si (side M h) → FF M N → ℂ
+def RRn [LamR] : ℕ → (h : ℕ) → Si (side M h) → FF M N → ℂ
   | 0, _ => fun _ _ => 0
   | n + 1, h => fun q F => sm h (RRn n (h + 1)) q F + (p.irr h (ffn p μ h) q F - p.irr h (ffn p μ h) q p.vac)
-def RR (h : ℕ) : Si (side M h) → FF M N → ℂ := RRn p μ (N - h) h
+def RR [LamR] (h : ℕ) : Si (side M h) → FF M N → ℂ := RRn p μ (N - h) h
 
-theorem RR_top : RR p μ N = fun _ _ => 0 := by unfold RR; rw [Nat.sub_self]; rfl
-theorem RR_lt {h : ℕ} (hh : h < N) (q : Si (side M h)) (F : FF M N) : RR p μ h q F = sm h (RR p μ (h + 1)) q F + (p.irr h (ffn p μ h) q F - p.irr h (ffn p μ h) q p.vac) := by
+theorem RR_top [LamR] : RR p μ N = fun _ _ => 0 := by unfold RR; rw [Nat.sub_self]; rfl
+theorem RR_lt [LamR] {h : ℕ} (hh : h < N) (q : Si (side M h)) (F : FF M N) : RR p μ h q F = sm h (RR p μ (h + 1)) q F + (p.irr h (ffn p μ h) q F - p.irr h (ffn p μ h) q p.vac) := by
   have e : N - h = (N - (h + 1)) + 1 := by omega
   unfold RR; rw [e]; rfl
 
 /-- **the explicit form of the interactions.** -/
-theorem WW_form : ∀ n h : ℕ, h + n = N → ∀ (q : Si (side M h)) (F : FF M N), p.WW μ h q F = p.mm μ h * (zz p h q F - (p.x₀ : ℂ) ^ 2) + RR p μ h q F
+theorem WW_form [LamR] : ∀ n h : ℕ, h + n = N → ∀ (q : Si (side M h)) (F : FF M N), p.WW μ h q F = p.mm μ h * (zz p h q F - (p.x₀ : ℂ) ^ 2) + RR p μ h q F
   | 0, h, e, q, F => by
     have e' : h = N := by omega
     subst e'
@@ -685,7 +696,7 @@ end flow
 /-! ## Part 7: one torus with all constants -/
 
 /-- the hypotheses for one torus and one set of parameters: `Cd` bounds the data, `Cs` the densities of a step, `CE` the extraction, `CI` the irrelevant parts. -/
-structure Su {M N : ℕ} [NeZero M] (p : Par M N) (k : MinC) (gM g cD Cd Cs CE CI Cw : ℝ) : Prop where
+structure Su [LamR] {M N : ℕ} [NeZero M] (p : Par M N) (k : MinC) (gM g cD Cd Cs CE CI Cw : ℝ) : Prop where
   f1 : MinF1 p.δ p.Mc gM k
   ho : MinHol p.δ p.Mc k
   hg : 0 < g
@@ -714,6 +725,7 @@ structure Su {M N : ℕ} [NeZero M] (p : Par M N) (k : MinC) (gM g cD Cd Cs CE C
     ∀ x, s.NB x (fun ω => p.irr l f (prj N l x) (F ω)) (CI * B * (1 / 5 : ℝ) ^ (4 * (l - h)))
 
 namespace Su
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM g cD Cd Cs CE CI Cw : ℝ} (H : Su p k gM g cD Cd Cs CE CI Cw) {μ : ℝ}
 include H
 
@@ -871,7 +883,7 @@ theorem choice (hM : 0 < CE * Cs) : ∃ μ : ℝ, |μ| ≤ CE * Cs ∧ p.mm μ 0
     dsimp only at h3
     rw [h4, abs_div, abs_of_pos (by positivity : (0 : ℝ) < 25 ^ (N - i)), div_le_iff₀ (by positivity)] at h3
     exact h3
-  have hdN : ∀ j, 9 / 10 ≤ dd N j p.x₀ ∧ dd N j p.x₀ ≤ 1 := fun j => dd_bd H.hx0 (H.hxl j) H.hcD3
+  have hdN : ∀ j, 9 / 10 ≤ dd N j p.x₀ ∧ dd N j p.x₀ ≤ 1 := fun j => dd_bd H.hx0 (H.hxl j) (by have a1 := k.lam_le₂ H.hcD2; have a2 := mul_nonneg lamHi_pos.le H.hcD.le; linarith)
   have h4a : ∀ j, 4 ≤ a j := fun j => by
     show 4 ≤ if j < N then _ else _
     split_ifs with hj
@@ -942,7 +954,7 @@ namespace FlP
 open MiP (lu)
 
 /-- `GaugeSol` for one kernel gives fine gauge functions. -/
-theorem gs_of {M N h : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM cg cD : ℝ} (hgM : 0 < gM)
+theorem gs_of [LamR] {M N h : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM cg cD : ℝ} (hgM : 0 < gM)
     (hG : ∃ Lam : (Si (side M h) → ℝ) →ₗ[ℝ] (Si (side M N) → ℝ),
       (∀ lam b, p.K.HH h (fun b => ((1 / 5 : ℝ) ^ (N - h) * (lam (b.1 + ev _ b.2) - lam b.1) : ℝ)) b = ((Lam lam (b.1 + ev _ b.2) - Lam lam b.1 : ℝ) : ℂ)) ∧
       (∀ lam y, ∑ x ∈ univ.filter (fun x : Si (side M N) => prj N h x = y), Lam lam x = 125 ^ (N - h) * lam y) ∧
@@ -965,7 +977,7 @@ end FlP
 
 open FlP in
 /-- **the sum over all cubes.** -/
-theorem flowSum : FlowSum := by
+theorem flowSum [LamR] : FlowSum := by
   intro δ Mc gM k hδ hMc hgM hgM1 f1 f3 ho g cD hg hggM hcD hcD2 M N h _ hh p P₀ μ₀ hp hS F hF hFb
   obtain ⟨B, hS⟩ := hS
   have f1' : MinF1 p.δ p.Mc gM k := by rw [hp.hδ, hp.hMc]; exact f1
@@ -983,7 +995,7 @@ theorem flowSum : FlowSum := by
 
 open FlP in
 /-- **the choice of the counterterm and the interactions of all heights.** -/
-theorem flowHF : FlowHF := by
+theorem flowHF [LamR] : FlowHF := by
   intro δ Mc gM k hδ hMc hgM hgM1 f1 f3 ho
   obtain ⟨g, hg, hg64, hstep⟩ := stepOne osgood δ Mc gM k hδ hMc hgM hgM1 f1 f3 ho
   obtain ⟨cs, hcs, hcs2, hstep⟩ := hstep g hg le_rfl

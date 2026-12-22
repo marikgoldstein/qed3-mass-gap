@@ -163,7 +163,7 @@ theorem fac {Z : Source → ℂ} (hno : Triv Z) (hT : TimeInvariant Z) {f g : So
 
 /-! ## bounds pass to the limit -/
 
-theorem pass {δ₀ ℓ : ℝ} {j N₀ : ℕ} {δm : ℕ → ℕ → ℝ} {Zlev : ℕ → Source → ℂ} (H : ∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N))
+theorem pass [LamR] {δ₀ ℓ : ℝ} {j N₀ : ℕ} {δm : ℕ → ℕ → ℝ} {Zlev : ℕ → Source → ℂ} (H : ∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N))
     {Z : Source → ℂ} (hZ : IsContinuumLimit Zlev Z) (h : ℂ × ℂ → ℝ) (hc : Continuous h) (B : ℝ) {f g : Source} (hf : IsTest f) (hg : IsTest g)
     (hE : Evl j fun N n => h (Zbox δ₀ ℓ (δm N n) N n f, Zbox δ₀ ℓ (δm N n) N n g) ≤ B) : h (Z f, Z g) ≤ B := by
   obtain ⟨N₁, hE⟩ := hE
@@ -179,7 +179,7 @@ theorem pass {δ₀ ℓ : ℝ} {j N₀ : ℕ} {δm : ℕ → ℕ → ℝ} {Zlev 
   filter_upwards [hm.tendsto_atTop.eventually_ge_atTop N₀, hm.tendsto_atTop.eventually_ge_atTop N₁] with k hk hk'
   exact hlev _ hk hk'
 
-theorem Zbox_neg (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) (f : Source) : Zbox δ₀ ℓ δm N n (-f) = star (Zbox δ₀ ℓ δm N n f) := by
+theorem Zbox_neg [LamR] (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) (f : Source) : Zbox δ₀ ℓ δm N n (-f) = star (Zbox δ₀ ℓ δm N n f) := by
   by_cases hn : n = 0
   · subst hn; simp [Zbox]
   · haveI : NeZero n := ⟨hn⟩
@@ -196,7 +196,7 @@ theorem Zbox_neg (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) (f : Source
       simp only [Pi.neg_apply]; ring
     rw [this]; push_cast; ring
 
-theorem Z_neg {δ₀ ℓ : ℝ} (hδ : 0 < δ₀) {j N₀ : ℕ} {δm : ℕ → ℕ → ℝ} {Zlev : ℕ → Source → ℂ} (H : ∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N))
+theorem Z_neg [LamR] {δ₀ ℓ : ℝ} (hδ : 0 < δ₀) {j N₀ : ℕ} {δm : ℕ → ℕ → ℝ} {Zlev : ℕ → Source → ℂ} (H : ∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N))
     {Z : Source → ℂ} (hZ : IsContinuumLimit Zlev Z) {f : Source} (hf : IsTest f) : ‖Z (-f)‖ = ‖Z f‖ := by
   have h := pass H hZ (fun q => ‖q.1 - star q.2‖) (by fun_prop) 0 (isTest_neg_A hf) hf ⟨0, fun N _ => ⟨0, fun n _ _ => by
     show ‖_ - _‖ ≤ 0
@@ -537,7 +537,7 @@ end LimP
 
 open LimP in
 /-- **E4.** -/
-theorem limNT : LimNT := by
+theorem limNT [LamR] : LimNT := by
   intro hC hD δ₀ hδ ℓ j hj hje δm N₀ Zlev H ψ ε₀ c₃ hψ hε₀ hc₃ hlow Z hZ
   by_contra hno
   have hno : Triv Z := by

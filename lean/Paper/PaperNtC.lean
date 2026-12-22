@@ -75,7 +75,7 @@ end NtU
 
 open NewLeanP5 ShipGas in
 /-- **B1.** -/
-theorem intSumU : IntSumU := by
+theorem intSumU [LamR] : IntSumU := by
   refine TPre.use (((RLem.and (NtU.sumU schLawAll repFirst repHistW) oneStrAll).and heldRd).and regThm) (TPre.and startF convT) fun A _ => ⟨100, by norm_num, fun K hK => ⟨1, one_pos, fun cR _ _ => ⟨1 / 4, by norm_num, fun δ₀ hd _ => ⟨1, le_rfl, fun Ct hCt a b _ _ => ⟨-2 * Real.log δ₀, fun M κ _ g P hG hx hl H H' => ?_⟩⟩⟩⟩⟩
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := H
   obtain ⟨h5, h6⟩ := H'

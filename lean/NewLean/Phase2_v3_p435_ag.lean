@@ -49,7 +49,7 @@ def IsPosTime (F : Cfg ℤ → ℂ) : Prop :=
   ∃ (P : Finset (Plaq ℤ)) (X : Finset (Site ℤ)), (∀ p ∈ P, 0 ≤ p.1 2) ∧ (∀ x ∈ X, 0 ≤ x 2) ∧
     ∀ ω ω' : Cfg ℤ, (∀ p ∈ P, ω.1 p = ω'.1 p) → (∀ x ∈ X, ω.2 x = ω'.2 x) → F ω = F ω'
 
-abbrev cf (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (N : ℕ) (δm : ℝ) : Coeffs := goalCoeffs δ₀ ℓ N δm hδ
+abbrev cf [LamR] (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (N : ℕ) (δm : ℝ) : Coeffs := goalCoeffs δ₀ ℓ N δm hδ
 
 structure A0Letters where
   Rp : ℕ

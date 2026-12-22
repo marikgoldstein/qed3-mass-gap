@@ -11,9 +11,9 @@ import PaperPinF
 
  * Part A (`uL`, `zL`, `yL`, `FL`): the averages of a real critical configuration of all heights are a tower in the sense of PaperEner, in the gauge of the exact averages (`AlP.avU_eq`, the content of HatLinks): `yL_av` (exact averages), `ker_eq` (the kernels are the exponents `kerE/e₀²`).
  * Part B: `base_eq`, `EE_eq` (the energy of the tower at a cube is `mE/e₀²`), `twH_of` (the hypotheses of the floor: the angles are at most c 5^(-i) at the height i, the scaled fields at most c' 5^(-i)).
- * Part C: `floorF`: δ₀²/300 (sum of v u ^ 2) ≤ sum over q of enR q v for all small real labels v (from `EwP.flr` = EnergyFloor).
- * Part D: `Hy` (all hypotheses for one set of parameters), `dv2_symm`, `pol` (polarisation), `quad_low`: δ₀²/300 |x|² ≤ sum over q of qdR q x (floorF at t x, `tay_main` for the remainder of order t³, t to 0).
- * Part E: `qd_move` (one label changes qdR at a far cube by at most exp(-gM d)), `ent`: |HsF u v| ≤ Ceb exp(-(gM/4) d(u,v)); `HsF_symm`, `HsF_low` (floor δ₀²/150).
+ * Part C: `floorF`: lamLo δ₀²/300 (sum of v u ^ 2) ≤ sum over q of enR q v for all small real labels v (from `EwP.flr`, that is EnergyFloor with `EwP.En_le`).
+ * Part D: `Hy` (all hypotheses for one set of parameters), `dv2_symm`, `pol` (polarisation), `quad_low`: lamLo δ₀²/300 |x|² ≤ sum over q of qdR q x (floorF at t x, `tay_main` for the remainder of order t³, t to 0).
+ * Part E: `qd_move` (one label changes qdR at a far cube by at most exp(-gM d)), `ent`: |HsF u v| ≤ Ceb exp(-(gM/4) d(u,v)); `HsF_symm`, `HsF_low` (floor lamLo δ₀²/150).
  * Part F: `ceil_of` (ceiling by Schur), `ctG` (Combes-Thomas), `form_one`, and `formH`: constants: w small (depends on the base only), δ₀ ≤ w/2, t₀ = δ₀/3, labels up to R = t₀/eh 0, so that `Cq = 128 Ce/t₀²` does not depend on l; l₀ = -log(t₀/16).
 -/
 
@@ -25,7 +25,7 @@ section PartA
 * `uL`, `zL`, `yL`, `FL` : links, scalar fields, configurations of all heights in the gauge of the exact averages (`AlP.avU_eq`), the curvature of the finest level.
 * `yL_av` : the links of the height `j` are the averages of those of the height `j+1`.
 * `ker_eq` : the kernel of the tower is the exponent `kerE` divided by `e₀²`; `base_eq` : the finest density is `enD/e₀²`; `EE_eq` : the energy of the tower at a cube is `mE/e₀²`.
-* `floorF` : `δ₀²/300 ∑ v² ≤ ∑ mE/e₀²` for small labels `v`.
+* `floorF` : `lamLo δ₀²/300 ∑ v² ≤ ∑ mE/e₀²` for small labels `v`.
 -/
 
 set_option autoImplicit false
@@ -46,9 +46,9 @@ variable {M N : ℕ} [NeZero M]
 /-- the angle of a link of the height `j` in the gauge of the exact averages. -/
 def anL (α : Bf M N) (j : ℕ) (b : Bo (side M j)) : ℝ := (AlP.An N α j b).re + AlP.lm N α j b.1 - AlP.lm N α j (b.1 + ev _ b.2)
 def uL (α : Bf M N) (j : ℕ) : Bo (side M j) → Circle := fun b => Circle.exp (anL α j b)
-def zL (p : Par M N) (F : FF M N) (j : ℕ) : Si (side M j) → ℂ := fun x => Complex.exp (Complex.I * (AlP.lm N F.α j x : ℝ)) * (F.dat j p.x₀ x * ((p.eps j)⁻¹ : ℝ))
-def yL (p : Par M N) (F : FF M N) (j : ℕ) : Yy (side M j) := (zL p F j, uL F.α j)
-def FL (p : Par M N) (F : FF M N) (j : ℕ) : Pl (side M j) → ℝ := fun q => Complex.arg (plaqU (cl (yL p F j).2) q) / p.e₀
+def zL [LamR] (p : Par M N) (F : FF M N) (j : ℕ) : Si (side M j) → ℂ := fun x => Complex.exp (Complex.I * (AlP.lm N F.α j x : ℝ)) * (F.dat j p.x₀ x * ((p.eps j)⁻¹ : ℝ))
+def yL [LamR] (p : Par M N) (F : FF M N) (j : ℕ) : Yy (side M j) := (zL p F j, uL F.α j)
+def FL [LamR] (p : Par M N) (F : FF M N) (j : ℕ) : Pl (side M j) → ℝ := fun q => Complex.arg (plaqU (cl (yL p F j).2) q) / p.e₀
 
 /-- the smallness of the angles that is needed for the averages. -/
 def SmA (α : Bf M N) : Prop := ∀ i, i < N → ∀ (b : Bo (side M i)) (t : Offs), ‖(5 : ℂ) ^ (N - (i + 1)) * (treeS (n := side M i) (Qb N (i + 1) α) b.1 t + ∑ s ∈ range 5, Qb N (i + 1) α (pt (n := side M i) b.1 t + s • ev _ b.2, b.2) -
@@ -100,7 +100,7 @@ theorem eps_sq {p : Par M N} (he : 0 < p.e₀) (j : ℕ) : ((p.eps j)⁻¹) ^ 2 
   field_simp
 
 /-- the average of the fields of the tower. -/
-theorem zL_av {p : Par M N} (he : 0 < p.e₀) {F : FF M N} (hα : ∀ b, (F.α b).im = 0) {j : ℕ} (hj : j < N) (q : Si (side M j)) :
+theorem zL_av [LamR] {p : Par M N} (he : 0 < p.e₀) {F : FF M N} (hα : ∀ b, (F.α b).im = 0) {j : ℕ} (hj : j < N) (q : Si (side M j)) :
     avz (n := side M j) (cl (uL F.α (j + 1))) (zL p F (j + 1)) q = Complex.exp (Complex.I * (AlP.lm N F.α j q : ℝ)) * (((1 / 125 : ℂ) * ∑ t : Offs, Complex.exp (Complex.I * phs N j F.α (pt (n := side M j) q t)) * F.dat (j + 1) p.x₀ (pt (n := side M j) q t)) * ((p.eps j)⁻¹ : ℝ)) := by
   unfold avz
   have h1 : ∀ t : Offs, trans (n := side M j) (cl (uL F.α (j + 1))) q t * zL p F (j + 1) (pt (n := side M j) q t) =
@@ -124,7 +124,7 @@ theorem zL_av {p : Par M N} (he : 0 < p.e₀) {F : FF M N} (hα : ∀ b, (F.α b
 theorem nrm_I (r : ℝ) : ‖Complex.exp (Complex.I * (r : ℂ))‖ = 1 := by rw [mul_comm, Complex.norm_exp_ofReal_mul_I]
 
 /-- the kernels of the tower. -/
-theorem ker_eq {p : Par M N} (he : 0 < p.e₀) {F : FF M N} (hR : F.Real) {j : ℕ} (hj : j < N) (q : Si (side M j)) :
+theorem ker_eq [LamR] {p : Par M N} (he : 0 < p.e₀) {F : FF M N} (hR : F.Real) {j : ℕ} (hj : j < N) (q : Si (side M j)) :
     kerX (n := side M j) (yL p F j) (yL p F (j + 1)) q = (kerE N j F.α (F.dat (j + 1) p.x₀) (F.dat' (j + 1) p.x₀) (F.dat j p.x₀) (F.dat' j p.x₀) q).re / p.e₀ ^ 2 := by
   have h1 : (yL p F j).1 q - avz (n := side M j) (cl (yL p F (j + 1)).2) (yL p F (j + 1)).1 q = Complex.exp (Complex.I * (AlP.lm N F.α j q : ℝ)) * (rsd N j F.α (F.dat (j + 1) p.x₀) (F.dat j p.x₀) q * ((p.eps j)⁻¹ : ℝ)) := by
     refine (congrArg (fun w => (yL p F j).1 q - w) (zL_av he hR.2 hj q)).trans ?_
@@ -197,7 +197,7 @@ theorem An_top (α : Bf M N) (b : Bo (side M N)) : AlP.An N α N b = α b := by
   unfold AlP.An
   rw [Nat.sub_self, pow_zero, one_mul, AlP.Qb_self]
 
-theorem zL_top (p : Par M N) (F : FF M N) (x : Si (side M N)) : zL p F N x = F.ψ x * ((p.e₀)⁻¹ : ℝ) := by
+theorem zL_top [LamR] (p : Par M N) (F : FF M N) (x : Si (side M N)) : zL p F N x = F.ψ x * ((p.e₀)⁻¹ : ℝ) := by
   unfold zL
   rw [AlP.lm_self, show F.dat N p.x₀ x = F.ψ x from congrFun (EnG.dat_top p.x₀ F.α F.ψ F.ψ') x, show p.eps N = p.e₀ by unfold Par.eps; rw [Nat.sub_self, pow_zero, mul_one]]
   simp
@@ -209,7 +209,7 @@ theorem uL_top (α : Bf M N) (hα : ∀ b, (α b).im = 0) (b : Bo (side M N)) : 
   simp
 
 /-- the density of the finest level. -/
-theorem base_eq {p : Par M N} (he : 0 < p.e₀) {F : FF M N} (hR : F.Real) (hc : ∀ r, ‖cur F.α r‖ ≤ 1) (q : Si (side M N)) :
+theorem base_eq [LamR] {p : Par M N} (he : 0 < p.e₀) {F : FF M N} (hR : F.Real) (hc : ∀ r, ‖cur F.α r‖ ≤ 1) (q : Si (side M N)) :
     EwP.dN p.e₀ p.x₀ (yL p F N) (FL p F N) q = (enD p.x₀ F q).re / p.e₀ ^ 2 := by
   have hα := hR.2
   have c1 : ∀ b, covD (cl (yL p F N).2) (yL p F N).1 b = dif F.α F.ψ b * ((p.e₀)⁻¹ : ℝ) := fun b => by
@@ -228,7 +228,7 @@ theorem base_eq {p : Par M N} (he : 0 < p.e₀) {F : FF M N} (hR : F.Real) (hc :
   have f1 : ∀ b, dif (-F.α) F.ψ' b = (starRingEnd ℂ) (dif F.α F.ψ b) := fun b => by
     rw [ElP.dif_cj, show MiP.cj F.α = F.α from funext fun b => Complex.conj_eq_iff_im.2 (hα b), show MiP.cj F.ψ = F.ψ' from funext fun x => (hR.1 x).symm]
   have c4 : ∀ r : Pl (side M N), cur F.α r = (((cur F.α r).re : ℝ) : ℂ) := fun r => Complex.ext rfl (by rw [Complex.ofReal_im]; unfold cur; simp [hα])
-  have e1 : enD p.x₀ F q = ((1 / 2 * ∑ μ : Fin 3, ‖dif F.α F.ψ (q, μ)‖ ^ 2 + 1 / 8 * (‖F.ψ q‖ ^ 2 - p.x₀ ^ 2) ^ 2 + 1 / 2 * ∑ r ∈ univ.filter (fun r : Pl (side M N) => r.1 = q), (cur F.α r).re ^ 2 : ℝ) : ℂ) := by
+  have e1 : enD p.x₀ F q = ((1 / 2 * ∑ μ : Fin 3, ‖dif F.α F.ψ (q, μ)‖ ^ 2 + lamR * (‖F.ψ q‖ ^ 2 - p.x₀ ^ 2) ^ 2 + 1 / 2 * ∑ r ∈ univ.filter (fun r : Pl (side M N) => r.1 = q), (cur F.α r).re ^ 2 : ℝ) : ℂ) := by
     unfold enD
     have g1 : ∀ μ : Fin 3, dif F.α F.ψ (q, μ) * dif (-F.α) F.ψ' (q, μ) = ((‖dif F.α F.ψ (q, μ)‖ ^ 2 : ℝ) : ℂ) := fun μ => by
       rw [f1, Complex.mul_conj, Complex.normSq_eq_norm_sq]
@@ -245,7 +245,7 @@ theorem base_eq {p : Par M N} (he : 0 < p.e₀) {F : FF M N} (hR : F.Real) (hc :
   field_simp
 
 /-- the energy of the tower at a site is the local energy of the configuration. -/
-theorem EE_eq {p : Par M N} (he : 0 < p.e₀) {F : FF M N} (hR : F.Real) (hc : ∀ r, ‖cur F.α r‖ ≤ 1) : ∀ (m j : ℕ), j + m = N → ∀ q : Si (side M j),
+theorem EE_eq [LamR] {p : Par M N} (he : 0 < p.e₀) {F : FF M N} (hR : F.Real) (hc : ∀ r, ‖cur F.α r‖ ≤ 1) : ∀ (m j : ℕ), j + m = N → ∀ q : Si (side M j),
     EwP.EE p.e₀ p.x₀ (yL p F) (FL p F) m j q = (mE j p.x₀ F q).re / p.e₀ ^ 2
   | 0, j, hj, q => by
     obtain rfl : j = N := by omega
@@ -329,7 +329,7 @@ theorem eh_eps (p : Par M N) {j : ℕ} : p.eh j * (p.eps j)⁻¹ = 5 ^ (N - j) �
     field_simp
 
 /-- the hypotheses of the floor for the tower of a real configuration. -/
-theorem twH_of {p : Par M N} (he : 0 < p.e₀) (hx : 0 < p.x₀) {F : FF M N} (hR : F.Real) {c c' : ℝ} (hc : 0 ≤ c) (hc1 : c ≤ 1 / 100) (hc' : 0 ≤ c') (hc1' : c' ≤ 1 / 20) (h1 : ∀ b, ‖F.α b‖ ≤ c * (1 / 5 : ℝ) ^ N)
+theorem twH_of [LamR] {p : Par M N} (he : 0 < p.e₀) (hx : 0 < p.x₀) {F : FF M N} (hR : F.Real) {c c' : ℝ} (hc : 0 ≤ c) (hc1 : c ≤ 1 / 100) (hc' : 0 ≤ c') (hc1' : c' ≤ 1 / 20) (h1 : ∀ b, ‖F.α b‖ ≤ c * (1 / 5 : ℝ) ^ N)
     (h2 : ∀ j, j ≤ N → ∀ x, ‖F.dat j p.x₀ x‖ ≤ c' * (1 / 5 : ℝ) ^ N) :
     EwP.TwH p (yL p F) (FL p F) (fun _ => ∅) (fun _ => ∅) (fun i => 4 * (c * (1 / 5 : ℝ) ^ i)) (fun i => c' * (1 / 5 : ℝ) ^ i) where
   e0 := he
@@ -389,6 +389,7 @@ namespace FoP
 
 open LhP NewLeanP5
 
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM : ℝ}
 
 /-- bounds of the data of all heights, for one configuration (from `CoP.dat_bd`). -/
@@ -420,7 +421,7 @@ theorem lab_arg (l₀ l₁ : ℝ) {a b t : ℝ} (ha : 0 < a) (hb : 0 < b) (ht : 
 /-- **the floor**: the energy of the critical configuration of small labels. -/
 theorem floorF (B : ShQ.Ba p k gM 0) (he : 0 < p.e₀) (hx0 : 0 < p.x₀) {C V : ℝ} (hC : 1 ≤ C) (hD : DatB p C k.c₀) (hV : 0 ≤ V) (hτ : p.x₀ * 5 ^ (N - 0) + p.eh 0 * V ≤ k.c₂)
     (hs : C * (k.Cm * (p.x₀ * 5 ^ (N - 0) + p.eh 0 * V)) ≤ 1 / 100) (h3 : p.xh 0 ≤ 1 / 20) (hV2 : V ≤ p.xh 0 / (3 * p.eh 0)) (v : A0Var M → ℝ) (hv : ∀ u, |v u| ≤ V) :
-    p.xh 0 ^ 2 / 300 * ∑ u, v u ^ 2 ≤ ∑ q, enR p (p.eh 0) q v := by
+    lamLo * p.xh 0 ^ 2 / 300 * ∑ u, v u ^ 2 ≤ ∑ q, enR p (p.eh 0) q v := by
   have hee : 0 < p.eh 0 := by unfold Par.eh; positivity
   have hxh : 0 < p.xh 0 := by unfold Par.xh; positivity
   have hCm := k.Cm_le
@@ -544,6 +545,7 @@ def sgl {L : Type} (u : L) : L → ℝ := Pi.single u 1
 theorem dv2_sgl {L : Type} [Fintype L] (f : (L → ℝ) → ℝ) (u v : L) : dv2 f u v = fderiv ℝ (fderiv ℝ f) 0 (sgl u) (sgl v) := rfl
 theorem sgl_app {L : Type} (u v : L) : sgl u v = if v = u then 1 else 0 := by unfold sgl; rw [Pi.single_apply]
 
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM cD Ce C₄ R : ℝ}
 
 /-- all hypotheses for one set of parameters: labels up to `R` are allowed. -/
@@ -603,7 +605,7 @@ theorem enq (q : Cube M) {x : A0Var M → ℝ} {V T : ℝ} (hV : 0 < V) (hT : 2 
   rwa [Complex.norm_real, Real.norm_eq_abs] at h
 
 /-- **the floor of the second order part.** -/
-theorem quad_low (x : A0Var M → ℝ) : p.xh 0 ^ 2 / 300 * ∑ u, x u ^ 2 ≤ ∑ q, qdR p (p.eh 0) q x := by
+theorem quad_low (x : A0Var M → ℝ) : lamLo * p.xh 0 ^ 2 / 300 * ∑ u, x u ^ 2 ≤ ∑ q, qdR p (p.eh 0) q x := by
   set X : ℝ := 1 + ∑ u, |x u| with hX
   have hs0 : 0 ≤ ∑ u, |x u| := sum_nonneg fun u _ => abs_nonneg _
   have hX0 : 0 < X := by positivity
@@ -617,7 +619,7 @@ theorem quad_low (x : A0Var M → ℝ) : p.xh 0 ^ 2 / 300 * ∑ u, x u ^ 2 ≤ �
   have hK0 : 0 ≤ K := by positivity
   by_contra hn
   rw [not_le] at hn
-  set d := p.xh 0 ^ 2 / 300 * ∑ u, x u ^ 2 - ∑ q, qdR p (p.eh 0) q x with hd
+  set d := lamLo * p.xh 0 ^ 2 / 300 * ∑ u, x u ^ 2 - ∑ q, qdR p (p.eh 0) q x with hd
   have hd0 : 0 < d := by rw [hd]; linarith
   set t : ℝ := min (R / (4 * X)) (d / (K + 1)) with ht
   have ht0 : 0 < t := lt_min (by positivity) (by positivity)
@@ -682,6 +684,7 @@ namespace FoP
 
 open LhP NewLeanP5
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC} {gM cD Ce C₄ R : ℝ}
 
 /-- the bound of the second order part at one cube, for labels at most 4. -/
@@ -823,7 +826,7 @@ theorem HsF_symm (H : Hy P.p k gM cD Ce C₄ R) : P.HsF.IsSymm := by
   exact sum_congr rfl fun q _ => dv2_symm H q v u
 
 /-- **the floor of the form.** -/
-theorem HsF_low (H : Hy P.p k gM cD Ce C₄ R) (y : A0Var M → ℝ) : P.p.xh 0 ^ 2 / 150 * (y ⬝ᵥ y) ≤ y ⬝ᵥ (P.HsF *ᵥ y) := by
+theorem HsF_low (H : Hy P.p k gM cD Ce C₄ R) (y : A0Var M → ℝ) : lamLo * P.p.xh 0 ^ 2 / 150 * (y ⬝ᵥ y) ≤ y ⬝ᵥ (P.HsF *ᵥ y) := by
   have h1 := quad_low H y
   have h2 : y ⬝ᵥ (P.HsF *ᵥ y) = 2 * ∑ q, qdR P.p (P.p.eh 0) q y := by
     have e1 : y ⬝ᵥ (P.HsF *ᵥ y) = ∑ u, ∑ v, ∑ q, dv2 (enR P.p (P.p.eh 0) q) u v * (y u * y v) := by
@@ -908,12 +911,12 @@ theorem ceil_of {M : ℕ} [NeZero M] {B : Matrix (A0Var M) (A0Var M) ℝ} {C₁ 
   linarith
 
 /-- **the form at one set of parameters**, all clauses. -/
-theorem form_one {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC} {gM cD Ce C₄ R C₁ C ν₁ K₁ Ct : ℝ} (H : Hy P.p k gM cD Ce C₄ R) (hR : 16 ≤ R) (hC₁ : Ceb P gM Ce R ≤ C₁)
+theorem form_one [LamR] {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC} {gM cD Ce C₄ R C₁ C ν₁ K₁ Ct : ℝ} (H : Hy P.p k gM cD Ce C₄ R) (hR : 16 ≤ R) (hC₁ : Ceb P gM Ce R ≤ C₁)
     (h1 : C₁ ≤ C) (h2 : C₁ * (4 * ToP.Ssh (gM / 4)) ≤ C) (hν : 0 < ν₁) (hK : 0 < K₁)
-    (hCT : ∀ B : Matrix (A0Var M) (A0Var M) ℝ, B.IsSymm → (∀ y : A0Var M → ℝ, P.p.xh 0 ^ 2 / 150 * (y ⬝ᵥ y) ≤ y ⬝ᵥ (B *ᵥ y)) → (∀ y : A0Var M → ℝ, y ⬝ᵥ (B *ᵥ y) ≤ C * (y ⬝ᵥ y)) →
-      (∀ u u', |B u u'| ≤ C * Real.exp (-(gM / 4) * (dT (own u) (own u') : ℝ))) → ∀ u u', |B⁻¹ u u'| ≤ K₁ / (P.p.xh 0 ^ 2 / 150) * Real.exp (-ν₁ * (dT (own u) (own u') : ℝ)))
-    (c1 : C ≤ Ct) (c2 : K₁ / (P.p.xh 0 ^ 2 / 150) ≤ Ct) (c3 : 3 / ν₁ ≤ Ct) :
-    P.HsF.IsSymm ∧ (∀ y : A0Var M → ℝ, P.p.xh 0 ^ 2 / 150 * (y ⬝ᵥ y) ≤ y ⬝ᵥ (P.HsF *ᵥ y)) ∧ (∀ y : A0Var M → ℝ, y ⬝ᵥ (P.HsF *ᵥ y) ≤ Ct * (y ⬝ᵥ y)) ∧
+    (hCT : ∀ B : Matrix (A0Var M) (A0Var M) ℝ, B.IsSymm → (∀ y : A0Var M → ℝ, lamLo * P.p.xh 0 ^ 2 / 150 * (y ⬝ᵥ y) ≤ y ⬝ᵥ (B *ᵥ y)) → (∀ y : A0Var M → ℝ, y ⬝ᵥ (B *ᵥ y) ≤ C * (y ⬝ᵥ y)) →
+      (∀ u u', |B u u'| ≤ C * Real.exp (-(gM / 4) * (dT (own u) (own u') : ℝ))) → ∀ u u', |B⁻¹ u u'| ≤ K₁ / (lamLo * P.p.xh 0 ^ 2 / 150) * Real.exp (-ν₁ * (dT (own u) (own u') : ℝ)))
+    (c1 : C ≤ Ct) (c2 : K₁ / (lamLo * P.p.xh 0 ^ 2 / 150) ≤ Ct) (c3 : 3 / ν₁ ≤ Ct) :
+    P.HsF.IsSymm ∧ (∀ y : A0Var M → ℝ, lamLo * P.p.xh 0 ^ 2 / 150 * (y ⬝ᵥ y) ≤ y ⬝ᵥ (P.HsF *ᵥ y)) ∧ (∀ y : A0Var M → ℝ, y ⬝ᵥ (P.HsF *ᵥ y) ≤ Ct * (y ⬝ᵥ y)) ∧
       ∀ u v, |P.HsF⁻¹ u v| ≤ Ct * Real.exp (-(1 / Ct) * (dVar u v : ℝ)) := by
   have hg := H.B.hg
   have hCe : 0 ≤ Ceb P gM Ce R := by
@@ -934,7 +937,7 @@ theorem form_one {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC}
   linarith
 
 /-- the number `Cq` does not depend on `l`. -/
-theorem Cq_num {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} (he : 0 < P.p.e₀) {Ce t₀ : ℝ} (ht : 0 < t₀) : Cq P Ce (t₀ / P.p.eh 0) = 128 * Ce / t₀ ^ 2 := by
+theorem Cq_num [LamR] {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} (he : 0 < P.p.e₀) {Ce t₀ : ℝ} (ht : 0 < t₀) : Cq P Ce (t₀ / P.p.eh 0) = 128 * Ce / t₀ ^ 2 := by
   have hee : 0 < P.p.eh 0 := by unfold Par.eh; positivity
   have h1 := e_sq (P := P) he
   unfold Cq
@@ -945,8 +948,8 @@ theorem Cq_num {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} (he : 0 < P.
 end FoP
 
 open FoP LhP NewLeanP5 in
-/-- **T15.** The form of the unit lattice is symmetric, has the floor `δ₀²/150`, a ceiling, and a decaying inverse. -/
-theorem formH : FormH := by
+/-- **T15.** The form of the unit lattice is symmetric, has the floor `lamLo δ₀²/150`, a ceiling, and a decaying inverse. -/
+theorem formH [LamR] : FormH := by
   intro δ Mc gM k hδ hMc hg hg1 F1 F3 hol
   obtain ⟨C₄, hC₄, hdat⟩ := datB_ex hδ hMc hg hg1 k
   obtain ⟨Ce, cs, hCe, hcs, hcs2, hloc⟩ := engLoc δ Mc gM k hδ hMc hg hg1 F1
@@ -971,7 +974,7 @@ theorem formH : FormH := by
   have hS := ToP.Ssh_nonneg (gM / 4)
   set C₁ : ℝ := 4 * (128 * Ce / t₀ ^ 2) * Real.exp gM * ToP.Ssh (gM / 4) with hC₁
   have hC10 : 0 ≤ C₁ := by positivity
-  set c : ℝ := δ₀ ^ 2 / 150 with hc
+  set c : ℝ := lamLo * δ₀ ^ 2 / 150 with hc
   have hc0 : 0 < c := by positivity
   set C : ℝ := max C₁ (max (C₁ * (4 * ToP.Ssh (gM / 4))) c) with hC
   obtain ⟨ν₁, K₁, hν₁, hK₁, hCT⟩ := ctG (c := c) (C := C) (ν₀ := gM / 4) 4 hc0 ((le_max_right _ _).trans (le_max_right _ _)) (by positivity)

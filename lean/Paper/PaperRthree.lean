@@ -11,7 +11,7 @@ theorem not_nonTriv_of_factor {Z : Source → ℂ} (h : ∀ a : Elt, a.IsPos →
   fun ⟨a, ha, hne⟩ => hne (h a ha)
 
 /-- R2's counterterm: every clause of `GoalStatement` holds, a continuum limit exists, and NO continuum limit satisfies `NonTriv`. -/
-theorem old_witness_excluded (hS : LitScalar) (hG : LitGauge) :
+theorem old_witness_excluded [LamR] (hS : LitScalar) (hG : LitGauge) :
     ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar → ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ →
       ∃ (j : ℕ) (C : ℝ) (δm : ℕ → ℕ → ℝ), 0 < j ∧ Even j ∧ (∀ N n, |δm N n| ≤ C / 5 ^ N) ∧ ∃ Zlev : ℕ → Source → ℂ,
         (∀ N, IsLevelLimit δ₀ ℓ δm j N (Zlev N)) ∧ (∃ Z, IsContinuumLimit Zlev Z) ∧
@@ -235,13 +235,13 @@ theorem finite_mass {Z : Source → ℂ} (hR : ReflectionPositive Z) (hI : TimeI
     have : 0 ≤ Real.exp (-2 * μ₀ * t) * (Sform Z a a).re * (Sform Z b b).re := mul_nonneg (mul_nonneg h4 h1) h2
     simpa using this
 
-theorem norm_le_one {δ₀ ℓ : ℝ} (hδ : 0 < δ₀) {j N₀ : ℕ} {δm : ℕ → ℕ → ℝ} {Zlev : ℕ → Source → ℂ} (H : ∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N))
+theorem norm_le_one [LamR] {δ₀ ℓ : ℝ} (hδ : 0 < δ₀) {j N₀ : ℕ} {δm : ℕ → ℕ → ℝ} {Zlev : ℕ → Source → ℂ} (H : ∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N))
     {Z : Source → ℂ} (hZ : IsContinuumLimit Zlev Z) {f : Source} (hf : IsTest f) : ‖Z f‖ ≤ 1 :=
   LimP.pass H hZ (fun q => ‖q.1‖) (by fun_prop) 1 hf hf ⟨0, fun N _ => ⟨0, fun n _ _ => R2.Zbox_norm_le δ₀ ℓ _ hδ N n f⟩⟩
 
 /-- **what `NonTriv` says for a continuum limit of the model**: there is ONE smooth source `f` with compact support at positive time such that
 `|Z(f)|² < Z(f - θf) ≤ 1`: `exp(iΦ(f))` and its mirror image are correlated, and `Φ(f)` is not deterministic. -/
-theorem nonTriv_model {δ₀ ℓ : ℝ} (hδ : 0 < δ₀) {j N₀ : ℕ} (hj : 0 < j) {δm : ℕ → ℕ → ℝ} {Zlev : ℕ → Source → ℂ} (H : ∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N))
+theorem nonTriv_model [LamR] {δ₀ ℓ : ℝ} (hδ : 0 < δ₀) {j N₀ : ℕ} (hj : 0 < j) {δm : ℕ → ℕ → ℝ} {Zlev : ℕ → Source → ℂ} (H : ∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N))
     {Z : Source → ℂ} (hZ : IsContinuumLimit Zlev Z) (hR : ReflectionPositive Z) :
     NonTriv Z ↔ ∃ f : Source, IsTest f ∧ PositiveTime f ∧ ‖Z f‖ < 1 ∧ (Z (f - θ f)).im = 0 ∧ ‖Z f‖ ^ 2 < (Z (f - θ f)).re ∧ (Z (f - θ f)).re ≤ 1 := by
   rw [nonTriv_iff_single hR (R2.continuum_zero hδ hj H hZ)]
@@ -365,7 +365,7 @@ theorem Phi_sc (δ₀ e : ℝ) (N' k n : ℕ) [NeZero n] (f : Source) (B : Bond 
   have hs : Real.sqrt (5 ^ k) ^ 3 * cf5 k = 1 := mul_inv_cancel₀ (by positivity)
   linear_combination (-(Real.sqrt (eps δ₀ (N' + k)) ^ 3 * (f (centre (eps δ₀ (N' + k)) p) p.2.1.1 p.2.1.2 * curv e B m p))) * hs
 
-theorem Zbox_sc (δ₀ ℓ dm' : ℝ) (N' k n : ℕ) (f : Source) :
+theorem Zbox_sc [LamR] (δ₀ ℓ dm' : ℝ) (N' k n : ℕ) (f : Source) :
     Zbox δ₀ ℓ (R2.bad δ₀ ℓ N' k dm') (N' + k) n f = Zbox δ₀ (R2.lv ℓ k) dm' N' n (sc (cf5 k) (5 ^ k)⁻¹ f) := by
   unfold Zbox
   split_ifs with h
@@ -379,11 +379,11 @@ theorem Zbox_sc (δ₀ ℓ dm' : ℝ) (N' k n : ℕ) (f : Source) :
 /-! ## 7. the inner clauses of `GoalNT` -/
 
 /-- the inner clauses of `GoalNT` for one pair `δ₀, ℓ`, with the gap `M`. -/
-def Fam (δ₀ ℓ : ℝ) (N₀ j : ℕ) (C M : ℝ) (δm : ℕ → ℕ → ℝ) (Zlev : ℕ → Source → ℂ) : Prop :=
+def Fam [LamR] (δ₀ ℓ : ℝ) (N₀ j : ℕ) (C M : ℝ) (δm : ℕ → ℕ → ℝ) (Zlev : ℕ → Source → ℂ) : Prop :=
   (∀ N n, |δm N n| ≤ C / 5 ^ N) ∧ (∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N)) ∧ (∃ Z, IsContinuumLimit Zlev Z) ∧
     ∀ Z, IsContinuumLimit Zlev Z → ReflectionPositive Z ∧ Gap M Z ∧ NonTriv Z
 
-theorem goalNT_iff_fam : GoalNT ↔ ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar →
+theorem goalNT_iff_fam [LamR] : GoalNT ↔ ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar →
     ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ → ∃ (N₀ j : ℕ) (C m : ℝ) (δm : ℕ → ℕ → ℝ) (Zlev : ℕ → Source → ℂ), 0 < j ∧ Even j ∧ 0 < m ∧ Fam δ₀ ℓ N₀ j C (m / δ₀) δm Zlev := by
   unfold GoalNT Fam
   constructor
@@ -401,12 +401,12 @@ theorem goalNT_iff_fam : GoalNT ↔ ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10
     exact ⟨N₀, j, C, m, δm, a1, a2, a3, a4, Zlev, a5, a6, a7⟩
 
 /-- the counterterm of the shifted theory. -/
-def tun (δ₀ ℓ : ℝ) (k : ℕ) (δm' : ℕ → ℕ → ℝ) : ℕ → ℕ → ℝ := fun N n => if 2 * k ≤ N then R2.bad δ₀ ℓ (N - k) k (δm' (N - k) n) else 0
+def tun [LamR] (δ₀ ℓ : ℝ) (k : ℕ) (δm' : ℕ → ℕ → ℝ) : ℕ → ℕ → ℝ := fun N n => if 2 * k ≤ N then R2.bad δ₀ ℓ (N - k) k (δm' (N - k) n) else 0
 
 /-- **the shift**: the clauses at `δ₀, ℓ + k (log 5)/2` with the gap `M` give the clauses at `δ₀, ℓ` with the gap `5^k M`. -/
-theorem fam_shift {δ₀ ℓ : ℝ} {j k : ℕ} {C₁ M : ℝ} {δm' : ℕ → ℕ → ℝ} {Z' : ℕ → Source → ℂ} (hC : 0 ≤ C₁)
+theorem fam_shift [LamR] {δ₀ ℓ : ℝ} {j k : ℕ} {C₁ M : ℝ} {δm' : ℕ → ℕ → ℝ} {Z' : ℕ → Source → ℂ} (hC : 0 ≤ C₁)
     (h : Fam δ₀ (R2.lv ℓ k) 1 (j * 5 ^ k) (C₁ * Real.exp (-2 * R2.lv ℓ k)) M δm' Z') :
-    ∃ Zlev, Fam δ₀ ℓ (2 * k + 1) j (C₁ * Real.exp (-2 * ℓ) + δ₀ ^ 2) (5 ^ k * M) (tun δ₀ ℓ k δm') Zlev := by
+    ∃ Zlev, Fam δ₀ ℓ (2 * k + 1) j (C₁ * Real.exp (-2 * ℓ) + 8 * lamR * δ₀ ^ 2) (5 ^ k * M) (tun δ₀ ℓ k δm') Zlev := by
   obtain ⟨b1, b2, ⟨Z₀, hZ₀⟩, b4⟩ := h
   have h5 : (0 : ℝ) < (5 ^ k)⁻¹ := by positivity
   set c := cf5 k with hc
@@ -469,7 +469,7 @@ theorem fam_shift {δ₀ ℓ : ℝ} {j k : ℕ} {C₁ M : ℝ} {δm' : ℕ → �
 
 /-! ## 8. the families that the proof of `mainThmNT` gives, for one step `j 5^k` of the sides -/
 
-theorem gapAt_mul {δ₀ : ℝ} {hδ : 0 < δ₀} {ℓ : ℝ} {j N : ℕ} {dm : ℕ → ℝ} {m : ℝ} (c : ℕ) (hc : 0 < c) (h : R2.GapAt δ₀ hδ ℓ j N dm m) : R2.GapAt δ₀ hδ ℓ (j * c) N dm m := by
+theorem gapAt_mul [LamR] {δ₀ : ℝ} {hδ : 0 < δ₀} {ℓ : ℝ} {j N : ℕ} {dm : ℕ → ℝ} {m : ℝ} (c : ℕ) (hc : 0 < c) (h : R2.GapAt δ₀ hδ ℓ j N dm m) : R2.GapAt δ₀ hδ ℓ (j * c) N dm m := by
   intro F h1 h2 h3
   obtain ⟨K, hK, H⟩ := h F h1 h2 h3
   refine ⟨K, hK, fun q hq => ?_⟩
@@ -480,13 +480,13 @@ theorem gapAt_mul {δ₀ : ℝ} {hδ : 0 < δ₀} {ℓ : ℝ} {j N : ℕ} {dm : 
   have e2 : ((q * c : ℕ) : ℝ) * j = (q : ℝ) * ((j * c : ℕ) : ℝ) := by push_cast; ring
   rwa [e1, e2] at h4
 
-theorem flucAt_mul {δ₀ : ℝ} {hδ : 0 < δ₀} {ℓ : ℝ} {j N : ℕ} {dm : ℕ → ℝ} {n₀ : ℕ} {c₁ : ℝ} (c : ℕ) (hc : 0 < c) (h : FlucAt δ₀ hδ ℓ j N dm n₀ c₁) : FlucAt δ₀ hδ ℓ (j * c) N dm n₀ c₁ := by
+theorem flucAt_mul [LamR] {δ₀ : ℝ} {hδ : 0 < δ₀} {ℓ : ℝ} {j N : ℕ} {dm : ℕ → ℝ} {n₀ : ℕ} {c₁ : ℝ} (c : ℕ) (hc : 0 < c) (h : FlucAt δ₀ hδ ℓ j N dm n₀ c₁) : FlucAt δ₀ hδ ℓ (j * c) N dm n₀ c₁ := by
   intro n _ hadm hn
   obtain ⟨q, hq, hq'⟩ := hadm
   exact h n ⟨q * c, by positivity, hq'.trans (by ring)⟩ hn
 
 /-- `goalNT_of` (PaperNtV, same proof) with the constants kept. -/
-theorem fam_of (δbar : ℝ) (h0 : 0 < δbar) (h1 : δbar ≤ (10 : ℝ) ^ (-399 : ℤ)) (j : ℝ → ℕ) (m C₁ ℓmin : ℝ → ℝ)
+theorem fam_of [LamR] (δbar : ℝ) (h0 : 0 < δbar) (h1 : δbar ≤ (10 : ℝ) ^ (-399 : ℤ)) (j : ℝ → ℕ) (m C₁ ℓmin : ℝ → ℝ)
     (H : ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → 0 < j δ₀ ∧ Even (j δ₀) ∧ 0 < m δ₀ ∧ ∀ ℓ : ℝ, ℓmin δ₀ ≤ ℓ → ∃ c₁ : ℝ, 0 < c₁ ∧ ∀ N : ℕ, 1 ≤ N → ∃ (dm : ℕ → ℝ) (n₀ : ℕ),
       (∀ n, |dm n| ≤ C₁ δ₀ * Real.exp (-2 * ℓ) / 5 ^ N) ∧ R2.GapAt δ₀ hδ ℓ (j δ₀) N dm (m δ₀) ∧ FlucAt δ₀ hδ ℓ (j δ₀) N dm n₀ c₁) :
     ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar → 0 ≤ C₁ δ₀ ∧ ∀ ℓ : ℝ, ℓmin δ₀ ≤ ℓ → ∃ δm, Fam δ₀ ℓ 1 (j δ₀) (C₁ δ₀ * Real.exp (-2 * ℓ)) (m δ₀ / δ₀) δm (R2.Zl δ₀ ℓ (j δ₀) δm) := by
@@ -539,7 +539,7 @@ theorem fam_of (δbar : ℝ) (h0 : 0 < δbar) (h1 : δbar ≤ (10 : ℝ) ^ (-399
     ⟨fc Z hZ, (gap_of_fineClustering interface_proved P4 hc δ₀ ℓ hδ hle hℓ).2 Z hZ, limNT srcCont srcDeriv δ₀ hδ ℓ (j δ₀) hj0 hj2 (δm δ₀ ℓ) 1 (R2.Zl δ₀ ℓ (j δ₀) (δm δ₀ ℓ)) (fun N _ => fa N) ψ ε₀ c₃ s1 s2 s3 s4 Z hZ⟩⟩
 
 /-- from the two printed inputs: for one `δ₀` the numbers `j, m, C₁, ℓmin` serve all `ℓ ≥ ℓmin` and all steps `j 5^k`. -/
-theorem fam_base (hS : LitScalar) (hG : LitGauge) : ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar →
+theorem fam_base [LamR] (hS : LitScalar) (hG : LitGauge) : ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar →
     ∃ (j : ℕ) (m C₁ ℓmin : ℝ), 0 < j ∧ Even j ∧ 0 < m ∧ 0 ≤ C₁ ∧ ∀ ℓ : ℝ, ℓmin ≤ ℓ → ∀ k : ℕ, ∃ δm, Fam δ₀ ℓ 1 (j * 5 ^ k) (C₁ * Real.exp (-2 * ℓ)) (m / δ₀) δm (R2.Zl δ₀ ℓ (j * 5 ^ k) δm) := by
   classical
   obtain ⟨δbar, h0, h1, H⟩ := uniformNT hS hG flowHF goodEx obsLaw expEx locThm intThm convT formH thmCThm priceC
@@ -563,12 +563,12 @@ theorem fam_base (hS : LitScalar) (hG : LitGauge) : ∃ δbar : ℝ, 0 < δbar �
   exact ⟨j δ₀, m δ₀, C₁ δ₀, ℓmin δ₀, a1, a2, a3, (F 0 δ₀ hδ hle).1, fun ℓ hℓ k => (F k δ₀ hδ hle).2 ℓ hℓ⟩
 
 /-- the same pair `δ₀, ℓ` and the same `j`: families with the gaps `5^k m / δ₀`, `k = 0, 1, 2, ...`, all of them with a finite mass. -/
-theorem fam_masses (hS : LitScalar) (hG : LitGauge) : ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar →
+theorem fam_masses [LamR] (hS : LitScalar) (hG : LitGauge) : ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar →
     ∃ (j : ℕ) (m ℓmin : ℝ), 0 < j ∧ Even j ∧ 0 < m ∧ ∀ ℓ : ℝ, ℓmin ≤ ℓ → ∃ C : ℝ, ∀ k : ℕ, ∃ δm Zlev, Fam δ₀ ℓ (2 * k + 1) j C (5 ^ k * (m / δ₀)) δm Zlev := by
   obtain ⟨δbar, h0, h1, H⟩ := fam_base hS hG
   refine ⟨δbar, h0, h1, fun δ₀ hδ hle => ?_⟩
   obtain ⟨j, m, C₁, ℓmin, a1, a2, a3, a4, h⟩ := H δ₀ hδ hle
-  refine ⟨j, m, ℓmin, a1, a2, a3, fun ℓ hℓ => ⟨C₁ * Real.exp (-2 * ℓ) + δ₀ ^ 2, fun k => ?_⟩⟩
+  refine ⟨j, m, ℓmin, a1, a2, a3, fun ℓ hℓ => ⟨C₁ * Real.exp (-2 * ℓ) + 8 * lamR * δ₀ ^ 2, fun k => ?_⟩⟩
   have hl : ℓmin ≤ R2.lv ℓ k := hℓ.trans (by
     unfold R2.lv
     have := Real.log_pos (by norm_num : (1 : ℝ) < 5)
@@ -579,7 +579,7 @@ theorem fam_masses (hS : LitScalar) (hG : LitGauge) : ∃ δbar : ℝ, 0 < δbar
   exact ⟨_, Zlev, hZ⟩
 
 /-- **the mass is not fixed by the statement**: for the SAME `δ₀, ℓ` and every number `K` all the clauses of `GoalNT` hold with a gap `m / δ₀ ≥ K`. -/
-theorem goalNT_any_mass (hS : LitScalar) (hG : LitGauge) :
+theorem goalNT_any_mass [LamR] (hS : LitScalar) (hG : LitGauge) :
     ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar → ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ → ∀ K : ℝ,
     ∃ (N₀ j : ℕ) (C m : ℝ) (δm : ℕ → ℕ → ℝ), 0 < j ∧ Even j ∧ 0 < m ∧ K ≤ m / δ₀ ∧ (∀ N n, |δm N n| ≤ C / 5 ^ N) ∧
       ∃ Zlev : ℕ → Source → ℂ, (∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N)) ∧ (∃ Z : Source → ℂ, IsContinuumLimit Zlev Z) ∧
@@ -609,7 +609,7 @@ theorem gap_congr {Z Z' : Source → ℂ} (h : ∀ f, IsTest f → Z f = Z' f) {
   rw [← k1 a b ha hb, ← k2 a ha, ← k2 b hb, ← k3 a ha, ← k4 b hb]
   exact hg a b ha hb t ht
 
-theorem level_congr {δ₀ ℓ : ℝ} {δm δm' : ℕ → ℕ → ℝ} {j N : ℕ} {ZN : Source → ℂ} (h : δm N = δm' N) (H : IsLevelLimit δ₀ ℓ δm' j N ZN) : IsLevelLimit δ₀ ℓ δm j N ZN := by
+theorem level_congr [LamR] {δ₀ ℓ : ℝ} {δm δm' : ℕ → ℕ → ℝ} {j N : ℕ} {ZN : Source → ℂ} (h : δm N = δm' N) (H : IsLevelLimit δ₀ ℓ δm' j N ZN) : IsLevelLimit δ₀ ℓ δm j N ZN := by
   unfold IsLevelLimit at *; rwa [h]
 
 /-- the even places take values of `A`, the odd ones of `B`. -/
@@ -651,7 +651,7 @@ theorem weave_odd {A B : ℕ → ℕ} (hA : StrictMono A) (hB : StrictMono B) : 
 
 open scoped Classical in
 /-- two families with the same `j` can be woven into one: its counterterm has the allowed size, all the clauses hold, and the limits of both are limits of it. -/
-theorem interleave {δ₀ ℓ : ℝ} {N₁ N₂ j : ℕ} {C₁ C₂ M₁ M₂ : ℝ} {dA dB : ℕ → ℕ → ℝ} {FA FB : ℕ → Source → ℂ}
+theorem interleave [LamR] {δ₀ ℓ : ℝ} {N₁ N₂ j : ℕ} {C₁ C₂ M₁ M₂ : ℝ} {dA dB : ℕ → ℕ → ℝ} {FA FB : ℕ → Source → ℂ}
     (hA : Fam δ₀ ℓ N₁ j C₁ M₁ dA FA) (hB : Fam δ₀ ℓ N₂ j C₂ M₂ dB FB) {Z₁ Z₂ : Source → ℂ} (h1 : IsContinuumLimit FA Z₁) (h2 : IsContinuumLimit FB Z₂) :
     ∃ δm Zlev, Fam δ₀ ℓ (max N₁ N₂) j (max C₁ C₂) (min M₁ M₂) δm Zlev ∧ IsContinuumLimit Zlev Z₁ ∧ IsContinuumLimit Zlev Z₂ := by
   obtain ⟨a1, a2, -, a4⟩ := hA
@@ -702,7 +702,7 @@ theorem interleave {δ₀ ℓ : ℝ} {N₁ N₂ j : ℕ} {C₁ C₂ M₁ M₂ : 
 
 /-- **the limit is not fixed by the statement**: for the same `δ₀, ℓ` there is ONE counterterm (and one family `Z_N`) for which every clause of `GoalNT` holds
 and which has TWO different continuum limits, with different masses: `Z₂` has the rate `μ`, `Z₁` has not. -/
-theorem goalNT_two_limits (hS : LitScalar) (hG : LitGauge) :
+theorem goalNT_two_limits [LamR] (hS : LitScalar) (hG : LitGauge) :
     ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar → ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ →
     ∃ (N₀ j : ℕ) (C m : ℝ) (δm : ℕ → ℕ → ℝ), 0 < j ∧ Even j ∧ 0 < m ∧ (∀ N n, |δm N n| ≤ C / 5 ^ N) ∧
       ∃ Zlev : ℕ → Source → ℂ, (∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N)) ∧ (∃ Z : Source → ℂ, IsContinuumLimit Zlev Z) ∧
@@ -741,7 +741,7 @@ theorem goalNT_two_limits (hS : LitScalar) (hG : LitGauge) :
 infinite-volume limits along admissible tori, every limit along any subsequence is invariant under all translations and continuous in time, and every subsequence has a convergent subsequence. -/
 
 /-- a family of infinite-volume states of the model, one for every level. -/
-structure Sts (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j : ℕ) (δm : ℕ → ℕ → ℝ) (w : ℕ → (HiggsIF.Cfg ℤ → ℂ) → ℂ) : Prop where
+structure Sts [LamR] (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j : ℕ) (δm : ℕ → ℕ → ℝ) (w : ℕ → (HiggsIF.Cfg ℤ → ℂ) → ℂ) : Prop where
   st : ∀ N, HiggsIF.IsState (Real.sqrt (rhof2 δ₀ ℓ N)) (w N)
   inv : ∀ N, HiggsIF.LatticeInvariant (w N)
   cl : ∀ N, IsClusterOfTorusMeans δ₀ ℓ hδ δm j N (w N)
@@ -751,7 +751,7 @@ def Zo (δ₀ : ℝ) (w : ℕ → (HiggsIF.Cfg ℤ → ℂ) → ℂ) : ℕ → S
   fun N f => w N (HiggsIF.expPhi (HiggsIF.eps δ₀ N) (fun _ => 0) (toPairD f))
 
 /-- the estimate behind the compactness (the last block of `R2.limitFunctional`). -/
-theorem small_est (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j : ℕ) (hj : 0 < j) (hje : Even j) (δm : ℕ → ℕ → ℝ) {w : ℕ → (HiggsIF.Cfg ℤ → ℂ) → ℂ} (hw : Sts δ₀ ℓ hδ j δm w) (N : ℕ) (σ : HiggsIF.T) :
+theorem small_est [LamR] (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j : ℕ) (hj : 0 < j) (hje : Even j) (δm : ℕ → ℕ → ℝ) {w : ℕ → (HiggsIF.Cfg ℤ → ℂ) → ℂ} (hw : Sts δ₀ ℓ hδ j δm w) (N : ℕ) (σ : HiggsIF.T) :
     (w N (fun x => ((min |HiggsIF.Phi (HiggsIF.eps δ₀ N) (fun _ => 0) σ x| 2 : ℝ) : ℂ))).re ≤ HiggsIF.pairNorm δ₀ 0 (fun _ => 0) σ := by
   have H := interface_proved
   have cl := hw.cl N
@@ -814,6 +814,7 @@ theorem shift_eq_tr (t : ℝ) (f : Source) : shift t f = tr (Pi.single 2 t) f :=
   rw [← Pi.single_smul', smul_eq_mul, mul_one]
 
 section auto
+variable [LamR]
 variable {δ₀ ℓ : ℝ} {hδ : 0 < δ₀} {j : ℕ} (hj : 0 < j) (hje : Even j) {δm : ℕ → ℕ → ℝ} {w : ℕ → (HiggsIF.Cfg ℤ → ℂ) → ℂ} (hw : Sts δ₀ ℓ hδ j δm w)
 
 include hj hje hw in
@@ -916,18 +917,18 @@ section seq
 open NewLeanTop HiggsIF
 variable {δ₀ ℓ : ℝ} (hδ : 0 < δ₀) {j N : ℕ} (hj : 0 < j) (hje : Even j) (δm : ℕ → ℕ → ℝ) {nk : ℕ → ℕ} (hadm : ∀ k, Higgs3dCurv.Admissible j N (nk k)) (htd : Tendsto nk atTop atTop)
 
-def sq (δ₀ ℓ : ℝ) (N : ℕ) (δm : ℕ → ℕ → ℝ) (nk : ℕ → ℕ) (F : Cfg ℤ → ℂ) (k : ℕ) : ℂ := tmE δ₀ ℓ N (nk k) (δm N (nk k)) F
-def ste (δ₀ ℓ : ℝ) (N : ℕ) (δm : ℕ → ℕ → ℝ) (nk : ℕ → ℕ) (F : Cfg ℤ → ℂ) : ℂ := limUnder UE (sq δ₀ ℓ N δm nk F)
+def sq [LamR] (δ₀ ℓ : ℝ) (N : ℕ) (δm : ℕ → ℕ → ℝ) (nk : ℕ → ℕ) (F : Cfg ℤ → ℂ) (k : ℕ) : ℂ := tmE δ₀ ℓ N (nk k) (δm N (nk k)) F
+def ste [LamR] (δ₀ ℓ : ℝ) (N : ℕ) (δm : ℕ → ℕ → ℝ) (nk : ℕ → ℕ) (F : Cfg ℤ → ℂ) : ℂ := limUnder UE (sq δ₀ ℓ N δm nk F)
 
 theorem UE_le : UE ≤ atTop := (Filter.hyperfilter_le_cofinite : (↑(Filter.hyperfilter ℕ) : Filter ℕ) ≤ Filter.cofinite).trans Nat.cofinite_eq_atTop.le
 
-theorem sq_eq (F : Cfg ℤ → ℂ) (k : ℕ) (h : nk k ≠ 0) : haveI : NeZero (nk k) := ⟨h⟩
+theorem sq_eq [LamR] (F : Cfg ℤ → ℂ) (k : ℕ) (h : nk k ≠ 0) : haveI : NeZero (nk k) := ⟨h⟩
     sq δ₀ ℓ N δm nk F k = torusExp (ZMod (nk k)) (goalCoeffs δ₀ ℓ N (δm N (nk k)) hδ) (fun x => F (per (nk k) x)) := by
   haveI : NeZero (nk k) := ⟨h⟩
   exact tmE_eq δ₀ ℓ hδ N _ _ F
 
 include hδ hj hadm in
-theorem ste_tendsto (F : Cfg ℤ → ℂ) (hF : Measurable F) (hb : ∃ C : ℝ, ∀ x, ‖F x‖ ≤ C) : Tendsto (sq δ₀ ℓ N δm nk F) UE (𝓝 (ste δ₀ ℓ N δm nk F)) := by
+theorem ste_tendsto [LamR] (F : Cfg ℤ → ℂ) (hF : Measurable F) (hb : ∃ C : ℝ, ∀ x, ‖F x‖ ≤ C) : Tendsto (sq δ₀ ℓ N δm nk F) UE (𝓝 (ste δ₀ ℓ N δm nk F)) := by
   obtain ⟨C, hC⟩ := hb
   have hK : IsCompact (Metric.closedBall (0 : ℂ) C) := isCompact_closedBall 0 C
   have hmem : ↑(Ultrafilter.map (sq δ₀ ℓ N δm nk F) (Filter.hyperfilter ℕ)) ≤ 𝓟 (Metric.closedBall (0 : ℂ) C) := by
@@ -944,7 +945,7 @@ theorem ste_tendsto (F : Cfg ℤ → ℂ) (hF : Measurable F) (hb : ∃ C : ℝ,
   exact tendsto_nhds_limUnder ⟨x, hx⟩
 
 include hj hadm htd in
-theorem ste_cluster : IsClusterOfTorusMeans δ₀ ℓ hδ δm j N (ste δ₀ ℓ N δm nk) := by
+theorem ste_cluster [LamR] : IsClusterOfTorusMeans δ₀ ℓ hδ δm j N (ste δ₀ ℓ N δm nk) := by
   intro s hs η hη n₀
   have hev : ∀ᶠ k in UE, n₀ ≤ nk k ∧ ∀ F ∈ s, ‖sq δ₀ ℓ N δm nk F k - ste δ₀ ℓ N δm nk F‖ < η := by
     refine Filter.Eventually.and ((htd.eventually_ge_atTop n₀).filter_mono UE_le) ?_
@@ -960,7 +961,7 @@ theorem ste_cluster : IsClusterOfTorusMeans δ₀ ℓ hδ δm j N (ste δ₀ ℓ
   rwa [tmE_eq δ₀ ℓ hδ] at h3
 
 include hδ hj hadm in
-theorem ste_isState : IsState (Real.sqrt (Higgs3dCurv.rhof2 δ₀ ℓ N)) (ste δ₀ ℓ N δm nk) := by
+theorem ste_isState [LamR] : IsState (Real.sqrt (Higgs3dCurv.rhof2 δ₀ ℓ N)) (ste δ₀ ℓ N δm nk) := by
   have hT : ∀ F, IsBBL F → Tendsto (sq δ₀ ℓ N δm nk F) UE (𝓝 (ste δ₀ ℓ N δm nk F)) := fun F hF => ste_tendsto hδ hj δm hadm F hF.measurable hF.bounded
   have nz : ∀ k, nk k ≠ 0 := fun k => admissible_ne_zero j N _ hj (hadm k)
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -1008,7 +1009,7 @@ theorem ste_isState : IsState (Real.sqrt (Higgs3dCurv.rhof2 δ₀ ℓ N)) (ste �
     exact ⟨(ste δ₀ ℓ N δm nk F).re, h1.1, Complex.ext (by simp) (by simp [h1.2])⟩
 
 include hδ hj hje hadm in
-theorem ste_inv : LatticeInvariant (ste δ₀ ℓ N δm nk) := by
+theorem ste_inv [LamR] : LatticeInvariant (ste δ₀ ℓ N δm nk) := by
   intro g F hF
   unfold ste
   congr 1
@@ -1027,7 +1028,7 @@ theorem ste_inv : LatticeInvariant (ste δ₀ ℓ N δm nk) := by
   rw [pull_per_E]
 
 include hδ hj hadm in
-theorem ste_pair_le (A B C : Cfg ℤ → ℂ) (hA : IsBBL A) (hB : IsBBL B) (hC : IsBBL C) (b : ℝ)
+theorem ste_pair_le [LamR] (A B C : Cfg ℤ → ℂ) (hA : IsBBL A) (hB : IsBBL B) (hC : IsBBL C) (b : ℝ)
     (hev : ∀ᶠ k in atTop, ‖sq δ₀ ℓ N δm nk A k - sq δ₀ ℓ N δm nk B k * sq δ₀ ℓ N δm nk C k‖ ≤ b) :
     ‖ste δ₀ ℓ N δm nk A - ste δ₀ ℓ N δm nk B * ste δ₀ ℓ N δm nk C‖ ≤ b := by
   have tA := ste_tendsto (ℓ := ℓ) hδ hj δm hadm A hA.measurable hA.bounded
@@ -1036,7 +1037,7 @@ theorem ste_pair_le (A B C : Cfg ℤ → ℂ) (hA : IsBBL A) (hB : IsBBL B) (hC 
   exact le_of_tendsto (tA.sub (tB.mul tC)).norm (hev.filter_mono UE_le)
 
 /-- the clustering of the library (`EG13T1.fineClustering_of_D3PosAtCC`) for the states along the given tori. -/
-theorem fine_seq (D : PaperData) (Fam : NewLeanP5.A0Family δ₀ hδ j) (hj : 0 < j) (m : ℝ) (hm : 0 < m)
+theorem fine_seq [LamR] (D : PaperData) (Fam : NewLeanP5.A0Family δ₀ hδ j) (hj : 0 < j) (m : ℝ) (hm : 0 < m)
     (hD3 : PR83CC.D3PosAtCl PR31CC.CurvComb Fam ℓ m) (hDj : D.j δ₀ = j) (hDN : D.N₀ δ₀ ℓ = Fam.N₀ ℓ) (hDm : D.m δ₀ ℓ = m)
     (sd : ℕ → ℕ → ℕ) (hsd : ∀ N k, Higgs3dCurv.Admissible j N (sd N k)) (hst : ∀ N, Tendsto (sd N) atTop atTop)
     (hDω : ∀ N : ℕ, D.ω δ₀ ℓ N = ste δ₀ ℓ N (Fam.δm ℓ) (sd N)) : FineClustering D δ₀ ℓ := by
@@ -1077,7 +1078,7 @@ theorem fine_seq (D : PaperData) (Fam : NewLeanP5.A0Family δ₀ hδ j) (hj : 0 
 end seq
 
 /-- **every family of infinite-volume limits.** The proof of `goalNT_of` for an arbitrary family `Z_N` of level limits: it is the family of functionals of a family of states, and every continuum limit has the three properties. -/
-theorem fam_every (δbar : ℝ) (h0 : 0 < δbar) (h1 : δbar ≤ (10 : ℝ) ^ (-399 : ℤ)) (j : ℝ → ℕ) (m C₁ ℓmin : ℝ → ℝ)
+theorem fam_every [LamR] (δbar : ℝ) (h0 : 0 < δbar) (h1 : δbar ≤ (10 : ℝ) ^ (-399 : ℤ)) (j : ℝ → ℕ) (m C₁ ℓmin : ℝ → ℝ)
     (H : ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → 0 < j δ₀ ∧ Even (j δ₀) ∧ 0 < m δ₀ ∧ ∀ ℓ : ℝ, ℓmin δ₀ ≤ ℓ → ∃ c₁ : ℝ, 0 < c₁ ∧ ∀ N : ℕ, 1 ≤ N → ∃ (dm : ℕ → ℝ) (n₀ : ℕ),
       (∀ n, |dm n| ≤ C₁ δ₀ * Real.exp (-2 * ℓ) / 5 ^ N) ∧ R2.GapAt δ₀ hδ ℓ (j δ₀) N dm (m δ₀) ∧ FlucAt δ₀ hδ ℓ (j δ₀) N dm n₀ c₁) :
     ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → ∀ ℓ : ℝ, ℓmin δ₀ ≤ ℓ → ∃ δm : ℕ → ℕ → ℝ, (∀ N n, |δm N n| ≤ C₁ δ₀ * Real.exp (-2 * ℓ) / 5 ^ N) ∧
@@ -1175,10 +1176,10 @@ theorem fam_every (δbar : ℝ) (h0 : 0 < δbar) (h1 : δbar ≤ (10 : ℝ) ^ (-
   exact ⟨P4.reflectionPositive δ₀ ℓ hδ hle hℓ Z hZ', (gap_of_fineClustering interface_proved P4 hc δ₀ ℓ hδ hle hℓ).2 Z hZ',
     limNT srcCont srcDeriv δ₀ hδ ℓ (j δ₀) hj0 hj2 (δm δ₀ ℓ) 1 (Zo δ₀ w) (fun N _ => levelLimit_of_fineState interface_proved δ₀ ℓ hδ (δm δ₀ ℓ) (j δ₀) N hj0 hj2 _ (hw.st N) (hw.cl N)) ψ ε₀ c₃ r1 r2 r3 r4 Z hZ⟩
 
-/-- **what the proof gives beyond `GoalNT`, without a new estimate.** The numbers `j, m, C₁` depend on `δ₀` only; `|δm| ≤ C₁ e^(-2ℓ) 5^(-N)`; level limits exist for all `N`; and for this counterterm,
+/-- **what the proof gives beyond `GoalNT`, without a new estimate.** The numbers `j, m, C₁` depend on `δ₀` (and on the ratio of the couplings) only; `|δm| ≤ C₁ e^(-2ℓ) 5^(-N)`; level limits exist for all `N`; and for this counterterm,
 for EVERY family `Z_N` (`N ≥ N₀`) of infinite-volume limits along tori whose sides are multiples of `j 5^N`: every subsequence has a convergent subsequence, and EVERY limit along a subsequence is invariant under all
 translations, continuous in time, reflection positive, has the gap `m/δ₀`, satisfies `NonTriv`, has a finite mass, and has one source `f` at positive time with `|Z(f)|² < Z(f - θf)`. -/
-def GoalSharp : Prop :=
+def GoalSharp [LamR] : Prop :=
     ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar → ∃ (j : ℕ) (m C₁ ℓmin : ℝ), 0 < j ∧ Even j ∧ 0 < m ∧ ∀ ℓ : ℝ, ℓmin ≤ ℓ →
     ∃ δm : ℕ → ℕ → ℝ, (∀ N n, |δm N n| ≤ C₁ * Real.exp (-2 * ℓ) / 5 ^ N) ∧ (∃ Zlev : ℕ → Source → ℂ, ∀ N, IsLevelLimit δ₀ ℓ δm j N (Zlev N)) ∧
       ∀ (N₀ : ℕ) (Zlev : ℕ → Source → ℂ), (∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N)) →
@@ -1188,7 +1189,7 @@ def GoalSharp : Prop :=
           (∃ μ₀ : ℝ, ∀ μ, μ₀ ≤ μ → ¬ Gap μ Z) ∧ ∃ f, IsTest f ∧ PositiveTime f ∧ ‖Z f‖ < 1 ∧ ‖Z f‖ ^ 2 < (Z (f - θ f)).re
 
 /-- the stronger statement, from the same two inputs. -/
-theorem goalNT_sharp (hS : LitScalar) (hG : LitGauge) : GoalSharp := by
+theorem goalNT_sharp [LamR] (hS : LitScalar) (hG : LitGauge) : GoalSharp := by
   classical
   obtain ⟨δbar, h0, h1, H⟩ := uniformNT hS hG flowHF goodEx obsLaw expEx locThm intThm convT formH thmCThm priceC
     (unitTilt (unitBulk gasBulk) abstOK boundsMono freeLabel) boundsMono intSumU rowH mdlMean avgShift avgForm (avgLow mdlMean)
@@ -1223,7 +1224,7 @@ theorem goalNT_sharp (hS : LitScalar) (hG : LitGauge) : GoalSharp := by
     exact ⟨c1, hTC, p1, p2, p3, ⟨μ₀, hμ⟩, f, f1, f2, f3, f4⟩
 
 /-- it contains `GoalNT`. -/
-theorem goalNT_of_sharp (h : GoalSharp) : GoalNT := by
+theorem goalNT_of_sharp [LamR] (h : GoalSharp) : GoalNT := by
   obtain ⟨δbar, h0, h1, H⟩ := h
   refine ⟨δbar, h0, h1, fun δ₀ hδ hle => ?_⟩
   obtain ⟨j, m, C₁, ℓmin, a1, a2, a3, H⟩ := H δ₀ hδ hle

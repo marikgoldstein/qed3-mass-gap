@@ -304,7 +304,7 @@ theorem res_eq (L : Local (P.cmp n sR hB)) (E : Expo (P.cmp n sR hB)) (hR : E.gR
     exact h9
 
 /-- **(7.1) solved for the terms of the components.** -/
-theorem gs_le (hσ : (P.cmp n sR hB).Sep σ) {γ K Pw κ' Ck : ℝ} {X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K Pw κ' Ck X L E)
+theorem gs_le [LamR] (hσ : (P.cmp n sR hB).Sep σ) {γ K Pw κ' Ck : ℝ} {X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K Pw κ' Ck X L E)
     (x y : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) (hxy : ∀ u ∈ lab ((P.cmp n sR hB).WW σ), y u = x u) :
     -∑ c ∈ σ, E.gS c x (w c) ≤ -L.tot σ y w + |L.tot ∅ (offW σ y) w| + ∑ p : Finset (Cube M) × Finset (Cube M) with (P.cmp n sR hB).IsTie σ p.1 p.2, |E.gT p.1 p.2 ((P.cmp n sR hB).hit σ p.1) y w| := by
   have h1 := Sec6.formula L κ' hσ y w
@@ -357,7 +357,7 @@ variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {K : ℝ} {n : ℕ
 section One
 variable {c : Str g.p} {v : HV n c}
 
-theorem num_C (hK : 1 ≤ K) {h : ℕ} (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1)) (chi : El (side M h) → ℝ) (W' : Finset (El (side M h)) → ℝ) (V : Finset (El (side M h))) (q : (g.p h).Q) :
+theorem num_C [LamR] (hK : 1 ≤ K) {h : ℕ} (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1)) (chi : El (side M h) → ℝ) (W' : Finset (El (side M h)) → ℝ) (V : Finset (El (side M h))) (q : (g.p h).Q) :
     0 ≤ (P.numC n c y₀ v K h chi W').s V q ∧ (P.numC n c y₀ v K h chi W').s V q ≤ (P.numC n c y₀ v K h chi W').w V q ∧ (P.numC n c y₀ v K h chi W').w V q ≤ 1 := by
   obtain ⟨h1, h2, h3⟩ := ScP.num_ws hK hp he chi (P.fldC n c y₀ v (h + 1)) (P.fldC n c y₀ v h) W' V q
   have h4 : (P.numC n c y₀ v K h chi W').s V q = (P.numS K h chi (P.fldC n c y₀ v (h + 1)) (P.fldC n c y₀ v h) W').s V q := rfl
@@ -367,7 +367,7 @@ theorem num_C (hK : 1 ≤ K) {h : ℕ} (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p
   · exact ⟨h1, h2, h3⟩
   · exact ⟨h1, h2.trans h3, le_rfl⟩
 
-theorem tC_le (hK : 1 ≤ K) {h : ℕ} (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1)) (hst : ((g.p h).geo (RR (g := g) {c} (h + 1))).IsStr (c.t h)) : |P.tC n c y₀ v K h| ≤ 1 := by
+theorem tC_le [LamR] (hK : 1 ≤ K) {h : ℕ} (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1)) (hst : ((g.p h).geo (RR (g := g) {c} (h + 1))).IsStr (c.t h)) : |P.tC n c y₀ v K h| ≤ 1 := by
   unfold RPar.tC
   split_ifs
   · rw [mul_one]
@@ -376,7 +376,7 @@ theorem tC_le (hK : 1 ≤ K) {h : ℕ} (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p
     rcases ScP.chiS_01 (P := P) (P.fldC n c y₀ v (h + 1)) (P.fldC n c y₀ v h).1 e with h3 | h3 <;> rw [h3] <;> norm_num
   · rw [mul_zero, abs_zero]; exact zero_le_one
 
-theorem thC_le (hK : 1 ≤ K) (hp : 0 ≤ P.pk (n + 1)) (he : 0 ≤ P.p.eh (n + 1)) (hst : ((g.p n).geo (RR (g := g) {c} (n + 1))).IsStr (c.t n)) : |TsP.thC P n c y₀ v K| ≤ 1 := by
+theorem thC_le [LamR] (hK : 1 ≤ K) (hp : 0 ≤ P.pk (n + 1)) (he : 0 ≤ P.p.eh (n + 1)) (hst : ((g.p n).geo (RR (g := g) {c} (n + 1))).IsStr (c.t n)) : |TsP.thC P n c y₀ v K| ≤ 1 := by
   unfold TsP.thC
   refine ScP.Theta_le _ _ (fun e => ?_) (fun V q => num_C hK hp he _ _ V q) (fun V => ?_) _ hst
   · show 0 ≤ TsP.chC P n c y₀ v e ∧ TsP.chC P n c y₀ v e ≤ 1
@@ -393,11 +393,11 @@ theorem thC_le (hK : 1 ≤ K) (hp : 0 ≤ P.pk (n + 1)) (he : 0 ≤ P.p.eh (n + 
     split_ifs <;> norm_num
 
 theorem uC_01 : 0 ≤ P.uC c y₀ K ∧ P.uC c y₀ K ≤ 1 := by unfold RPar.uC; split_ifs <;> norm_num
-theorem k3_01 : 0 ≤ TsP.k3 P n c y₀ v ∧ TsP.k3 P n c y₀ v ≤ 1 := by unfold TsP.k3; split_ifs <;> norm_num
-theorem kC_nn (h : ℕ) : 0 ≤ P.kC n c y₀ v h := prod_nonneg fun _ _ => by have := Real.pi_pos; positivity
+theorem k3_01 [LamR] : 0 ≤ TsP.k3 P n c y₀ v ∧ TsP.k3 P n c y₀ v ≤ 1 := by unfold TsP.k3; split_ifs <;> norm_num
+theorem kC_nn [LamR] (h : ℕ) : 0 ≤ P.kC n c y₀ v h := prod_nonneg fun _ _ => by have := Real.pi_pos; positivity
 
 /-- one region factor. -/
-theorem Rgc_le (hK : 1 ≤ K) (hN : g.N = n + 1) (hp : ∀ h, h < g.N → 0 ≤ P.pk (h + 1)) (he : ∀ h, h < g.N → 0 ≤ P.p.eh (h + 1)) (hst : ∀ h, h < g.N → ((g.p h).geo (RR (g := g) {c} (h + 1))).IsStr (c.t h))
+theorem Rgc_le [LamR] (hK : 1 ≤ K) (hN : g.N = n + 1) (hp : ∀ h, h < g.N → 0 ≤ P.pk (h + 1)) (he : ∀ h, h < g.N → 0 ≤ P.p.eh (h + 1)) (hst : ∀ h, h < g.N → ((g.p h).geo (RR (g := g) {c} (h + 1))).IsStr (c.t h))
     {X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ} {cX : Fin 2 → ℝ} (hX : ∀ i F, ‖X i F‖ ≤ cX i) :
     ‖P.Rgc n c y₀ v K X‖ ≤ (∏ i ∈ c.mks, max 1 (cX i)) * (TsP.e2 P n c y₀ v * ∏ h ∈ range (n + 1), P.kC n c y₀ v h) := by
   rw [Rgc_eq, TsP.zC_eq, norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs, mul_assoc]
@@ -423,17 +423,17 @@ end One
 /-! ## the energies -/
 
 /-- the shifts along the tower, as live labels. -/
-abbrev vT (P : RPar g) (n : ℕ) (σ : Fam g) (w : ∀ c : ↥σ, HV n c.1) (y₀ : Yy (side M 0)) : ∀ i, Lb (side M i) → ℝ := EwP.sv P σ (glu n σ w) y₀
+abbrev vT [LamR] (P : RPar g) (n : ℕ) (σ : Fam g) (w : ∀ c : ↥σ, HV n c.1) (y₀ : Yy (side M 0)) : ∀ i, Lb (side M i) → ℝ := EwP.sv P σ (glu n σ w) y₀
 /-- the energy density of the finest level with the true curvature. -/
-def dnT (P : RPar g) (n : ℕ) (σ : Fam g) (w : ∀ c : ↥σ, HV n c.1) (y₀ : Yy (side M 0)) (x : Si (side M (n + 1))) : ℝ :=
+def dnT [LamR] (P : RPar g) (n : ℕ) (σ : Fam g) (w : ∀ c : ↥σ, HV n c.1) (y₀ : Yy (side M 0)) (x : Si (side M (n + 1))) : ℝ :=
   EwP.dN P.p.e₀ P.p.x₀ (TsP.Yt P y₀ (vT P n σ w y₀) w) (TsP.Fm P y₀ (vT P n σ w y₀) w) x
 
-theorem dnT_nn (x : Si (side M (n + 1))) : 0 ≤ dnT P n σ w y₀ x := by
+theorem dnT_nn [LamR] (x : Si (side M (n + 1))) : 0 ≤ dnT P n σ w y₀ x := by
   unfold dnT EwP.dN
   positivity
 
 /-- **the energies of the boxes.** -/
-theorem e2_prod (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) : ∏ c : ↥σ, TsP.e2 P n c.1 y₀ (w c) =
+theorem e2_prod [LamR] (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) : ∏ c : ↥σ, TsP.e2 P n c.1 y₀ (w c) =
     Real.exp (-(∑ x, dnT P n σ w y₀ x - ∑ q ∈ univ \ RR σ (n + 1), (P.topF (n + 1)).mS σ (P.tow σ (glu n σ w) y₀ (n + 1)) (glu n σ w) q +
       ∑ x ∈ RR σ (n + 1), P.μ₀ * (P.p.e₀ ^ 2 * ‖(P.tow σ (glu n σ w) y₀ (n + 1)).1 x‖ ^ 2 - P.p.x₀ ^ 2))) := by
   have h0 := TsP.energy (P := P) (w := w) (y := y₀) (v := vT P n σ w y₀) hσ hh he
@@ -461,7 +461,7 @@ theorem e2_prod (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) : ∏ c : 
   linarith
 
 /-- the energy of the finest level outside the boxes. -/
-theorem top_out (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) : ∑ q ∈ univ \ RR σ (n + 1), (P.topF (n + 1)).mS σ (P.tow σ (glu n σ w) y₀ (n + 1)) (glu n σ w) q +
+theorem top_out [LamR] (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) : ∑ q ∈ univ \ RR σ (n + 1), (P.topF (n + 1)).mS σ (P.tow σ (glu n σ w) y₀ (n + 1)) (glu n σ w) q +
     1 / 2 * ∑ c : ↥σ, ∑ q ∈ TsP.PB n c.1, (P.ftr n c.1 y₀ (w c) q ^ 2 - P.fpr n c.1 y₀ (w c) q ^ 2) ≤ ∑ x, dnT P n σ w y₀ x := by
   have hY : P.tow σ (glu n σ w) y₀ (n + 1) = P.fldV σ (glu n σ w) y₀ (vT P n σ w y₀) (n + 1) := EwP.tow_fld P σ (glu n σ w) y₀ (n + 1)
   have h1 := EwP.top_en (P := P) (w := w) (y₀ := y₀) (v := vT P n σ w y₀) hσ hh he
@@ -469,16 +469,17 @@ theorem top_out (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) : ∑ q �
   exact sum_le_sum_of_subset_of_nonneg (subset_univ _) fun x _ _ => dnT_nn (P := P) (w := w) (y₀ := y₀) x
 
 /-- **half of the energy of the finest level** pays for what is kept. -/
-theorem low_dn (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) : ∑ q ∈ HO σ n, P.p.e₀ ^ 2 / 16 * (‖(P.tow σ (glu n σ w) y₀ (n + 1)).1 q‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 +
+theorem low_dn [LamR] (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) : ∑ q ∈ HO σ n, lamLo * P.p.e₀ ^ 2 / 16 * (‖(P.tow σ (glu n σ w) y₀ (n + 1)).1 q‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 +
     ∑ c : ↥σ, ∑ q ∈ Pfc n c.1, P.ftr n c.1 y₀ (w c) q ^ 2 / 4 ≤ 1 / 2 * ∑ x, dnT P n σ w y₀ x := by
   have hY : P.tow σ (glu n σ w) y₀ (n + 1) = P.fldV σ (glu n σ w) y₀ (vT P n σ w y₀) (n + 1) := EwP.tow_fld P σ (glu n σ w) y₀ (n + 1)
   rw [hY]
   set F : Pl (side M (n + 1)) → ℝ := TsP.Fm P y₀ (vT P n σ w y₀) w with hF
-  have h1 : ∀ x : Si (side M (n + 1)), P.p.e₀ ^ 2 / 16 * (‖(P.fldV σ (glu n σ w) y₀ (vT P n σ w y₀) (n + 1)).1 x‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 + 1 / 4 * ∑ r ∈ univ.filter (fun r : Pl (side M (n + 1)) => r.1 = x), F r ^ 2 ≤
+  have h1 : ∀ x : Si (side M (n + 1)), lamLo * P.p.e₀ ^ 2 / 16 * (‖(P.fldV σ (glu n σ w) y₀ (vT P n σ w y₀) (n + 1)).1 x‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 + 1 / 4 * ∑ r ∈ univ.filter (fun r : Pl (side M (n + 1)) => r.1 = x), F r ^ 2 ≤
       1 / 2 * dnT P n σ w y₀ x := fun x => by
     have h2 : dnT P n σ w y₀ x = 1 / 2 * ∑ μ : Fin 3, ‖covD (cl (P.fldV σ (glu n σ w) y₀ (vT P n σ w y₀) (n + 1)).2) (P.fldV σ (glu n σ w) y₀ (vT P n σ w y₀) (n + 1)).1 (x, μ)‖ ^ 2 +
-      P.p.e₀ ^ 2 / 8 * (‖(P.fldV σ (glu n σ w) y₀ (vT P n σ w y₀) (n + 1)).1 x‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 + 1 / 2 * ∑ r ∈ univ.filter (fun r : Pl (side M (n + 1)) => r.1 = x), F r ^ 2 := rfl
+      lamR * P.p.e₀ ^ 2 * (‖(P.fldV σ (glu n σ w) y₀ (vT P n σ w y₀) (n + 1)).1 x‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 + 1 / 2 * ∑ r ∈ univ.filter (fun r : Pl (side M (n + 1)) => r.1 = x), F r ^ 2 := rfl
     have h3 : 0 ≤ ∑ μ : Fin 3, ‖covD (cl (P.fldV σ (glu n σ w) y₀ (vT P n σ w y₀) (n + 1)).2) (P.fldV σ (glu n σ w) y₀ (vT P n σ w y₀) (n + 1)).1 (x, μ)‖ ^ 2 := sum_nonneg fun _ _ => sq_nonneg _
+    have h4 := mul_le_mul_of_nonneg_right lamLo_le (by positivity : 0 ≤ P.p.e₀ ^ 2 * (‖(P.fldV σ (glu n σ w) y₀ (vT P n σ w y₀) (n + 1)).1 x‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2)
     rw [h2]
     linarith
   have h2 := sum_le_sum fun (x : Si (side M (n + 1))) (_ : x ∈ univ) => h1 x
@@ -486,8 +487,8 @@ theorem low_dn (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) : ∑ q ∈
     rw [← mul_sum, sum_fiberwise (univ : Finset (Pl (side M (n + 1)))) (fun r => r.1) fun r => F r ^ 2]
   have e2 : ∑ x, 1 / 2 * dnT P n σ w y₀ x = 1 / 2 * ∑ x, dnT P n σ w y₀ x := (mul_sum _ _ _).symm
   rw [sum_add_distrib, e1, e2] at h2
-  have h3 : ∑ q ∈ HO σ n, P.p.e₀ ^ 2 / 16 * (‖(P.fldV σ (glu n σ w) y₀ (vT P n σ w y₀) (n + 1)).1 q‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 ≤
-      ∑ x : Si (side M (n + 1)), P.p.e₀ ^ 2 / 16 * (‖(P.fldV σ (glu n σ w) y₀ (vT P n σ w y₀) (n + 1)).1 x‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 :=
+  have h3 : ∑ q ∈ HO σ n, lamLo * P.p.e₀ ^ 2 / 16 * (‖(P.fldV σ (glu n σ w) y₀ (vT P n σ w y₀) (n + 1)).1 q‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 ≤
+      ∑ x : Si (side M (n + 1)), lamLo * P.p.e₀ ^ 2 / 16 * (‖(P.fldV σ (glu n σ w) y₀ (vT P n σ w y₀) (n + 1)).1 x‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 :=
     sum_le_sum_of_subset_of_nonneg (subset_univ _) fun _ _ _ => by positivity
   have h4 : ∑ c : ↥σ, ∑ q ∈ Pfc n c.1, P.ftr n c.1 y₀ (w c) q ^ 2 / 4 ≤ 1 / 4 * ∑ r : Pl (side M (n + 1)), F r ^ 2 := by
     have h5 := TsP.sum_fam (univ : Finset ↥σ) (A := (univ : Finset ↥σ).biUnion fun c => Pfc n c.1) (a := fun c => Pfc n c.1) (f := fun r => F r ^ 2 / 4) (fc := fun c q => P.ftr n c.1 y₀ (w c) q ^ 2 / 4) (fun e => mem_biUnion)
@@ -499,10 +500,10 @@ theorem low_dn (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) : ∑ q ∈
   linarith
 
 /-- the kernels over the removed sites, along the tower. -/
-def KerI (P : RPar g) (n : ℕ) (σ : Fam g) (w : ∀ c : ↥σ, HV n c.1) (y₀ : Yy (side M 0)) : ℝ :=
+def KerI [LamR] (P : RPar g) (n : ℕ) (σ : Fam g) (w : ∀ c : ↥σ, HV n c.1) (y₀ : Yy (side M 0)) : ℝ :=
   ∑ h ∈ range g.N, ∑ y₁ ∈ RR σ h, kerX (P.tow σ (glu n σ w) y₀ h) (P.tow σ (glu n σ w) y₀ (h + 1)) y₁
 
-theorem kC_prod (hσ : IsFam g σ) (hN : g.N = n + 1) : ∏ c : ↥σ, ∏ h ∈ range (n + 1), P.kC n c.1 y₀ (w c) h =
+theorem kC_prod [LamR] (hσ : IsFam g σ) (hN : g.N = n + 1) : ∏ c : ↥σ, ∏ h ∈ range (n + 1), P.kC n c.1 y₀ (w c) h =
     (∏ h ∈ range g.N, ∏ y₁ ∈ RR σ h, Real.pi⁻¹ * Real.exp (-(1 / 2) * kerX (P.tow σ (glu n σ w) y₀ h) (P.tow σ (glu n σ w) y₀ (h + 1)) y₁)) * Real.exp (-(1 / 2) * KerI P n σ w y₀) := by
   unfold KerI
   rw [prod_comm, mul_sum, Real.exp_sum, hN, ← prod_mul_distrib]
@@ -514,9 +515,9 @@ theorem kC_prod (hσ : IsFam g σ) (hN : g.N = n + 1) : ∏ c : ↥σ, ∏ h ∈
   ring
 
 /-- **all exponents together**: `G` a lower bound of the energy of the tower with the kernels and the true curvature. -/
-theorem en_exp (hσ : IsFam g σ) (hN : g.N = n + 1) (he : 0 < P.p.e₀) {G : ℝ} (hG : G ≤ P.Etw σ (glu n σ w) y₀ + KerI P n σ w y₀ + 1 / 2 * ∑ c : ↥σ, ∑ q ∈ TsP.PB n c.1, (P.ftr n c.1 y₀ (w c) q ^ 2 - P.fpr n c.1 y₀ (w c) q ^ 2)) :
+theorem en_exp [LamR] (hσ : IsFam g σ) (hN : g.N = n + 1) (he : 0 < P.p.e₀) {G : ℝ} (hG : G ≤ P.Etw σ (glu n σ w) y₀ + KerI P n σ w y₀ + 1 / 2 * ∑ c : ↥σ, ∑ q ∈ TsP.PB n c.1, (P.ftr n c.1 y₀ (w c) q ^ 2 - P.fpr n c.1 y₀ (w c) q ^ 2)) :
     (∏ c : ↥σ, TsP.e2 P n c.1 y₀ (w c)) * Real.exp (-(1 / 2) * KerI P n σ w y₀) * Real.exp (-P.Etw σ (glu n σ w) y₀) ≤
-      Real.exp (-(G / 2) - ∑ q ∈ HO σ n, P.p.e₀ ^ 2 / 16 * (‖(P.tow σ (glu n σ w) y₀ (n + 1)).1 q‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 - ∑ c : ↥σ, ∑ q ∈ Pfc n c.1, P.ftr n c.1 y₀ (w c) q ^ 2 / 4 -
+      Real.exp (-(G / 2) - ∑ q ∈ HO σ n, lamLo * P.p.e₀ ^ 2 / 16 * (‖(P.tow σ (glu n σ w) y₀ (n + 1)).1 q‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 - ∑ c : ↥σ, ∑ q ∈ Pfc n c.1, P.ftr n c.1 y₀ (w c) q ^ 2 / 4 -
         ∑ x ∈ RR σ (n + 1), P.μ₀ * (P.p.e₀ ^ 2 * ‖(P.tow σ (glu n σ w) y₀ (n + 1)).1 x‖ ^ 2 - P.p.x₀ ^ 2)) := by
   have hh : n < g.N := by omega
   rw [e2_prod hσ hh he, ← Real.exp_add, ← Real.exp_add]
@@ -564,19 +565,19 @@ namespace PtP
 section Fam
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {n : ℕ} {σ : Fam g} (w : ∀ c : ↥σ, HV n c.1) {y y' : Yy (side M 0)}
 
-theorem tow_RR (hσ : IsFam g σ) (H : ∀ c : ↥σ, Agd (HoP.S0 P c.1) y y') {h : ℕ} (hh : h ≤ g.N) {q : Si (side M h)} (hq : q ∈ RR σ h) : (P.tow σ (glu n σ w) y h).1 q = (P.tow σ (glu n σ w) y' h).1 q := by
+theorem tow_RR [LamR] (hσ : IsFam g σ) (H : ∀ c : ↥σ, Agd (HoP.S0 P c.1) y y') {h : ℕ} (hh : h ≤ g.N) {q : Si (side M h)} (hq : q ∈ RR σ h) : (P.tow σ (glu n σ w) y h).1 q = (P.tow σ (glu n σ w) y' h).1 q := by
   rw [GeP.RR_union hσ hh] at hq
   obtain ⟨c, hc, h1⟩ := mem_biUnion.1 hq
   rw [EwP.tow_fld P σ (glu n σ w) y h, EwP.tow_fld P σ (glu n σ w) y' h]
   exact ((fld_RR hσ ⟨c, hc⟩ h hh).1 q h1).trans (((HoP.ag_RR (w ⟨c, hc⟩) (H ⟨c, hc⟩) h hh).1 q h1).trans ((fld_RR hσ ⟨c, hc⟩ h hh).1 q h1).symm)
 
-theorem tow_HO (hσ : IsFam g σ) (H : ∀ c : ↥σ, Agd (HoP.S0 P c.1) y y') {h : ℕ} (hh : h < g.N) {q : Si (side M (h + 1))} (hq : q ∈ HO σ h) : (P.tow σ (glu n σ w) y (h + 1)).1 q = (P.tow σ (glu n σ w) y' (h + 1)).1 q := by
+theorem tow_HO [LamR] (hσ : IsFam g σ) (H : ∀ c : ↥σ, Agd (HoP.S0 P c.1) y y') {h : ℕ} (hh : h < g.N) {q : Si (side M (h + 1))} (hq : q ∈ HO σ h) : (P.tow σ (glu n σ w) y (h + 1)).1 q = (P.tow σ (glu n σ w) y' (h + 1)).1 q := by
   rw [GeP.HO_union hσ hh] at hq
   obtain ⟨c, hc, h1⟩ := mem_biUnion.1 hq
   rw [EwP.tow_fld P σ (glu n σ w) y (h + 1), EwP.tow_fld P σ (glu n σ w) y' (h + 1)]
   exact ((fld_HO hσ hh ⟨c, hc⟩).1 q h1).trans (((HoP.ag_HO (w ⟨c, hc⟩) (H ⟨c, hc⟩) hh).1 q h1).trans ((fld_HO hσ hh ⟨c, hc⟩).1 q h1).symm)
 
-theorem ker_ag (hσ : IsFam g σ) (H : ∀ c : ↥σ, Agd (HoP.S0 P c.1) y y') {h : ℕ} (hh : h < g.N) {q : Si (side M h)} (hq : q ∈ RR σ h) :
+theorem ker_ag [LamR] (hσ : IsFam g σ) (H : ∀ c : ↥σ, Agd (HoP.S0 P c.1) y y') {h : ℕ} (hh : h < g.N) {q : Si (side M h)} (hq : q ∈ RR σ h) :
     kerX (P.tow σ (glu n σ w) y h) (P.tow σ (glu n σ w) y (h + 1)) q = kerX (P.tow σ (glu n σ w) y' h) (P.tow σ (glu n σ w) y' (h + 1)) q :=
   kerX_agd (tow_RR w hσ H hh.le hq) fun t => tow_HO w hσ H hh ((UnR.mem_HO_iff _ hh _).2 (by rw [show bl (n := side M h) (pt (n := side M h) q t) = q from AvP.bl_pt q t]; exact hq))
 
@@ -627,7 +628,7 @@ theorem cfg_S (hs : P.s 0 + 1 ≤ g.ρw) (hxy : ∀ u ∈ lab ((P.cmp n sR hB).W
   exact cfg_xy w hs hxy hc₀
 
 /-- **what is kept reads the labels over `𝒲(σ)` only** (where the held data are admissible). -/
-theorem kep_xy (hσ : (P.cmp n sR hB).Sep σ) (hN : g.N = n + 1) (hs : P.s 0 + 1 ≤ g.ρw) (hxy : ∀ u ∈ lab ((P.cmp n sR hB).WW σ), y u = x u)
+theorem kep_xy [LamR] (hσ : (P.cmp n sR hB).Sep σ) (hN : g.N = n + 1) (hs : P.s 0 + 1 ≤ g.ρw) (hxy : ∀ u ∈ lab ((P.cmp n sR hB).WW σ), y u = x u)
     (hy : P.OKw K (famS P n σ) (heldF P n σ w) g.N 0 (cfgF P n σ y w) ∧ P.OKz K (famS P n σ) (cfgF P n σ y w)) (hx : P.OKw K (famS P n σ) (heldF P n σ w) g.N 0 (cfgF P n σ x w) ∧ P.OKz K (famS P n σ) (cfgF P n σ x w)) :
     kepF P n σ y w K = kepF P n σ x w K := by
   have hS : IsFam g (famS P n σ) := IsP.isF hσ
@@ -652,7 +653,7 @@ theorem kep_xy (hσ : (P.cmp n sR hB).Sep σ) (hN : g.N = n + 1) (hs : P.s 0 + 1
     exact congrArg (fun t : ℝ => 1 + t / P.rho) (lab_xy w (hxy (Sum.inl q) ((IsP.mem_lab _ _).2 (mem_biUnion.2 ⟨c₀, hc₀, SbP.RN_WW c₀.1 h3⟩))))
 
 /-- the real factor of a component is at most the densities times the constants. -/
-theorem phR_le (he : ∀ i, 0 < P.p.eh i) (c : (P.cmp n sR hB).C) (z : A0Var M → ℝ) (hz : ∀ q ∈ c.1.RN g.N g.bx g.ρf, 0 ≤ 1 + z (Sum.inl q) / P.rho) :
+theorem phR_le [LamR] (he : ∀ i, 0 < P.p.eh i) (c : (P.cmp n sR hB).C) (z : A0Var M → ℝ) (hz : ∀ q ∈ c.1.RN g.N g.bx g.ρf, 0 ≤ 1 + z (Sum.inl q) / P.rho) :
     |IsP.phR P n sR hB c z| ≤ (∏ q ∈ c.1.RN g.N g.bx g.ρf, (1 + z (Sum.inl q) / P.rho)) * (∏ h ∈ range g.N, ∏ q ∈ RR (g := g) {c.1} h, (P.Ch h q)⁻¹) * ∏ q ∈ RR (g := g) {c.1} 0, Real.exp (P.v0 q) := by
   have a1 : ∀ u, 0 ≤ chU P.Pw z u ∧ chU P.Pw z u ≤ 1 := fun u => by rcases IsP.chU_01 P.Pw z u with h | h <;> rw [h] <;> norm_num
   have b1 : 0 ≤ (∏ u ∈ c.1.fl, (1 - chU P.Pw z u)) * ∏ u ∈ lab (c.1.WW g) \ c.1.fl, chU P.Pw z u := mul_nonneg (prod_nonneg fun u _ => sub_nonneg.2 (a1 u).2) (prod_nonneg fun u _ => (a1 u).1)
@@ -667,7 +668,7 @@ theorem phR_le (he : ∀ i, 0 < P.p.eh i) (c : (P.cmp n sR hB).C) (z : A0Var M �
   exact mul_le_of_le_one_left b3 b2
 
 /-- **the product of the factors `Φ_c`** at an extension of the labels. -/
-theorem phi_le (hσ : (P.cmp n sR hB).Sep σ) (hN : g.N = n + 1) (hK : 1 ≤ K) (he : ∀ i, 0 < P.p.eh i) (hp : ∀ h, h < g.N → 0 ≤ P.pk (h + 1)) (hs : P.s 0 + 1 ≤ g.ρw) {cX : Fin 2 → ℝ} (hX : ObsX (g := g) n X) (hcX : ∀ i F, ‖X i F‖ ≤ cX i)
+theorem phi_le [LamR] (hσ : (P.cmp n sR hB).Sep σ) (hN : g.N = n + 1) (hK : 1 ≤ K) (he : ∀ i, 0 < P.p.eh i) (hp : ∀ h, h < g.N → 0 ≤ P.pk (h + 1)) (hs : P.s 0 + 1 ≤ g.ρw) {cX : Fin 2 → ℝ} (hX : ObsX (g := g) n X) (hcX : ∀ i F, ‖X i F‖ ≤ cX i)
     (hread : ∀ c : Str g.p, IsComp g c → ∀ (y y' : Yy (side M 0)) (w : HV n c), (∀ x, (∃ z ∈ ovR 0 c, dT x z ≤ P.s 0 + 1) → agr y y' x) → P.Rgc n c y w K X = P.Rgc n c y' w K X)
     {γ κ' Ck : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ck X L E) (hxy : ∀ u ∈ lab ((P.cmp n sR hB).WW σ), y u = x u) (hpos : ∀ q, 0 ≤ 1 + labF P n σ y w (Sum.inl q) / P.rho) :
     ∏ c ∈ σ, ‖E.Phi c x (w c)‖ ≤ (∏ c ∈ σ, ∏ i ∈ c.1.mks, max 1 (cX i)) * ((∏ c : ↥(famS P n σ), TsP.e2 P n c.1 (cfgF P n σ y w) (EwP.wS σ w c)) * ∏ c : ↥(famS P n σ), ∏ h ∈ range (n + 1), P.kC n c.1 (cfgF P n σ y w) (EwP.wS σ w c) h) *
@@ -720,11 +721,11 @@ variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {K : ℝ} {n sR : 
   {σ : Finset (P.cmp n sR hB).C} {x y : A0Var M → ℝ} (w : ∀ c, (P.cmp n sR hB).Om c) {X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ}
 
 /-- the size of the finest fields at the held sites outside the boxes. -/
-def zHO (P : RPar g) (n : ℕ) {sR : ℕ} {hB : GeomB g sR} (σ : Finset (P.cmp n sR hB).C) (y : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) (q : Si (side M (n + 1))) : ℝ :=
+def zHO [LamR] (P : RPar g) (n : ℕ) {sR : ℕ} {hB : GeomB g sR} (σ : Finset (P.cmp n sR hB).C) (y : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) (q : Si (side M (n + 1))) : ℝ :=
   ‖(P.tow (famS P n σ) (heldF P n σ w) (cfgF P n σ y w) (n + 1)).1 q‖ ^ 2
 
 /-- **the exponent of the terms of the components.** -/
-theorem gS_exp (hσ : (P.cmp n sR hB).Sep σ) {γ Pw κ' Ck Ct : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K Pw κ' Ck X L E) (hxy : ∀ u ∈ lab ((P.cmp n sR hB).WW σ), y u = x u)
+theorem gS_exp [LamR] (hσ : (P.cmp n sR hB).Sep σ) {γ Pw κ' Ck Ct : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K Pw κ' Ck X L E) (hxy : ∀ u ∈ lab ((P.cmp n sR hB).WW σ), y u = x u)
     (hyH : ∀ u ∈ (P.cmp n sR hB).HH σ, y u = 0) (hup : ∀ c ∈ σ, ∀ i, i < g.N → ∀ q₁ ∈ HO (g := g) {c.1} i, up M (i + 1) q₁ ∈ RR (g := g) {c.1} 0)
     (hvac : ∀ q : Cube M, (P.Fh 0).mS ∅ P.vac0 (fun _ => 0) q = 0)
     (hint : -(Ct ^ 8 * ((P.cmp n sR hB).WW σ).card + 2 * K * ∑ h ∈ range g.N, ((HO (famS P n σ) h).card : ℝ) + |P.μ₀| * P.p.e₀ ^ 2 * ∑ q ∈ HO (famS P n σ) n \ RR (famS P n σ) (n + 1), zHO P n σ y w q) ≤
@@ -747,7 +748,7 @@ theorem gS_exp (hσ : (P.cmp n sR hB).Sep σ) {γ Pw κ' Ck Ct : ℝ} {L : Local
   linarith
 
 /-- **everything together**: the pointwise bound with the costs as numbers. -/
-theorem core (hσ : (P.cmp n sR hB).Sep σ) (hN : g.N = n + 1) (hK : 1 ≤ K) (he0 : 0 < P.p.e₀) (he : ∀ i, 0 < P.p.eh i) (hp : ∀ h, h < g.N → 0 ≤ P.pk (h + 1)) (hs : P.s 0 + 1 ≤ g.ρw) (hμ : |P.μ₀| ≤ K) {cX : Fin 2 → ℝ} (hX : ObsX (g := g) n X) (hcX : ∀ i F, ‖X i F‖ ≤ cX i)
+theorem core [LamR] (hσ : (P.cmp n sR hB).Sep σ) (hN : g.N = n + 1) (hK : 1 ≤ K) (he0 : 0 < P.p.e₀) (he : ∀ i, 0 < P.p.eh i) (hp : ∀ h, h < g.N → 0 ≤ P.pk (h + 1)) (hs : P.s 0 + 1 ≤ g.ρw) (hμ : |P.μ₀| ≤ K) {cX : Fin 2 → ℝ} (hX : ObsX (g := g) n X) (hcX : ∀ i F, ‖X i F‖ ≤ cX i)
     (hread : ∀ c : Str g.p, IsComp g c → ∀ (y y' : Yy (side M 0)) (w : HV n c), (∀ x, (∃ z ∈ ovR 0 c, dT x z ≤ P.s 0 + 1) → agr y y' x) → P.Rgc n c y w K X = P.Rgc n c y' w K X)
     {γ κ' Ck Co C1 C2 G : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ck X L E) (hxy : ∀ u ∈ lab ((P.cmp n sR hB).WW σ), y u = x u) (hpos : ∀ q, 0 ≤ 1 + labF P n σ y w (Sum.inl q) / P.rho)
     (hok : P.OKw K (famS P n σ) (heldF P n σ w) g.N 0 (cfgF P n σ y w) ∧ P.OKz K (famS P n σ) (cfgF P n σ y w))
@@ -781,7 +782,7 @@ theorem core (hσ : (P.cmp n sR hB).Sep σ) (hN : g.N = n + 1) (hK : 1 ≤ K) (h
   set CC := ∏ h ∈ range g.N, ∏ q ∈ RR (famS P n σ) h, (P.Ch h q)⁻¹ with hCC
   set E2 := ∏ c : ↥(famS P n σ), TsP.e2 P n c.1 (cfgF P n σ y w) (EwP.wS σ w c) with hE2
   set F4 := ∑ c ∈ σ, ∑ q ∈ Pfc n c.1, P.ftr n c.1 (cfgF P n σ y w) (w c).1 q ^ 2 / 4 with hF4
-  set Q4 := ∑ q ∈ HO (famS P n σ) n, P.p.e₀ ^ 2 / 16 * (‖(P.tow (famS P n σ) (heldF P n σ w) (cfgF P n σ y w) (n + 1)).1 q‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 with hQ4
+  set Q4 := ∑ q ∈ HO (famS P n σ) n, lamLo * P.p.e₀ ^ 2 / 16 * (‖(P.tow (famS P n σ) (heldF P n σ w) (cfgF P n σ y w) (n + 1)).1 q‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 with hQ4
   set KI := KerI P n (famS P n σ) (EwP.wS σ w) (cfgF P n σ y w) with hKI
   set Ew := P.Etw (famS P n σ) (heldF P n σ w) (cfgF P n σ y w) with hEw
   have k1 : 0 ≤ CX := prod_nonneg fun c _ => prod_nonneg fun i _ => zero_le_one.trans (le_max_left _ _)
@@ -866,7 +867,7 @@ open NewLeanP5 ShipGas
 namespace PtP
 
 /-- **the extension of the labels.** -/
-theorem extT (h : FormH) : TPre fun _ _ _ Ct _ _ => fun {M _} _ {_} P => ∀ W : Finset (Cube M), W.Nonempty → ∀ (x : A0Var M → ℝ) (p : ℝ), 0 ≤ p → (∀ u ∈ lab W, |x u| ≤ p) → ∃ y : A0Var M → ℝ, (∀ u ∈ lab W, y u = x u) ∧
+theorem extT [LamR] (h : FormH) : TPre fun _ _ _ Ct _ _ => fun {M _} _ {_} P => ∀ W : Finset (Cube M), W.Nonempty → ∀ (x : A0Var M → ℝ) (p : ℝ), 0 ≤ p → (∀ u ∈ lab W, |x u| ≤ p) → ∃ y : A0Var M → ℝ, (∀ u ∈ lab W, y u = x u) ∧
     y ⬝ᵥ (P.HsF *ᵥ y) = (fun u : ↥(lab W) => x u) ⬝ᵥ ((P.HsF⁻¹.submatrix Subtype.val Subtype.val : Matrix ↥(lab W) ↥(lab W) ℝ)⁻¹ *ᵥ fun u : ↥(lab W) => x u) ∧ decL (Ct * p) Ct W y := by
   intro δ Mc gM k hδ hMc h0 h1 F1 F3 hol
   obtain ⟨γ₁, a1, H⟩ := h δ Mc gM k hδ hMc h0 h1 F1 F3 hol
@@ -879,7 +880,7 @@ theorem extT (h : FormH) : TPre fun _ _ _ Ct _ _ => fun {M _} _ {_} P => ∀ W :
   refine ⟨η₁, a4, fun δ₀ hd hd' => ?_⟩
   obtain ⟨C₃, a5, H⟩ := H δ₀ hd hd'
   have hC3 : 0 < C₃ := by linarith
-  have hcc : 0 < δ₀ ^ 2 / 150 := by positivity
+  have hcc : 0 < lamLo * δ₀ ^ 2 / 150 := by positivity
   obtain ⟨Cx, νx, b1, b2, HX⟩ := ext_lab hcc hC3
   refine ⟨max Cx (1 / νx), b1.trans (le_max_left _ _), fun Ct hCt a b ha hb => ?_⟩
   obtain ⟨l₁, H⟩ := H C₃ le_rfl a b ha hb
@@ -902,7 +903,7 @@ theorem extT (h : FormH) : TPre fun _ _ _ Ct _ _ => fun {M _} _ {_} P => ∀ W :
   rw [h9]; linarith
 
 /-- the vacuum values of the densities of the steps. -/
-theorem vsR : RLem fun _ K _ => fun {M _} _ {g} P => ∀ h, h < g.N → ∀ q : Si (side M h), |P.vS h q| ≤ K := by
+theorem vsR [LamR] : RLem fun _ K _ => fun {M _} _ {g} P => ∀ h, h < g.N → ∀ q : Si (side M h), |P.vS h q| ≤ K := by
   intro δ Mc gM k hδ hMc h0 h1 F1 F3 hol
   obtain ⟨g₁, a1, H⟩ := C1P.vs_ex δ Mc gM k hδ hMc h0 h1 F1 F3 hol
   refine ⟨1, 1, 1, one_pos, le_rfl, le_rfl, one_pos, g₁, a1, fun A hA e1 e2 e3 e4 hγ κ₁ ε _ _ => ?_⟩
@@ -921,7 +922,7 @@ theorem HO_nil (h : ℕ) (hh : h < g.N) : HO (∅ : Fam g) h = ∅ := by
 theorem RR_nil (h : ℕ) (hh : h ≤ g.N) : RR (∅ : Fam g) h = ∅ := by
   rw [GeP.RR_union (isFam0 g) hh]; exact biUnion_empty
 
-theorem okw_nil (K : ℝ) (w : Wd M) : ∀ (n h : ℕ), h + n ≤ g.N → ∀ y : Yy (side M h), P.OKw K ∅ w n h y
+theorem okw_nil [LamR] (K : ℝ) (w : Wd M) : ∀ (n h : ℕ), h + n ≤ g.N → ∀ y : Yy (side M h), P.OKw K ∅ w n h y
   | 0, _, _, _ => trivial
   | n + 1, h, hn, y => by
     have h1 : HO (∅ : Fam g) h = ∅ := HO_nil h (by omega)
@@ -933,7 +934,7 @@ theorem okw_nil (K : ℝ) (w : Wd M) : ∀ (n h : ℕ), h + n ≤ g.N → ∀ y 
       exact absurd (he hx) (by rw [h1]; exact notMem_empty x)
 
 /-- the vacuum of the unit lattice is admissible for the empty family. -/
-theorem adm_vac {K cR : ℝ} (hcR : 0 < cR) (hx : P.p.xh 0 ≤ cR) (hx0 : 0 ≤ P.p.x₀) (he : 0 < P.p.eh 0) (hO : 0 ≤ P.Omg K 0) (w : Wd M) : P.Adm K cR 1 0 (SysPt _) ∅ ∅ w (fun _ _ => P.vac0) where
+theorem adm_vac [LamR] {K cR : ℝ} (hcR : 0 < cR) (hx : P.p.xh 0 ≤ cR) (hx0 : 0 ≤ P.p.x₀) (he : 0 < P.p.eh 0) (hO : 0 ≤ P.Omg K 0) (w : Wd M) : P.Adm K cR 1 0 (SysPt _) ∅ ∅ w (fun _ _ => P.vac0) where
   A1 _ _ _ c := absurd c.2 (notMem_empty _)
   A2 _ _ _ _ _ := ⟨rfl, fun _ => rfl⟩
   A3 k q _ := by
@@ -962,7 +963,7 @@ theorem adm_vac {K cR : ℝ} (hcR : 0 < cR) (hx : P.p.xh 0 ≤ cR) (hx0 : 0 ≤ 
 end Vac
 
 /-- the interaction of the empty family at the vacuum. -/
-theorem v0R : RLem fun _ K _ => fun {M _} _ {g} P => 1 ≤ g.N → ∀ q : Cube M, (P.Fh 0).WS ∅ P.vac0 (fun _ => 0) q ≤ K := by
+theorem v0R [LamR] : RLem fun _ K _ => fun {M _} _ {g} P => 1 ≤ g.N → ∀ q : Cube M, (P.Fh 0).WS ∅ P.vac0 (fun _ => 0) q ≤ K := by
   refine TyR.rlem_use regThm fun A hA _ _ => ⟨100, by norm_num, fun K hK => ⟨1, one_pos, fun cR hcR _ => ⟨min 1 cR, lt_min one_pos hcR, fun M κ _ g P hP H hN q => ?_⟩⟩⟩
   have hη0 : 0 < min 1 cR := lt_min one_pos hcR
   have hr25 := IsP.rh_25 hP hη0 (min_le_left _ _) hK hN
@@ -1030,7 +1031,7 @@ theorem card_RH (σ : Fam g) {h : ℕ} (hh : h < g.N) : (RR σ h).card ≤ (HO �
   rw [UnR.RR_lt σ hh]; exact card_image_le
 
 /-- **the constants of the removed sites.** -/
-theorem chB {K : ℝ} (σ : Fam g) (hK : 0 ≤ K) (hL : ∀ h, h < g.N → 1 ≤ P.LL (h + 1)) (he : ∀ h, P.p.eh h = Real.exp (-P.LL h)) (hv : ∀ h, h < g.N → ∀ q : Si (side M h), |P.vS h q| ≤ K) :
+theorem chB [LamR] {K : ℝ} (σ : Fam g) (hK : 0 ≤ K) (hL : ∀ h, h < g.N → 1 ≤ P.LL (h + 1)) (he : ∀ h, P.p.eh h = Real.exp (-P.LL h)) (hv : ∀ h, h < g.N → ∀ q : Si (side M h), |P.vS h q| ≤ K) :
     ∏ h ∈ range g.N, ∏ q ∈ RR σ h, (P.Ch h q)⁻¹ ≤ Real.exp ((248 + K) * ∑ h ∈ range g.N, P.LL (h + 1) * ((HO σ h).card : ℝ)) := by
   have he0 : ∀ h, 0 < P.p.eh h := fun h => by rw [he]; exact Real.exp_pos _
   have h1 : ∀ h, h < g.N → ∀ q : Si (side M h), (P.Ch h q)⁻¹ ≤ Real.exp ((248 + K) * P.LL (h + 1)) := fun h hh q => by
@@ -1151,12 +1152,12 @@ namespace PtP
 section Fam
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {K : ℝ} {n sR : ℕ} {hB : GeomB g sR} {σ : Finset (P.cmp n sR hB).C} {x y : A0Var M → ℝ} (w : ∀ c, (P.cmp n sR hB).Om c)
 
-theorem gain_xy (hxy : ∀ u ∈ lab ((P.cmp n sR hB).WW σ), y u = x u) : gainF P n σ y = gainF P n σ x := by
+theorem gain_xy [LamR] (hxy : ∀ u ∈ lab ((P.cmp n sR hB).WW σ), y u = x u) : gainF P n σ y = gainF P n σ x := by
   unfold gainF
   have h1 : ∑ u ∈ V1f P n σ, y u ^ 2 = ∑ u ∈ V1f P n σ, x u ^ 2 := sum_congr rfl fun u hu => by rw [hxy u (ScP.mem_flt.1 hu).2.1]
   rw [h1]
 
-theorem kep_nn (hpos : ∀ q, 0 ≤ 1 + labF P n σ y w (Sum.inl q) / P.rho) : 0 ≤ kepF P n σ y w K := by
+theorem kep_nn [LamR] (hpos : ∀ q, 0 ≤ 1 + labF P n σ y w (Sum.inl q) / P.rho) : 0 ≤ kepF P n σ y w K := by
   unfold kepF
   dsimp only
   refine mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg ?_ (Real.exp_pos _).le) (Real.exp_pos _).le) (by split_ifs <;> norm_num)) (prod_nonneg fun q _ => hpos q)
@@ -1183,7 +1184,7 @@ end PtP
 
 set_option maxHeartbeats 1000000 in
 /-- **T9, T10.** The pointwise bound, with `VacZero` as a hypothesis. -/
-theorem PtP.ptBd0 (h2 : EnLow) (h3 : InterBd) (h4 : FarTot) (h5 : FormH) (h6 : LocHyp) (h7 : VacZero) : PtBd := by
+theorem PtP.ptBd0 [LamR] (h2 : EnLow) (h3 : InterBd) (h4 : FarTot) (h5 : FormH) (h6 : LocHyp) (h7 : VacZero) : PtBd := by
   refine TPre.use (RLem.and (RLem.and PtP.vsR PtP.v0R) (RLem.and heldRd h7)) (TPre.and (TPre.and (PtP.extT h5) h2) (TPre.and h3 (TPre.and h4 h6))) fun A _ => ⟨max 100 A.CW, le_trans (by norm_num) (le_max_left _ _), fun K hK => ⟨1, one_pos, fun cR _ _ => ⟨1 / 4, by norm_num, fun δ₀ hd _ =>
     ⟨4 * K + 300, by have := (le_max_left (100 : ℝ) A.CW).trans hK; linarith, fun Ct hCt a b ha hb => ?_⟩⟩⟩⟩
   have hK100 : 100 ≤ K := (le_max_left _ _).trans hK
@@ -1339,7 +1340,7 @@ theorem PtP.ptBd0 (h2 : EnLow) (h3 : InterBd) (h4 : FarTot) (h5 : FormH) (h6 : L
   linarith
 
 /-- **T9, T10.** The pointwise bound of the factors of a family of components. -/
-theorem ptBd (h2 : EnLow) (h3 : InterBd) (h4 : FarTot) (h5 : FormH) (h6 : LocHyp) : PtBd := PtP.ptBd0 h2 h3 h4 h5 h6 vacZero
+theorem ptBd [LamR] (h2 : EnLow) (h3 : InterBd) (h4 : FarTot) (h5 : FormH) (h6 : LocHyp) : PtBd := PtP.ptBd0 h2 h3 h4 h5 h6 vacZero
 
 end
 

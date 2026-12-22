@@ -26,7 +26,7 @@ namespace G3NGu
 
 open Higgs3dCurv in
 /-- `FlucAt` and `KapX0At` for the same data from one bound per admissible side. -/
-theorem flucKap_of {δ₀ : ℝ} {hδ : 0 < δ₀} {ℓ : ℝ} {j N : ℕ} {dm : ℕ → ℝ} {n₀ : ℕ} {c₁ kq : ℝ}
+theorem flucKap_of [LamR] {δ₀ : ℝ} {hδ : 0 < δ₀} {ℓ : ℝ} {j N : ℕ} {dm : ℕ → ℝ} {n₀ : ℕ} {c₁ kq : ℝ}
     (h : ∀ (n : ℕ) [NeZero n], Admissible j N n → n₀ ≤ n →
       c₁ ≤ HiggsIF.torusExp (ZMod n) (NewLeanP5.cf δ₀ ℓ hδ N (dm n)) (fun ω => (∑ p, wXP N p * ω.1 p) ^ 2) ∧
       kq ≤ HiggsIF.torusExp (ZMod n) (NewLeanP5.cf δ₀ ℓ hδ N (dm n)) (fun ω => (∑ p, wXP N p * ω.1 p) ^ 4)
@@ -36,7 +36,7 @@ theorem flucKap_of {δ₀ : ℝ} {hδ : 0 < δ₀} {ℓ : ℝ} {j N : ℕ} {dm :
 
 set_option maxHeartbeats 6400000 in
 /-- the proof of `uniformNT` with `KapX0U` in the bundle: `UniformNGx` from the same lemmas and `KapX0U`. -/
-theorem uniformNGu_of (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) (h2 : ObsLaw) (h3 : ExpEx) (h4 : LocHyp) (h5 : IntSum) (h6 : ConvT) (h7 : FormH)
+theorem uniformNGu_of [LamR] (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) (h2 : ObsLaw) (h3 : ExpEx) (h4 : LocHyp) (h5 : IntSum) (h6 : ConvT) (h7 : FormH)
     (h8 : ThmC0) (h9 : PriceC) (hUT : UnitTilt) (hBM : BoundsMono) (hIU : IntSumU) (hRH : RowH) (hMM : MdlMean) (hAS : AvgShift) (hAF : AvgForm) (hAL : AvgLow)
     (hKap : KapX0U) :
     ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ UniformNGx δbar := by
@@ -77,10 +77,10 @@ theorem uniformNGu_of (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodE
   obtain ⟨κ', Cq, hκ', hCq, hS6⟩ := section6E (C₀ := 4 * Ct) (c₀ := A.γ / 4000) (κ := 1) (by linarith) (by positivity) one_pos
   have hCq0 : 0 < Cq := by linarith
   have hk1 : 0 < k.M₁ := k.M₁_pos
-  obtain ⟨τ₁, m, hτ₁, hm, hGap⟩ := R2.gapAt_of_unit (μ := δ₀ ^ 2 / 150) (Λ := Ct) (Kd := Ct) (ν := 1 / Ct) (κ' := κ') (Cq := Cq) (κ₀ := κ' / 16) (η := 1 / Ct)
-    (by positivity) (by nlinarith) (by linarith) (by positivity) hκ' hCq (by positivity) le_rfl (by positivity) (one_div_le_one_div_of_le (by norm_num) hCt2)
-  have hcls : Cls (δ₀ ^ 2 / 150) Ct (1 / Ct) κ' Cq (κ' / 16) (1 / Ct) :=
-    ⟨by positivity, by nlinarith, by linarith, by positivity, hκ', hCq, by positivity, le_rfl, by positivity, one_div_le_one_div_of_le (by norm_num) hCt2⟩
+  obtain ⟨τ₁, m, hτ₁, hm, hGap⟩ := R2.gapAt_of_unit (μ := lamLo * δ₀ ^ 2 / 150) (Λ := Ct) (Kd := Ct) (ν := 1 / Ct) (κ' := κ') (Cq := Cq) (κ₀ := κ' / 16) (η := 1 / Ct)
+    (by positivity) (by nlinarith [mul_le_of_le_one_left (sq_nonneg δ₀) lamLo_le_one]) (by linarith) (by positivity) hκ' hCq (by positivity) le_rfl (by positivity) (one_div_le_one_div_of_le (by norm_num) hCt2)
+  have hcls : Cls (lamLo * δ₀ ^ 2 / 150) Ct (1 / Ct) κ' Cq (κ' / 16) (1 / Ct) :=
+    ⟨by positivity, by nlinarith [mul_le_of_le_one_left (sq_nonneg δ₀) lamLo_le_one], by linarith, by positivity, hκ', hCq, by positivity, le_rfl, by positivity, one_div_le_one_div_of_le (by norm_num) hCt2⟩
   obtain ⟨τ₂, hτ₂, hTilt⟩ := hUT (Kd := Ct) hcls
   obtain ⟨τ, hτ, hτ1, hτ2⟩ : ∃ τ : ℝ, 0 < τ ∧ τ ≤ τ₁ ∧ τ ≤ τ₂ := ⟨min τ₁ τ₂, lt_min hτ₁ hτ₂, min_le_left _ _, min_le_right _ _⟩
   obtain ⟨lA, hAL⟩ := hAL
@@ -177,7 +177,7 @@ theorem uniformNGu_of (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodE
       rw [a1, if_pos ⟨by omega, NeZero.pos M, hj, hM0⟩, hμ, he₀]
     obtain ⟨e0, e1, e01⟩ := x6 δ₀ ℓ (δm (n + 1) (M * 5 ^ (n + 1))) hδ₀
     have hI : ∀ G : (Pl (5 * side M n) → ℝ) → ℂ, int0 (n := 5 * side M n) (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).γ (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).lam
-        (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).ρ0 (δm (n + 1) (M * 5 ^ (n + 1))) G = int0 (n := 5 * side M n) P.p.e₀ (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) G := by
+        (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).ρ0 (δm (n + 1) (M * 5 ^ (n + 1))) G = int0 (n := 5 * side M n) P.p.e₀ (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) G := by
       intro G
       show int0 (n := 5 * side M n) (Higgs3dCurv.ef ℓ (n + 1)) (Higgs3dCurv.lamf ℓ (n + 1)) (Real.sqrt (Higgs3dCurv.rhof2 δ₀ ℓ (n + 1))) (δm (n + 1) (M * 5 ^ (n + 1))) G = _
       rw [hdm, lamf_eq, rho_eq δ₀ ℓ hδ₀ (n + 1) P.p.x₀ hx0', he₀]
@@ -283,7 +283,7 @@ theorem uniformNGu_of (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodE
     rw [hPw, hQ] at hTl
     obtain ⟨-, hmass, -⟩ := hMM (side M (n + 1)) (SuP.cfP P hep hx₀) rfl
     obtain ⟨z, -, hz⟩ := FlP.mean_low (P := P) (n := n) hep hx₀ hmass hMe (by omega) (r := P.p.eh 0 * s₀ / 2) (κ₀ := κ' / 16) (Q := 1 + κ' / 16 / 32) hκ0 (by linarith) (by linarith) hTl
-    have hA1 := hAL ℓ hℓA (n + 1) M hMe (by omega) (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (by positivity) (by positivity) z
+    have hA1 := hAL ℓ hℓA (n + 1) M hMe (by omega) (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (by positivity) (by positivity) z
     rw [← he₀] at hA1
     have hfin := FlP.sec_low (P := P) (n := n) hMM hAS hAF hep hx₀ hMe hM3 (r := P.p.eh 0 * s₀ / 2) hs₀ (by linarith) hN' z hz hA1
     -- the fourth cumulant at the same point (KapX0U)
@@ -303,7 +303,7 @@ theorem uniformNGu_of (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodE
       refine cf_ext ?_ ?_ ?_ rfl ?_
       · show Higgs3dCurv.ef ℓ (n + 1) = P.p.e₀
         rw [he₀]
-      · show Higgs3dCurv.lamf ℓ (n + 1) = P.p.e₀ ^ 2 / 8
+      · show Higgs3dCurv.lamf ℓ (n + 1) = lamR * P.p.e₀ ^ 2
         rw [lamf_eq, he₀]
       · show Real.sqrt (Higgs3dCurv.rhof2 δ₀ ℓ (n + 1)) = P.p.x₀ / P.p.e₀
         rw [rho_eq δ₀ ℓ hδ₀ (n + 1) P.p.x₀ hx0', he₀]
@@ -315,7 +315,7 @@ end G3NGu
 
 /-- **the construction with the fourth cumulant** from the two printed inputs and `KapX0U`: the proof of `uniformNT`
 with the proven lemmas of `mainNT_of`, and `KapX0U` in the bundle (`G3NGu.uniformNGu_of`). -/
-theorem uniformNGuOf : UniformNGuOf := fun hS hG hKap =>
+theorem uniformNGuOf [LamR] : UniformNGuOf := fun hS hG hKap =>
   G3NGu.uniformNGu_of hS hG flowHF goodEx obsLaw expEx locThm intThm convT formH thmCThm priceC
     (unitTilt (unitBulk gasBulk) abstOK boundsMono freeLabel) boundsMono intSumU rowH mdlMean avgShift avgForm (avgLow mdlMean) hKap
 

@@ -26,8 +26,8 @@ section Model
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g)
 
 /-- energy, interaction, logarithm of the density of the radial label: at one cube, as functions of complex labels. -/
-def GE (q : Cube M) (v : A0Var M → ℂ) : ℂ := (((P.p.e₀ ^ 2)⁻¹ : ℝ) : ℂ) * mE 0 P.p.x₀ (LhP.Fv P.p (P.p.eh 0) v) q
-def GW (q : Cube M) (v : A0Var M → ℂ) : ℂ := P.p.WW P.μ₀ 0 q (LhP.Fv P.p (P.p.eh 0) v)
+def GE [LamR] (q : Cube M) (v : A0Var M → ℂ) : ℂ := (((P.p.e₀ ^ 2)⁻¹ : ℝ) : ℂ) * mE 0 P.p.x₀ (LhP.Fv P.p (P.p.eh 0) v) q
+def GW [LamR] (q : Cube M) (v : A0Var M → ℂ) : ℂ := P.p.WW P.μ₀ 0 q (LhP.Fv P.p (P.p.eh 0) v)
 def Glg (q : Cube M) (v : A0Var M → ℂ) : ℂ := Complex.log (1 + v (Sum.inl q) / (P.rho : ℂ))
 
 /-- the sum over the cubes, on real labels. -/
@@ -37,12 +37,12 @@ def dC (q q' : Cube M) : ℝ := (dT q q' : ℝ)
 
 end Model
 
-def FamT : Prop := TPre fun _ _ _ Ct _ _ => fun {_ _} _ {_} P => 0 < P.p.eh 0 ∧ FamB own dC (GE P) (1 / (Ct * P.p.eh 0)) (Ct / P.p.eh 0 ^ 2) (1 / Ct) ∧
+def FamT [LamR] : Prop := TPre fun _ _ _ Ct _ _ => fun {_ _} _ {_} P => 0 < P.p.eh 0 ∧ FamB own dC (GE P) (1 / (Ct * P.p.eh 0)) (Ct / P.p.eh 0 ^ 2) (1 / Ct) ∧
   FamB own dC (GW P) (1 / (Ct * P.p.eh 0)) Ct (1 / Ct) ∧ FamB own dC (Glg P) (1 / (Ct * P.p.eh 0)) Ct (1 / Ct)
 
-def VzT : Prop := TPre fun _ _ _ Ct _ _ => fun {M _} _ {_} P => ∀ z : Si M, (∀ s, vz P z (Sum.inl s) = 0) ∧ ∑ u, |vz P z u| ≤ Ct
+def VzT [LamR] : Prop := TPre fun _ _ _ Ct _ _ => fun {M _} _ {_} P => ∀ z : Si M, (∀ s, vz P z (Sum.inl s) = 0) ∧ ∑ u, |vz P z u| ≤ Ct
 
-def EuT : Prop := TPre fun _ _ _ _ _ _ => fun {M _} _ {_} P => fderiv ℝ (Eu P) 0 = 0 ∧ ∀ z : Si M, iteratedFDeriv ℝ 3 (Eu P) 0 ![vz P z, vz P z, vz P z] = 0
+def EuT [LamR] : Prop := TPre fun _ _ _ _ _ _ => fun {M _} _ {_} P => fderiv ℝ (Eu P) 0 = 0 ∧ ∀ z : Si M, iteratedFDeriv ℝ 3 (Eu P) 0 ![vz P z, vz P z, vz P z] = 0
 
 /-! ## from a family to the bounds of the derivatives -/
 
@@ -86,14 +86,14 @@ end Fam
 section Mod
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g}
 
-theorem en0_GE (he : 0 < P.p.eh 0) (x : A0Var M → ℝ) (q : Cube M) : P.en0 x q = (GE P q (iR (A0Var M) x)).re := by
+theorem en0_GE [LamR] (he : 0 < P.p.eh 0) (x : A0Var M → ℝ) (q : Cube M) : P.en0 x q = (GE P q (iR (A0Var M) x)).re := by
   refine (congrFun (LhP.en0_eq he q) x).trans ?_
   unfold LhP.enR GE
   rw [Complex.re_ofReal_mul, div_eq_inv_mul]; rfl
 
-theorem Eu_eq (he : 0 < P.p.eh 0) : Eu P = Su (GE P) := funext fun x => sum_congr rfl fun q _ => en0_GE he x q
+theorem Eu_eq [LamR] (he : 0 < P.p.eh 0) : Eu P = Su (GE P) := funext fun x => sum_congr rfl fun q _ => en0_GE he x q
 
-theorem VsM_eq (he : 0 < P.p.eh 0) {r A : ℝ} (hr : 0 < r) (hh : ∀ q, DifferentiableOn ℂ (GE P q) (ball 0 r)) : VsM P = VV (Eu P) (Su (GW P)) (Su (Glg P)) := funext fun x => by
+theorem VsM_eq [LamR] (he : 0 < P.p.eh 0) {r A : ℝ} (hr : 0 < r) (hh : ∀ q, DifferentiableOn ℂ (GE P q) (ball 0 r)) : VsM P = VV (Eu P) (Su (GW P)) (Su (Glg P)) := funext fun x => by
   have e1 : ∀ q, (P.p.WW P.μ₀ 0 q (P.crt0 x)).re = (GW P q (iR (A0Var M) x)).re := fun q => by
     rw [LhP.crt_eq he x]; rfl
   have e2 : ∀ q : Si M, Real.log (1 + x (Sum.inl q) / P.rho) = (Glg P q (iR (A0Var M) x)).re := fun q => by
@@ -156,7 +156,7 @@ theorem thr (Ct : ℝ) : ∃ l₁ : ℝ, 1 ≤ l₁ ∧ (1 ≤ Ct → ∀ l : �
   · exact ⟨1, le_rfl, fun h' => absurd h' h⟩
 
 set_option maxHeartbeats 3200000 in
-theorem l5T_of (hF : FamT) (hV : VzT) (hE : EuT) : L5T := by
+theorem l5T_of [LamR] (hF : FamT) (hV : VzT) (hE : EuT) : L5T := by
   choose lF h1l hlF using thr
   refine NGloc.TPre.raise (hF.and (hV.and hE)) lF ?_
   intro A K cR Ct a b M κ _ g P hCt hl hP hM

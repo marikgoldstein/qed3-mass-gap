@@ -623,11 +623,12 @@ open NewLeanP5 (cd dT)
 /-! ## E. the distances for good parameters -/
 
 /-- the constants that these two claims need: `K ≥ 1`, `η = 1`. -/
-theorem rlem_of (C : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop)
+theorem rlem_of [LamR] (C : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop)
     (H : ∀ (A : RBase) (K cR : ℝ) (M κ : ℕ) [NeZero M] (g : Geom M κ) (P : RPar g), 1 ≤ K → P.Good A K cR 1 → C A K cR P) : RLem C := by
   intro δ Mc gM k _ _ _ _ _ _ _
   exact ⟨1, 1, 1, one_pos, le_rfl, le_rfl, one_pos, 1, one_pos, fun A _ _ _ _ _ _ κ₁ ε _ _ => ⟨1, 1, le_rfl, le_rfl, fun K hK => ⟨1, one_pos, fun cR _ _ => ⟨1, one_pos, fun M κ _ g P hP => H A K cR M κ g P hK hP⟩⟩⟩⟩
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ}
 
 theorem LL_ge (hP : P.Good A K cR 1) {i : ℕ} (hi : i ≤ g.N) : 1 ≤ P.LL i := by simpa using hP.L_large i hi
@@ -707,7 +708,7 @@ theorem ro_rh (hK : 1 ≤ K) (hP : P.Good A K cR 1) {h : ℕ} (hh : h ≤ g.N) :
 end GeP
 
 open GeP in
-theorem geo1 : Geo1 := by
+theorem geo1 [LamR] : Geo1 := by
   refine rlem_of _ ?_
   intro A K cR M κ _ g P hK hP h hh c _ q hq x hx z hz
   have h1 : up M h z ∈ c.RN g.N g.bx g.ρf := (mem_filter.1 hz).2
@@ -725,7 +726,7 @@ theorem geo1 : Geo1 := by
   omega
 
 open GeP in
-theorem geo2 : Geo2 := by
+theorem geo2 [LamR] : Geo2 := by
   refine rlem_of _ ?_
   intro A K cR M κ _ g P hK hP h hh σ hσ x hx
   obtain ⟨y, hy, hxy⟩ := hx

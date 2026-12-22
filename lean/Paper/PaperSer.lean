@@ -40,7 +40,7 @@ variable {M N : ℕ} [NeZero M]
 
 /-- **One step without regions.** For interactions `W` of the height `h+1` in the class with the bound `B` and `(P₀³ + B P₀) e ≤ ε₁`, `e` the coupling of the height `h+1`, the densities of the step are in the class of the height `h` with a bound `Cs` that does not depend on `B`.
     Order of the constants: the rate `g`, then the size `cs` of the domain, then `ε₁, Pm, Cs`. The second part: if `W` depends continuously on a real parameter, so do the densities. -/
-def StepOne : Prop := ∀ (δ Mc gM : ℝ) (k : MinC), 0 < δ → 1 ≤ Mc → 0 < gM → gM ≤ 1 → MinF1 δ Mc gM k → MinF3 δ Mc gM k → MinHol δ Mc k →
+def StepOne [LamR] : Prop := ∀ (δ Mc gM : ℝ) (k : MinC), 0 < δ → 1 ≤ Mc → 0 < gM → gM ≤ 1 → MinF1 δ Mc gM k → MinF3 δ Mc gM k → MinHol δ Mc k →
   ∃ g₁ : ℝ, 0 < g₁ ∧ 64 * g₁ ≤ gM ∧ ∀ g : ℝ, 0 < g → g ≤ g₁ → ∃ cs : ℝ, 0 < cs ∧ cs ≤ k.c₂ ∧ ∀ cD : ℝ, 0 < cD → cD ≤ cs → ∃ ε₁ Pm Cs : ℝ, 0 < ε₁ ∧ 1 ≤ Pm ∧ 1 ≤ Cs ∧
     ∀ (M N h : ℕ) [NeZero M], h < N → ∀ (p : Par M N) (P₀ : ℝ), p.StepOK δ Mc k cD h P₀ → Pm ≤ P₀ →
       (∀ (W : Si (side M (h + 1)) → FF M N → ℂ) (B : ℝ), 0 ≤ B → (P₀ ^ 3 + B * P₀) * p.ek h ≤ ε₁ → Loc p g cD (h + 1) W B → Loc p g cD h (p.SS h W) Cs) ∧

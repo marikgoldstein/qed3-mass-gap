@@ -117,6 +117,7 @@ theorem Nr_ste {h : ℕ} (e : El (side M h)) : Nr 4 (steH (M := M) e) {eSit e} :
 
 section Foot
 
+variable [LamR]
 variable {P : RPar g} {A : RBase} {K cR η : ℝ}
 
 /-- the numbers that are used here. -/

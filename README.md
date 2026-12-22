@@ -16,9 +16,9 @@ More precisely, for a family of Villain lattice models, we demonstrate and uncon
 - every continuum limit is non-trivial: its Hilbert space contains more than the vacuum;
 - no continuum limit is a free field: a truncated four-point function of the field strength at four different times is positive, and so is the fourth cumulant of a smeared field strength.
 
-Statements 1 and 3 are borrowed from the existence proof but formalized here. The proof holds in a window deep in the Higgs phase, `e⁴` is small compared with `−m²`. and `λ = e²/8`, so that the photon and the Higgs particle have the same bare mass.
+Statements 1 and 3 are borrowed from the existence proof but formalized here. The proof holds in a window deep in the Higgs phase, where `e⁴` is small compared with `−m²`, for any fixed ratio `λ/e²`, so that the photon and the Higgs particle can have any ratio of bare masses.
 
-The precise statements of the theorems are found in `lean/README.md` (`PaperLean.mainThmU`) and in Theorem 1.1 of the paper. For instance, the mass gap statement is:
+The precise statements of the theorems are found in `lean/README.md` (`RK.mainThmK`) and in Theorem 1.1 of the paper. For instance, the mass gap statement is:
 
 ```lean
 /-- Mass gap μ: |S(Θa · τ_t b) - S(Θa) S(b)|² ≤ exp(-2 μ t) · S(Θa · a) · S(Θb · b). -/
@@ -35,7 +35,7 @@ M. Goldstein and A. Guevara
 ## Contents
 
 - `paper/`: the paper, `mass_gap_abelian_higgs_3d.pdf`.
-- `lean/`: the proof in Lean 4 (v4.35.0-rc2, with [Mathlib](https://mathlib.org/)): 393 files, about 193,600 lines, no `sorry`, only the axioms `propext`, `Classical.choice` and `Quot.sound`. To build
+- `lean/`: the proof in Lean 4 (v4.35.0-rc2, with [Mathlib](https://mathlib.org/)): 396 files, about 194,300 lines, no `sorry`, only the axioms `propext`, `Classical.choice` and `Quot.sound`. To build
   
     `cd lean && lake exe cache get && lake build`. 
 
@@ -53,7 +53,7 @@ This repository borrows from two libraries:
 - That the continuum limit is unique, or that the limits exist without passing to subsequences (we think this is not hard to prove)
 - how large the mass gap is (we don't know how to address this)
 - That the theory is interacting in the sense of scattering (haven't tried)
-- Other ratios of the couplings or strong coupling, in particular what happens at phase transition. 
+- Strong coupling, in particular what happens at phase transition, or a ratio `λ/e²` that goes to 0 or infinity. 
 
 Is the theory actually scalar QED3? It is not shown that the limit is actually the standard abelian Higgs action. One can convince oneself this is the case by running lattice simulations at e.g. couplings e² = 0.25, 0.5 , 1 with unit mass ratio, with finer and finer spacing, and comparing with the expected 1-loop perturbation theory. 4pt function matches up to a remainder of -0.069(10) × e⁴ (the expected size of the next correction). However, we note this is outside the window defined above.
 

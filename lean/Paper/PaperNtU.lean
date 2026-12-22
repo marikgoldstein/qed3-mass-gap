@@ -28,7 +28,7 @@ namespace PaperLean
 noncomputable section
 
 /-- the uniform estimates: a rate and a bound of the counterterm for `δ₀`; for every large `ℓ` a number `c₁ > 0`; for every number `N ≥ 1` of steps a counterterm with the gap and with the fluctuation at least `c₁`. -/
-def UniformNT (δbar : ℝ) : Prop := ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → ∃ (j : ℕ) (m C₁ ℓmin : ℝ), 0 < j ∧ Even j ∧ 0 < m ∧
+def UniformNT [LamR] (δbar : ℝ) : Prop := ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → ∃ (j : ℕ) (m C₁ ℓmin : ℝ), 0 < j ∧ Even j ∧ 0 < m ∧
   ∀ ℓ : ℝ, ℓmin ≤ ℓ → ∃ c₁ : ℝ, 0 < c₁ ∧ ∀ N : ℕ, 1 ≤ N → ∃ (dm : ℕ → ℝ) (n₀ : ℕ), (∀ n, |dm n| ≤ C₁ * Real.exp (-2 * ℓ) / 5 ^ N) ∧ R2.GapAt δ₀ hδ ℓ j N dm m ∧ FlucAt δ₀ hδ ℓ j N dm n₀ c₁
 
 theorem upSurj {M : ℕ} [NeZero M] : ∀ (i : ℕ) (z : Si M), ∃ x : Si (side M i), up M i x = z
@@ -42,7 +42,7 @@ theorem cf_ext {c c' : HiggsIF.Coeffs} (h1 : c.γ = c'.γ) (h2 : c.lam = c'.lam)
 
 set_option maxHeartbeats 6400000 in
 /-- the uniform estimates of the proof of the main theorem, with the fluctuation of the smeared curvature for the SAME counterterm. The first part is the proof of `PaperLean.massGap` (in the form of `R2.uniformGap`). -/
-theorem uniformNT (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) (h2 : ObsLaw) (h3 : ExpEx) (h4 : LocHyp) (h5 : IntSum) (h6 : ConvT) (h7 : FormH)
+theorem uniformNT [LamR] (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) (h2 : ObsLaw) (h3 : ExpEx) (h4 : LocHyp) (h5 : IntSum) (h6 : ConvT) (h7 : FormH)
     (h8 : ThmC0) (h9 : PriceC) (hUT : UnitTilt) (hBM : BoundsMono) (hIU : IntSumU) (hRH : RowH) (hMM : MdlMean) (hAS : AvgShift) (hAF : AvgForm) (hAL : AvgLow) :
     ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ UniformNT δbar := by
   obtain ⟨M₁', δ, Mc, hM₁', hδ, hMc, hK⟩ := hG
@@ -81,10 +81,10 @@ theorem uniformNT (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) (
   obtain ⟨κ', Cq, hκ', hCq, hS6⟩ := section6E (C₀ := 4 * Ct) (c₀ := A.γ / 4000) (κ := 1) (by linarith) (by positivity) one_pos
   have hCq0 : 0 < Cq := by linarith
   have hk1 : 0 < k.M₁ := k.M₁_pos
-  obtain ⟨τ₁, m, hτ₁, hm, hGap⟩ := R2.gapAt_of_unit (μ := δ₀ ^ 2 / 150) (Λ := Ct) (Kd := Ct) (ν := 1 / Ct) (κ' := κ') (Cq := Cq) (κ₀ := κ' / 16) (η := 1 / Ct)
-    (by positivity) (by nlinarith) (by linarith) (by positivity) hκ' hCq (by positivity) le_rfl (by positivity) (one_div_le_one_div_of_le (by norm_num) hCt2)
-  have hcls : Cls (δ₀ ^ 2 / 150) Ct (1 / Ct) κ' Cq (κ' / 16) (1 / Ct) :=
-    ⟨by positivity, by nlinarith, by linarith, by positivity, hκ', hCq, by positivity, le_rfl, by positivity, one_div_le_one_div_of_le (by norm_num) hCt2⟩
+  obtain ⟨τ₁, m, hτ₁, hm, hGap⟩ := R2.gapAt_of_unit (μ := lamLo * δ₀ ^ 2 / 150) (Λ := Ct) (Kd := Ct) (ν := 1 / Ct) (κ' := κ') (Cq := Cq) (κ₀ := κ' / 16) (η := 1 / Ct)
+    (by positivity) (by nlinarith [mul_le_of_le_one_left (sq_nonneg δ₀) lamLo_le_one]) (by linarith) (by positivity) hκ' hCq (by positivity) le_rfl (by positivity) (one_div_le_one_div_of_le (by norm_num) hCt2)
+  have hcls : Cls (lamLo * δ₀ ^ 2 / 150) Ct (1 / Ct) κ' Cq (κ' / 16) (1 / Ct) :=
+    ⟨by positivity, by nlinarith [mul_le_of_le_one_left (sq_nonneg δ₀) lamLo_le_one], by linarith, by positivity, hκ', hCq, by positivity, le_rfl, by positivity, one_div_le_one_div_of_le (by norm_num) hCt2⟩
   obtain ⟨τ₂, hτ₂, hTilt⟩ := hUT (Kd := Ct) hcls
   obtain ⟨τ, hτ, hτ1, hτ2⟩ : ∃ τ : ℝ, 0 < τ ∧ τ ≤ τ₁ ∧ τ ≤ τ₂ := ⟨min τ₁ τ₂, lt_min hτ₁ hτ₂, min_le_left _ _, min_le_right _ _⟩
   obtain ⟨lA, hAL⟩ := hAL
@@ -178,7 +178,7 @@ theorem uniformNT (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) (
       rw [a1, if_pos ⟨by omega, NeZero.pos M, hj, hM0⟩, hμ, he₀]
     obtain ⟨e0, e1, e01⟩ := x6 δ₀ ℓ (δm (n + 1) (M * 5 ^ (n + 1))) hδ₀
     have hI : ∀ G : (Pl (5 * side M n) → ℝ) → ℂ, int0 (n := 5 * side M n) (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).γ (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).lam
-        (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).ρ0 (δm (n + 1) (M * 5 ^ (n + 1))) G = int0 (n := 5 * side M n) P.p.e₀ (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) G := by
+        (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).ρ0 (δm (n + 1) (M * 5 ^ (n + 1))) G = int0 (n := 5 * side M n) P.p.e₀ (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) G := by
       intro G
       show int0 (n := 5 * side M n) (Higgs3dCurv.ef ℓ (n + 1)) (Higgs3dCurv.lamf ℓ (n + 1)) (Real.sqrt (Higgs3dCurv.rhof2 δ₀ ℓ (n + 1))) (δm (n + 1) (M * 5 ^ (n + 1))) G = _
       rw [hdm, lamf_eq, rho_eq δ₀ ℓ hδ₀ (n + 1) P.p.x₀ hx0', he₀]
@@ -282,7 +282,7 @@ theorem uniformNT (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) (
     rw [hPw, hQ] at hTl
     obtain ⟨-, hmass, -⟩ := hMM (side M (n + 1)) (SuP.cfP P hep hx₀) rfl
     obtain ⟨z, -, hz⟩ := FlP.mean_low (P := P) (n := n) hep hx₀ hmass hMe (by omega) (r := P.p.eh 0 * s₀ / 2) (κ₀ := κ' / 16) (Q := 1 + κ' / 16 / 32) hκ0 (by linarith) (by linarith) hTl
-    have hA1 := hAL ℓ hℓA (n + 1) M hMe (by omega) (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (by positivity) (by positivity) z
+    have hA1 := hAL ℓ hℓA (n + 1) M hMe (by omega) (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (by positivity) (by positivity) z
     rw [← he₀] at hA1
     have hfin := FlP.sec_low (P := P) (n := n) hMM hAS hAF hep hx₀ hMe hM3 (r := P.p.eh 0 * s₀ / 2) hs₀ (by linarith) hN' z hz hA1
     -- the coefficients of the model
@@ -298,7 +298,7 @@ theorem uniformNT (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) (
       refine cf_ext ?_ ?_ ?_ rfl ?_
       · show Higgs3dCurv.ef ℓ (n + 1) = P.p.e₀
         rw [he₀]
-      · show Higgs3dCurv.lamf ℓ (n + 1) = P.p.e₀ ^ 2 / 8
+      · show Higgs3dCurv.lamf ℓ (n + 1) = lamR * P.p.e₀ ^ 2
         rw [lamf_eq, he₀]
       · show Real.sqrt (Higgs3dCurv.rhof2 δ₀ ℓ (n + 1)) = P.p.x₀ / P.p.e₀
         rw [rho_eq δ₀ ℓ hδ₀ (n + 1) P.p.x₀ hx0', he₀]

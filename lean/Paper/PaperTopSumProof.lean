@@ -155,7 +155,7 @@ theorem plaq_rgl (p : Par M N) {s : ℕ} {c₇ : ℝ} (hs : 2 ≤ s) (hn : 4 * s
 variable {κ : ℕ} {g : Geom M κ} {P : RPar g}
 
 /-- **a plaquette of the new configuration** is small if the windows hold over the blocks of its corners. -/
-theorem plaq_win {n : ℕ} (hs : 2 ≤ P.s n) (hn : 4 * P.s n + 4 ≤ side M n) (σ : Fam g) (w : Wd M) (y : Yy (side M n)) (l : Lb (side M n) → ℝ) (q : Pl (5 * side M n)) {T Ct : ℝ} (hC : ∀ b, |P.p.tc n (P.s n) P.c₇ y b| ≤ Ct)
+theorem plaq_win [LamR] {n : ℕ} (hs : 2 ≤ P.s n) (hn : 4 * P.s n + 4 ≤ side M n) (σ : Fam g) (w : Wd M) (y : Yy (side M n)) (l : Lb (side M n) → ℝ) (q : Pl (5 * side M n)) {T Ct : ℝ} (hC : ∀ b, |P.p.tc n (P.s n) P.c₇ y b| ≤ Ct)
     (h0 : 0 ≤ Ct + P.p.eh (n + 1) * T) (hτ : Ct + P.p.eh (n + 1) * T ≤ 1 / 50)
     (hw : ∀ x : Si (side M (n + 1)), (∃ z ∈ crn (Sum.inr (Sum.inr q) : EC (5 * side M n)), bl (n := side M n) x = bl z) → P.winL n T (P.cn n σ y w l) y x ≠ 0) :
     |Complex.arg (plaqU (cl (m := 5 * side M n) (P.cn n σ y w l).2) q)| ≤ 4 * P.c₇ + 24 * (Ct + P.p.eh (n + 1) * T) := by
@@ -372,20 +372,20 @@ theorem lE_off {q : Pl (5 * side M n)} (hq : ∀ c : ↥σ, q ∉ Pfc n c.1) : l
 
 variable (P y v) in
 /-- the configuration of the finest level; the integer field that belongs to the integers of the components. -/
-def Yt (w : ∀ c : ↥σ, HV n c.1) : Yy (5 * side M n) := P.fldV σ (glu n σ w) y v (n + 1)
+def Yt [LamR] (w : ∀ c : ↥σ, HV n c.1) : Yy (5 * side M n) := P.fldV σ (glu n σ w) y v (n + 1)
 variable (P y v) in
-def mm (w : ∀ c : ↥σ, HV n c.1) (q : Pl (5 * side M n)) : ℤ := lE w q - kk P.p.e₀ (Yt P y v w).2 q
+def mm [LamR] (w : ∀ c : ↥σ, HV n c.1) (q : Pl (5 * side M n)) : ℤ := lE w q - kk P.p.e₀ (Yt P y v w).2 q
 variable (P y v) in
 /-- its curvature. -/
-def Fm (w : ∀ c : ↥σ, HV n c.1) : Pl (5 * side M n) → ℝ := curvC P.p.e₀ (Yt P y v w).2 (mm P y v w)
+def Fm [LamR] (w : ∀ c : ↥σ, HV n c.1) : Pl (5 * side M n) → ℝ := curvC P.p.e₀ (Yt P y v w).2 (mm P y v w)
 variable (P y v) in
 /-- the principal curvature. -/
-def fp (w : ∀ c : ↥σ, HV n c.1) (q : Pl (5 * side M n)) : ℝ := Complex.arg (plaqU (cl (Yt P y v w).2) q) / P.p.e₀
+def fp [LamR] (w : ∀ c : ↥σ, HV n c.1) (q : Pl (5 * side M n)) : ℝ := Complex.arg (plaqU (cl (Yt P y v w).2) q) / P.p.e₀
 
-theorem Fm_eq (he : 0 < P.p.e₀) (q : Pl (5 * side M n)) : Fm P y v w q = fp P y v w q + 2 * Real.pi / P.p.e₀ * (lE w q : ℝ) := curvC_kk he _ (lE w) q
+theorem Fm_eq [LamR] (he : 0 < P.p.e₀) (q : Pl (5 * side M n)) : Fm P y v w q = fp P y v w q + 2 * Real.pi / P.p.e₀ * (lE w q : ℝ) := curvC_kk he _ (lE w) q
 
 /-- the principal curvature at a held plaquette is that of the component. -/
-theorem fp_held (hσ : IsFam g σ) (hh : n < g.N) (c : ↥σ) {q : Pl (5 * side M n)} (hq : crn (plE q) ⊆ HO {c.1} n) : fp P y v w q = P.fpr n c.1 y (w c) q := by
+theorem fp_held [LamR] (hσ : IsFam g σ) (hh : n < g.N) (c : ↥σ) {q : Pl (5 * side M n)} (hq : crn (plE q) ⊆ HO {c.1} n) : fp P y v w q = P.fpr n c.1 y (w c) q := by
   have H := FsP.fld_HO (P := P) (n := n) (w := w) (y := y) (v := v) hσ hh c
   have h1 : (q.1 : Si (side M (n + 1))) ∈ HO {c.1} n := hq (mem_insert_self _ _)
   have h2 := hq (mem_insert_of_mem (mem_insert_self _ _))
@@ -395,7 +395,7 @@ theorem fp_held (hσ : IsFam g σ) (hh : n < g.N) (c : ↥σ) {q : Pl (5 * side 
   exact congrArg (fun z : ℂ => Complex.arg z / P.p.e₀) h5
 
 /-- the true curvature at a held plaquette is that of the component. -/
-theorem Fm_held (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) (c : ↥σ) {q : Pl (5 * side M n)} (hq : crn (plE q) ⊆ HO {c.1} n) : Fm P y v w q = P.ftr n c.1 y (w c) q := by
+theorem Fm_held [LamR] (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) (c : ↥σ) {q : Pl (5 * side M n)} (hq : crn (plE q) ⊆ HO {c.1} n) : Fm P y v w q = P.ftr n c.1 y (w c) q := by
   rw [Fm_eq he, fp_held hσ hh c hq, lE_held hσ hh c hq]
   unfold RPar.ftr lC
   congr 2
@@ -404,7 +404,7 @@ theorem Fm_held (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) (c : ↥σ
   · exact Int.cast_zero
 
 /-- the integer field at a held plaquette is that of the component. -/
-theorem mm_held (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) (c : ↥σ) {q : Pl (5 * side M n)} (hq : crn (plE q) ⊆ HO {c.1} n) : P.mfd n c.1 y (w c) q = mm P y v w q := by
+theorem mm_held [LamR] (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) (c : ↥σ) {q : Pl (5 * side M n)} (hq : crn (plE q) ⊆ HO {c.1} n) : P.mfd n c.1 y (w c) q = mm P y v w q := by
   have H := FsP.fld_HO (P := P) (n := n) (w := w) (y := y) (v := v) hσ hh c
   have h1 : (q.1 : Si (side M (n + 1))) ∈ HO {c.1} n := hq (mem_insert_self _ _)
   have h2 := hq (mem_insert_of_mem (mem_insert_self _ _))
@@ -422,7 +422,7 @@ theorem mm_held (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) (c : ↥σ
   rw [h7, round_intCast]
 
 /-- **the integer field is closed at a 3-cube with a face in the plaquettes of `c`** if and only if that of the component is. -/
-theorem dPl_held (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) (c : ↥σ) {x : Si (5 * side M n)} (hx : hasF (Pfc n c.1) x) : HiggsIF.dPlaq (P.mfd n c.1 y (w c)) x = HiggsIF.dPlaq (mm P y v w) x := by
+theorem dPl_held [LamR] (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) (c : ↥σ) {x : Si (5 * side M n)} (hx : hasF (Pfc n c.1) x) : HiggsIF.dPlaq (P.mfd n c.1 y (w c)) x = HiggsIF.dPlaq (mm P y v w) x := by
   obtain ⟨q, hq, h1⟩ := hx
   have h2 : cb x q.1 := by
     rcases h1 with h1 | ⟨ν, _, _, h1⟩
@@ -484,21 +484,21 @@ section parts
 variable (P n) (c : Str g.p) (y : Yy (side M 0)) (w : HV n c)
 
 /-- the energies of a component. -/
-def e2 : ℝ := let Y := P.fldC n c y w (n + 1)
+def e2 [LamR] : ℝ := let Y := P.fldC n c y w (n + 1)
   let R := RR (g := g) {c}
-  Real.exp (-∑ q ∈ R (n + 1), (1 / 2 * ∑ μ : Fin 3, ‖covD (cl (m := side M (n + 1)) Y.2) Y.1 (q, μ)‖ ^ 2 + P.p.e₀ ^ 2 / 8 * (‖Y.1 q‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 +
+  Real.exp (-∑ q ∈ R (n + 1), (1 / 2 * ∑ μ : Fin 3, ‖covD (cl (m := side M (n + 1)) Y.2) Y.1 (q, μ)‖ ^ 2 + lamR * P.p.e₀ ^ 2 * (‖Y.1 q‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 +
         1 / 2 * ∑ r ∈ univ.filter (fun r : Pl (5 * side M n) => r.1 = q), P.ftr n c y w r ^ 2 + P.μ₀ * (P.p.e₀ ^ 2 * ‖Y.1 q‖ ^ 2 - P.p.x₀ ^ 2))
       - 1 / 2 * ∑ q ∈ (Pfc n c).filter (fun q => (q.1 : Si (side M (n + 1))) ∉ R (n + 1)), (P.ftr n c y w q ^ 2 - P.fpr n c y w q ^ 2))
 /-- closedness. -/
-def k3 : ℝ := if ∀ x : Si (5 * side M n), hasF (Pfc n c) x → HiggsIF.dPlaq (P.mfd n c y w) x = 0 then 1 else 0
-def chC : El (side M n) → ℝ := fun e => match e with
+def k3 [LamR] : ℝ := if ∀ x : Si (5 * side M n), hasF (Pfc n c) x → HiggsIF.dPlaq (P.mfd n c y w) x = 0 then 1 else 0
+def chC [LamR] : El (side M n) → ℝ := fun e => match e with
         | Sum.inr (Sum.inr (Sum.inr q)) => if |P.ftr n c y w q| ≤ P.pk (n + 1) then 1 else 0
         | e => P.chiS n (P.fldC n c y w (n + 1)) (P.fldC n c y w n).1 e
-def wC : Finset (El (side M n)) → ℝ := fun V => if ∀ q ∈ Pfc n c, (Sum.inr (Sum.inr (Sum.inr q)) : El (side M n)) ∈ ((g.p n).geo (RR (g := g) {c} (n + 1))).EE → (Sum.inr (Sum.inr (Sum.inr q)) : El (side M n)) ∉ V → P.ftr n c y w q = P.fpr n c y w q then 1 else 0
+def wC [LamR] : Finset (El (side M n)) → ℝ := fun V => if ∀ q ∈ Pfc n c, (Sum.inr (Sum.inr (Sum.inr q)) : El (side M n)) ∈ ((g.p n).geo (RR (g := g) {c} (n + 1))).EE → (Sum.inr (Sum.inr (Sum.inr q)) : El (side M n)) ∉ V → P.ftr n c y w q = P.fpr n c y w q then 1 else 0
 /-- the factor of the structure. -/
-def thC (K : ℝ) : ℝ := ((g.p n).geo (RR (g := g) {c} (n + 1))).Theta (P.numC n c y w K n (chC P n c y w) (wC P n c y w)) (c.t n)
+def thC [LamR] (K : ℝ) : ℝ := ((g.p n).geo (RR (g := g) {c} (n + 1))).Theta (P.numC n c y w K n (chC P n c y w) (wC P n c y w)) (c.t n)
 
-theorem zC_eq (K : ℝ) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) : P.zC n c y w K X = (∏ i ∈ c.mks, X i (P.ftr n c y w)) * ((e2 P n c y w * k3 P n c y w * thC P n c y w K : ℝ) : ℂ) := by
+theorem zC_eq [LamR] (K : ℝ) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) : P.zC n c y w K X = (∏ i ∈ c.mks, X i (P.ftr n c y w)) * ((e2 P n c y w * k3 P n c y w * thC P n c y w K : ℝ) : ℂ) := by
   unfold RPar.zC e2 k3 thC
   dsimp only
   congr 3
@@ -524,16 +524,16 @@ theorem pfc_not (hσ : IsFam g σ) (hh : n < g.N) {q : Pl (5 * side M n)} (h1 : 
 
 variable (P y v) in
 /-- the cutoffs and the last factor of the first step for the integer field `mm`. -/
-def wZ (w : ∀ c : ↥σ, HV n c.1) : Finset (El (side M n)) → ℝ :=
+def wZ [LamR] (w : ∀ c : ↥σ, HV n c.1) : Finset (El (side M n)) → ℝ :=
   fun V => if ∀ q : Pl (5 * side M n), (Sum.inr (Sum.inr (Sum.inr q)) : El (side M n)) ∈ ((g.p n).geo (RR σ (n + 1))).EE → (Sum.inr (Sum.inr (Sum.inr q)) : El (side M n)) ∉ V → P.lz n (Yt P y v w) (mm P y v w) q then 1 else 0
 
 variable (P y v) in
 /-- the factor of the joint structure of the first step for the integer field `mm`. -/
-def ThZ (K : ℝ) (w : ∀ c : ↥σ, HV n c.1) : ℝ :=
+def ThZ [LamR] (K : ℝ) (w : ∀ c : ↥σ, HV n c.1) : ℝ :=
   ((g.p n).geo (RR σ (n + 1))).Theta (P.numS K n (P.chiZ n (P.fldV σ (glu n σ w) y v (n + 1)) (mm P y v w) (P.fldV σ (glu n σ w) y v n).1) (P.fldV σ (glu n σ w) y v (n + 1)) (P.fldV σ (glu n σ w) y v n) (wZ P y v w)) ((Str.joinF σ).t n)
 
 /-- **the factor of the joint structure of the first step.** -/
-theorem ThZ_eq (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) (hR : FsP.Rd P n) (hp : ∀ h, h < g.N → PavM (g.p h) (P.rh (h + 1))) (hs : ∀ i, i + 1 < g.N → P.s (i + 1) ≤ P.rh (i + 1)) (K : ℝ) :
+theorem ThZ_eq [LamR] (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) (hR : FsP.Rd P n) (hp : ∀ h, h < g.N → PavM (g.p h) (P.rh (h + 1))) (hs : ∀ i, i + 1 < g.N → P.s (i + 1) ≤ P.rh (i + 1)) (K : ℝ) :
     ThZ P y v K w = (∏ c : ↥σ, thC P n c.1 y (w c) K) * P.wnS K n (HO σ n) (P.fldV σ (glu n σ w) y v (n + 1)) (P.fldV σ (glu n σ w) y v n) := by
   refine FsP.Theta_step (P := P) (n := n) (w := w) (y := y) (v := v) hσ hh hR hp hs K (chic := fun c => chC P n c.1 y (w c)) (Wc := fun c => wC P n c.1 y (w c)) (fun c e h1 => ?_) ?_
   · have h2 : P.chiS n (P.fldV σ (glu n σ w) y v (n + 1)) (P.fldV σ (glu n σ w) y v n).1 e = P.chiS n (P.fldC n c.1 y (w c) (n + 1)) (P.fldC n c.1 y (w c) n).1 e :=
@@ -556,7 +556,7 @@ theorem ThZ_eq (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) (hR : FsP.R
     · exact h2 h3
 
 /-- the numbers for the small angles of the first step. -/
-structure Sml (P : RPar g) (n : ℕ) (K Ct : ℝ) : Prop where
+structure Sml [LamR] (P : RPar g) (n : ℕ) (K Ct : ℝ) : Prop where
   K1 : 1 ≤ K
   pk0 : 0 ≤ P.pk (n + 1)
   he : 0 < P.p.e₀
@@ -570,7 +570,7 @@ structure Sml (P : RPar g) (n : ℕ) (K Ct : ℝ) : Prop where
   t3 : P.p.e₀ * P.pk (n + 1) ≤ 1
 
 /-- **small principal angles**: where the factor of the joint structure is not 0 the principal angle of every plaquette without a free integer is at most 1. -/
-theorem arg_small (hσ : IsFam g σ) (hh : n < g.N) {K Ct : ℝ} (S : Sml P n K Ct) (h0 : ThZ P y v K w ≠ 0) (q : Pl (5 * side M n)) (hq : ∀ c : ↥σ, q ∉ Pfc n c.1) : |Complex.arg (plaqU (cl (Yt P y v w).2) q)| ≤ 1 := by
+theorem arg_small [LamR] (hσ : IsFam g σ) (hh : n < g.N) {K Ct : ℝ} (S : Sml P n K Ct) (h0 : ThZ P y v K w ≠ 0) (q : Pl (5 * side M n)) (hq : ∀ c : ↥σ, q ∉ Pfc n c.1) : |Complex.arg (plaqU (cl (Yt P y v w).2) q)| ≤ 1 := by
   have he0 : 0 ≤ P.p.eh (n + 1) := by rw [S.hee]; exact S.he.le
   obtain ⟨t1, t2⟩ := Theta_ne _ _ _ h0 fun V q' => ⟨(ScP.num_ws S.K1 S.pk0 he0 _ _ _ _ V q').1, (ScP.num_ws S.K1 S.pk0 he0 _ _ _ _ V q').2.1⟩
   have hE : plL q ∈ ((g.p n).geo (RR σ (n + 1))).EE := by
@@ -597,7 +597,7 @@ theorem arg_small (hσ : IsFam g σ) (hh : n < g.N) {K Ct : ℝ} (S : Sml P n K 
     exact h3.trans S.t3
 
 /-- **the integer field is closed** if the integers of the components are closed at their 3-cubes and the factors are not 0. -/
-theorem mm_closed (hσ : IsFam g σ) (hh : n < g.N) {K Ct : ℝ} (S : Sml P n K Ct) (h0 : ThZ P y v K w ≠ 0) (hk : ∀ c : ↥σ, k3 P n c.1 y (w c) ≠ 0) : HiggsIF.IsClosedForm (mm P y v w) := by
+theorem mm_closed [LamR] (hσ : IsFam g σ) (hh : n < g.N) {K Ct : ℝ} (S : Sml P n K Ct) (h0 : ThZ P y v K w ≠ 0) (hk : ∀ c : ↥σ, k3 P n c.1 y (w c) ≠ 0) : HiggsIF.IsClosedForm (mm P y v w) := by
   intro x
   by_cases h1 : ∃ c : ↥σ, hasF (Pfc n c.1) x
   · obtain ⟨c, hc⟩ := h1
@@ -615,7 +615,7 @@ theorem mm_closed (hσ : IsFam g σ) (hh : n < g.N) {K Ct : ℝ} (S : Sml P n K 
     linear_combination -h3
 
 /-- if the integer field is closed the integers of the components are. -/
-theorem k3_one (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) (h : HiggsIF.IsClosedForm (mm P y v w)) (c : ↥σ) : k3 P n c.1 y (w c) = 1 :=
+theorem k3_one [LamR] (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) (h : HiggsIF.IsClosedForm (mm P y v w)) (c : ↥σ) : k3 P n c.1 y (w c) = 1 :=
   if_pos fun x hx => (dPl_held hσ hh he c hx).trans (h x)
 
 end TsP
@@ -651,11 +651,11 @@ section
 variable {m : ℕ} [NeZero m]
 
 /-- the energy at a site, with the curvature `F` and the counterterm: `e = e₀`, `r = x₀/e₀`. -/
-def Sx (e x₀ μ₀ : ℝ) (Y : Yy m) (F : Pl m → ℝ) (x : Si m) : ℝ :=
-  1 / 2 * ∑ μ : Fin 3, ‖covD (cl Y.2) Y.1 (x, μ)‖ ^ 2 + e ^ 2 / 8 * (‖Y.1 x‖ ^ 2 - (x₀ / e) ^ 2) ^ 2 + 1 / 2 * ∑ r ∈ univ.filter (fun r : Pl m => r.1 = x), F r ^ 2 + μ₀ * (e ^ 2 * ‖Y.1 x‖ ^ 2 - x₀ ^ 2)
+def Sx [LamR] (e x₀ μ₀ : ℝ) (Y : Yy m) (F : Pl m → ℝ) (x : Si m) : ℝ :=
+  1 / 2 * ∑ μ : Fin 3, ‖covD (cl Y.2) Y.1 (x, μ)‖ ^ 2 + lamR * e ^ 2 * (‖Y.1 x‖ ^ 2 - (x₀ / e) ^ 2) ^ 2 + 1 / 2 * ∑ r ∈ univ.filter (fun r : Pl m => r.1 = x), F r ^ 2 + μ₀ * (e ^ 2 * ‖Y.1 x‖ ^ 2 - x₀ ^ 2)
 
 /-- the weight of the model is a constant times the exponential of minus the energies of the sites. -/
-theorem wgt_sum (e x₀ μ₀ : ℝ) (Y : Yy m) (F : Pl m → ℝ) : wgt0 (e ^ 2 / 8) (x₀ / e) (2 * μ₀ * e ^ 2) Y F = Real.exp (-μ₀ * x₀ ^ 2 * Fintype.card (Si m)) * Real.exp (-∑ x, Sx e x₀ μ₀ Y F x) := by
+theorem wgt_sum [LamR] (e x₀ μ₀ : ℝ) (Y : Yy m) (F : Pl m → ℝ) : wgt0 (lamR * e ^ 2) (x₀ / e) (2 * μ₀ * e ^ 2) Y F = Real.exp (-μ₀ * x₀ ^ 2 * Fintype.card (Si m)) * Real.exp (-∑ x, Sx e x₀ μ₀ Y F x) := by
   rw [← Real.exp_add]
   unfold wgt0 act0 Sx
   congr 1
@@ -673,7 +673,7 @@ variable {w : ∀ c : ↥σ, HV n c.1} {y : Yy (side M 0)} {v : ∀ i, Lb (side 
 /-- the removed finest sites, as sites of the lattice `5 * side M n`. -/
 def RT (n : ℕ) (σ : Fam g) : Finset (Si (5 * side M n)) := RR σ (n + 1)
 
-theorem Sx_top (x : Si (side M (n + 1))) : Sx P.p.e₀ P.p.x₀ P.μ₀ (Yt P y v w) (fp P y v w) x =
+theorem Sx_top [LamR] (x : Si (side M (n + 1))) : Sx P.p.e₀ P.p.x₀ P.μ₀ (Yt P y v w) (fp P y v w) x =
     (P.topF (n + 1)).mS σ (P.fldV σ (glu n σ w) y v (n + 1)) (glu n σ w) x + (P.topF (n + 1)).WS σ (P.fldV σ (glu n σ w) y v (n + 1)) (glu n σ w) x := by
   unfold Sx
   exact congrArg₂ (· + ·) (congrArg₂ (· + ·) rfl (congrArg _ (sum_congr flt_ext fun r _ => rfl))) rfl
@@ -682,7 +682,7 @@ theorem Sx_top (x : Si (side M (n + 1))) : Sx P.p.e₀ P.p.x₀ P.μ₀ (Yt P y 
 def PB (n : ℕ) (c : Str g.p) : Finset (Pl (5 * side M n)) := (Pfc n c).filter fun q => (q.1 : Si (side M (n + 1))) ∉ RR (g := g) {c} (n + 1)
 theorem mem_PB {c : Str g.p} {q : Pl (5 * side M n)} : q ∈ PB n c ↔ q ∈ Pfc n c ∧ (q.1 : Si (side M (n + 1))) ∉ RR (g := g) {c} (n + 1) := ScP.mem_flt
 
-theorem e2_eq (c : Str g.p) (w : HV n c) : e2 P n c y w = Real.exp (-∑ x ∈ RR {c} (n + 1), Sx (m := 5 * side M n) P.p.e₀ P.p.x₀ P.μ₀ (P.fldC n c y w (n + 1)) (P.ftr n c y w) x -
+theorem e2_eq [LamR] (c : Str g.p) (w : HV n c) : e2 P n c y w = Real.exp (-∑ x ∈ RR {c} (n + 1), Sx (m := 5 * side M n) P.p.e₀ P.p.x₀ P.μ₀ (P.fldC n c y w (n + 1)) (P.ftr n c y w) x -
     1 / 2 * ∑ q ∈ PB n c, (P.ftr n c y w q ^ 2 - P.fpr n c y w q ^ 2)) := by
   unfold e2 Sx
   refine congrArg Real.exp (congrArg₂ (· - ·) (congrArg Neg.neg (sum_congr rfl fun q _ => ?_)) (congrArg _ (sum_congr flt_ext fun r _ => rfl)))
@@ -692,7 +692,7 @@ theorem e2_eq (c : Str g.p) (w : HV n c) : e2 P n c y w = Real.exp (-∑ x ∈ R
 theorem pfc_box (c : Str g.p) {q : Pl (5 * side M n)} {x : Si (side M (n + 1))} (hx : x ∈ RR {c} (n + 1)) (h : x ∈ crn (plE q)) : q ∈ Pfc n c := (pfc_iff c q).2 (Or.inl (not_disjoint_iff.2 ⟨x, h, hx⟩))
 
 /-- the energy at a removed finest site is that of the component. -/
-theorem Sx_held (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) (c : ↥σ) {x : Si (side M (n + 1))} (hx : x ∈ RR {c.1} (n + 1)) :
+theorem Sx_held [LamR] (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) (c : ↥σ) {x : Si (side M (n + 1))} (hx : x ∈ RR {c.1} (n + 1)) :
     Sx P.p.e₀ P.p.x₀ P.μ₀ (Yt P y v w) (Fm P y v w) x = Sx (m := 5 * side M n) P.p.e₀ P.p.x₀ P.μ₀ (P.fldC n c.1 y (w c) (n + 1)) (P.ftr n c.1 y (w c)) x := by
   have H := FsP.fld_HO (P := P) (n := n) (w := w) (y := y) (v := v) hσ hh c
   have h1 : x ∈ HO {c.1} n := UnR.RR_sub_HO _ n hx
@@ -721,7 +721,7 @@ theorem base_iff (hσ : IsFam g σ) (hh : n < g.N) (c : ↥σ) {q : Pl (5 * side
   · intro h; exact mem_biUnion.2 ⟨c.1, c.2, h⟩
 
 /-- **the energies**: those of the live part with the principal curvature, and those of the components. -/
-theorem energy (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) :
+theorem energy [LamR] (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) :
     ∑ x, Sx P.p.e₀ P.p.x₀ P.μ₀ (Yt P y v w) (Fm P y v w) x = ∑ x ∈ univ \ RT n σ, Sx (m := 5 * side M n) P.p.e₀ P.p.x₀ P.μ₀ (Yt P y v w) (fp P y v w) x +
       ∑ c : ↥σ, (∑ x ∈ RR {c.1} (n + 1), Sx (m := 5 * side M n) P.p.e₀ P.p.x₀ P.μ₀ (P.fldC n c.1 y (w c) (n + 1)) (P.ftr n c.1 y (w c)) x +
         1 / 2 * ∑ q ∈ PB n c.1, (P.ftr n c.1 y (w c) q ^ 2 - P.fpr n c.1 y (w c) q ^ 2)) := by
@@ -767,8 +767,8 @@ theorem energy (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) :
   rw [h1, h5, h2, sum_add_distrib, ← mul_sum, add_assoc, add_comm (1 / 2 * _)]
 
 /-- **the weight of the first step.** -/
-theorem weight (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) :
-    wgt0 (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (Yt P y v w) (Fm P y v w) = Real.exp (-P.μ₀ * P.p.x₀ ^ 2 * Fintype.card (Si (5 * side M n))) *
+theorem weight [LamR] (hσ : IsFam g σ) (hh : n < g.N) (he : 0 < P.p.e₀) :
+    wgt0 (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (Yt P y v w) (Fm P y v w) = Real.exp (-P.μ₀ * P.p.x₀ ^ 2 * Fintype.card (Si (5 * side M n))) *
       Real.exp (-∑ q ∈ univ \ RR σ (n + 1), ((P.topF (n + 1)).mS σ (P.fldV σ (glu n σ w) y v (n + 1)) (glu n σ w) q + (P.topF (n + 1)).WS σ (P.fldV σ (glu n σ w) y v (n + 1)) (glu n σ w) q)) * ∏ c : ↥σ, e2 P n c.1 y (w c) := by
   rw [wgt_sum, energy hσ hh he, neg_add, Real.exp_add, ← mul_assoc]
   refine congrArg₂ (· * ·) (congrArg _ ?_) ?_
@@ -784,7 +784,7 @@ theorem R_top' (c : Str g.p) {h : ℕ} (hh : h = g.N) : RR {c} h = c.mks.biUnion
   rw [GeP.RR_single]; subst hh; exact SbP.R_top c g.N g.bx
 
 /-- **the observables** read the curvature in the boxes of their components. -/
-theorem obs (hσ : IsFam g σ) (hN : g.N = n + 1) (he : 0 < P.p.e₀) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ)
+theorem obs [LamR] (hσ : IsFam g σ) (hN : g.N = n + 1) (he : 0 < P.p.e₀) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ)
     (hX : ∀ i F F', (∀ q : Pl (5 * side M n), (∀ z ∈ crn (Sum.inr (Sum.inr q) : EC (5 * side M n)), z ∈ g.bx i (n + 1)) → F q = F' q) → X i F = X i F') :
     ∏ i ∈ (Str.joinF σ).mks, X i (Fm P y v w) = ∏ c : ↥σ, ∏ i ∈ c.1.mks, X i (P.ftr n c.1 y (w c)) := by
   have hh : n < g.N := by omega
@@ -831,18 +831,18 @@ section terms
 variable (P y v) (K : ℝ) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) (w : ∀ c : ↥σ, HV n c.1)
 
 /-- the constant. -/
-def Ccc : ℝ := Real.exp (-P.μ₀ * P.p.x₀ ^ 2 * Fintype.card (Si (5 * side M n))) * Real.exp (-∑ q ∈ univ \ RR σ (n + 1), ((P.topF (n + 1)).mS σ (P.fldV σ (glu n σ w) y v (n + 1)) (glu n σ w) q + (P.topF (n + 1)).WS σ (P.fldV σ (glu n σ w) y v (n + 1)) (glu n σ w) q)) *
+def Ccc [LamR] : ℝ := Real.exp (-P.μ₀ * P.p.x₀ ^ 2 * Fintype.card (Si (5 * side M n))) * Real.exp (-∑ q ∈ univ \ RR σ (n + 1), ((P.topF (n + 1)).mS σ (P.fldV σ (glu n σ w) y v (n + 1)) (glu n σ w) q + (P.topF (n + 1)).WS σ (P.fldV σ (glu n σ w) y v (n + 1)) (glu n σ w) q)) *
         P.wnS K n (HO σ n) (P.fldV σ (glu n σ w) y v (n + 1)) (P.fldV σ (glu n σ w) y v n)
 /-- the term of a closed integer field. -/
-def Amm (m : Cl (5 * side M n)) : ℂ := (wgt0 (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (P.fldV σ (glu n σ w) y v (n + 1)) (curvC (n := 5 * side M n) P.p.e₀ (P.fldV σ (glu n σ w) y v (n + 1)).2 m.1) : ℂ) *
+def Amm [LamR] (m : Cl (5 * side M n)) : ℂ := (wgt0 (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (P.fldV σ (glu n σ w) y v (n + 1)) (curvC (n := 5 * side M n) P.p.e₀ (P.fldV σ (glu n σ w) y v (n + 1)).2 m.1) : ℂ) *
   (∏ i ∈ (Str.joinF σ).mks, X i (curvC (n := 5 * side M n) P.p.e₀ (P.fldV σ (glu n σ w) y v (n + 1)).2 m.1)) * ((P.thZ K n (RRs (Str.joinF σ) (n + 1)) ((Str.joinF σ).t n) (P.fldV σ (glu n σ w) y v (n + 1)) m (P.fldV σ (glu n σ w) y v n) : ℝ) : ℂ)
 /-- the term of the integers of the components. -/
-def Bmm : ℂ := ∏ c : ↥σ, P.zC n c.1 y (w c) K X
+def Bmm [LamR] : ℂ := ∏ c : ↥σ, P.zC n c.1 y (w c) K X
 
 end terms
 
 /-- the hypotheses at the first step. -/
-structure Hy (P : RPar g) (n : ℕ) (σ : Fam g) (K Ct : ℝ) : Prop where
+structure Hy [LamR] (P : RPar g) (n : ℕ) (σ : Fam g) (K Ct : ℝ) : Prop where
   fam : IsFam g σ
   hN : g.N = n + 1
   sm : Sml P n K Ct
@@ -853,7 +853,7 @@ structure Hy (P : RPar g) (n : ℕ) (σ : Fam g) (K Ct : ℝ) : Prop where
 variable {K Ct : ℝ} {X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ}
 
 /-- **the terms agree** at a closed integer field that belongs to integers of the components. -/
-theorem A_eq (H : Hy P n σ K Ct) (hX : ∀ i F F', (∀ q : Pl (5 * side M n), (∀ z ∈ crn (Sum.inr (Sum.inr q) : EC (5 * side M n)), z ∈ g.bx i (n + 1)) → F q = F' q) → X i F = X i F')
+theorem A_eq [LamR] (H : Hy P n σ K Ct) (hX : ∀ i F F', (∀ q : Pl (5 * side M n), (∀ z ∈ crn (Sum.inr (Sum.inr q) : EC (5 * side M n)), z ∈ g.bx i (n + 1)) → F q = F' q) → X i F = X i F')
     (h : HiggsIF.IsClosedForm (mm P y v w)) : Amm P y v K X w ⟨mm P y v w, h⟩ = (Ccc P y v K w : ℂ) * Bmm P y K X w := by
   have hh : n < g.N := by have := H.hN; omega
   have he := H.sm.he
@@ -871,7 +871,7 @@ theorem A_eq (H : Hy P n σ K Ct) (hX : ∀ i F F', (∀ q : Pl (5 * side M n), 
     rw [zC_eq, k3_one H.fam hh he h c, mul_one]
   unfold Amm
   rw [h1, h4]
-  have h2' : wgt0 (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (P.fldV σ (glu n σ w) y v (n + 1)) (curvC (n := 5 * side M n) P.p.e₀ (P.fldV σ (glu n σ w) y v (n + 1)).2 (mm P y v w)) = _ := h2
+  have h2' : wgt0 (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (P.fldV σ (glu n σ w) y v (n + 1)) (curvC (n := 5 * side M n) P.p.e₀ (P.fldV σ (glu n σ w) y v (n + 1)).2 (mm P y v w)) = _ := h2
   have h3' : ∏ i ∈ (Str.joinF σ).mks, X i (curvC (n := 5 * side M n) P.p.e₀ (P.fldV σ (glu n σ w) y v (n + 1)).2 (mm P y v w)) = _ := h3
   refine (congrArg₂ (· * ·) (congrArg₂ (· * ·) (congrArg Complex.ofReal h2') h3') rfl).trans ?_
   unfold Ccc
@@ -879,7 +879,7 @@ theorem A_eq (H : Hy P n σ K Ct) (hX : ∀ i F F', (∀ q : Pl (5 * side M n), 
   ring
 
 /-- where the term of the components is not 0 the integer field is closed. -/
-theorem B_supp (H : Hy P n σ K Ct) (h : (Ccc P y v K w : ℂ) * Bmm P y K X w ≠ 0) : HiggsIF.IsClosedForm (mm P y v w) := by
+theorem B_supp [LamR] (H : Hy P n σ K Ct) (h : (Ccc P y v K w : ℂ) * Bmm P y K X w ≠ 0) : HiggsIF.IsClosedForm (mm P y v w) := by
   have hh : n < g.N := by have := H.hN; omega
   have h1 : Ccc P y v K w ≠ 0 := fun e => h (by rw [e]; simp)
   have h2 : ∀ c : ↥σ, P.zC n c.1 y (w c) K X ≠ 0 := fun c => prod_ne_zero_iff.1 (right_ne_zero_of_mul h) c (mem_univ _)
@@ -892,7 +892,7 @@ theorem B_supp (H : Hy P n σ K Ct) (h : (Ccc P y v K w : ℂ) * Bmm P y K X w �
 def wl (w : ∀ c : ↥σ, HV n c.1) (l : ∀ c : ↥σ, {q : Pl (5 * side M n) // q ∈ Pfc n c.1} → ℤ) : ∀ c : ↥σ, HV n c.1 := fun c => seI (w c) (l c)
 
 /-- a closed integer field with a term that is not 0 belongs to integers of the components. -/
-theorem A_supp (H : Hy P n σ K Ct) {m : Cl (5 * side M n)} (h : Amm P y v K X w m ≠ 0) : ∃ l, mm P y v (wl w l) = m.1 := by
+theorem A_supp [LamR] (H : Hy P n σ K Ct) {m : Cl (5 * side M n)} (h : Amm P y v K X w m ≠ 0) : ∃ l, mm P y v (wl w l) = m.1 := by
   have hh : n < g.N := by have := H.hN; omega
   have he := H.sm.he
   let l : ∀ c : ↥σ, {q : Pl (5 * side M n) // q ∈ Pfc n c.1} → ℤ := fun c q => m.1 q.1 + kk P.p.e₀ (Yt P y v w).2 q.1
@@ -931,7 +931,7 @@ theorem A_supp (H : Hy P n σ K Ct) {m : Cl (5 * side M n)} (h : Amm P y v K X w
   rw [h5, add_sub_cancel_right]
 
 /-- the integers of the components are determined by the integer field. -/
-theorem mm_inj (H : Hy P n σ K Ct) {l l' : ∀ c : ↥σ, {q : Pl (5 * side M n) // q ∈ Pfc n c.1} → ℤ} (h : mm P y v (wl w l) = mm P y v (wl w l')) : l = l' := by
+theorem mm_inj [LamR] (H : Hy P n σ K Ct) {l l' : ∀ c : ↥σ, {q : Pl (5 * side M n) // q ∈ Pfc n c.1} → ℤ} (h : mm P y v (wl w l) = mm P y v (wl w l')) : l = l' := by
   have hh : n < g.N := by have := H.hN; omega
   funext c q
   have h1 : lE (wl w l) q.1 - kk P.p.e₀ (Yt P y v w).2 q.1 = lE (wl w l') q.1 - kk P.p.e₀ (Yt P y v w).2 q.1 := congrFun h q.1
@@ -941,7 +941,7 @@ theorem mm_inj (H : Hy P n σ K Ct) {l l' : ∀ c : ↥σ, {q : Pl (5 * side M n
   rwa [h3, h3] at h2
 
 /-- **the two sums agree**, also after a map `φ` with `φ 0 = 0`. -/
-theorem sums (H : Hy P n σ K Ct) (hX : ∀ i F F', (∀ q : Pl (5 * side M n), (∀ z ∈ crn (Sum.inr (Sum.inr q) : EC (5 * side M n)), z ∈ g.bx i (n + 1)) → F q = F' q) → X i F = X i F')
+theorem sums [LamR] (H : Hy P n σ K Ct) (hX : ∀ i F F', (∀ q : Pl (5 * side M n), (∀ z ∈ crn (Sum.inr (Sum.inr q) : EC (5 * side M n)), z ∈ g.bx i (n + 1)) → F q = F' q) → X i F = X i F')
     {β : Type} [AddCommMonoid β] [TopologicalSpace β] (φ : ℂ → β) (h0 : φ 0 = 0) :
     ∑' m, φ (Amm P y v K X w m) = ∑' l, φ ((Ccc P y v K w : ℂ) * Bmm P y K X (wl w l)) := by
   let S : Set (∀ c : ↥σ, {q : Pl (5 * side M n) // q ∈ Pfc n c.1} → ℤ) := {l | HiggsIF.IsClosedForm (mm P y v (wl w l))}
@@ -960,7 +960,7 @@ theorem sums (H : Hy P n σ K Ct) (hX : ∀ i F F', (∀ q : Pl (5 * side M n), 
   refine tsum_congr fun l => congrArg φ ?_
   exact A_eq (w := wl w l.1) H hX l.2
 
-theorem Ccc_nn (w : ∀ c : ↥σ, HV n c.1) : 0 ≤ Ccc P y v K w := by
+theorem Ccc_nn [LamR] (w : ∀ c : ↥σ, HV n c.1) : 0 ≤ Ccc P y v K w := by
   unfold Ccc
   refine mul_nonneg (by positivity) ?_
   exact prod_nonneg fun x _ => (ScP.winL_01 _ _ _ _).1
@@ -968,7 +968,7 @@ theorem Ccc_nn (w : ∀ c : ↥σ, HV n c.1) : 0 ≤ Ccc P y v K w := by
 end TsP
 
 /-- **the first step.** -/
-theorem topSum : TopSum := by
+theorem topSum [LamR] : TopSum := by
   intro δ Mc gM k hδ hMc h0 h1 F1 F3 hol
   obtain ⟨Cc, hCc, HC⟩ := cenLaw δ Mc gM k hδ hMc h0 h1 F1 hol
   refine ⟨1, 1, 1, one_pos, le_rfl, le_rfl, one_pos, 1, one_pos, fun A hA e1 e2 _ e4 _ κ₁ ε _ _ => ⟨1, 100, le_rfl, by norm_num, fun K hK => ?_⟩⟩

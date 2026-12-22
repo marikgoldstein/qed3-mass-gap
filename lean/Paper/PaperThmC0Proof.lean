@@ -50,7 +50,7 @@ section Conv2
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {K : ℝ} {n sR : ℕ} {hB : GeomB g sR}
 
 /-- the bound of what is kept in the form of `KepInt`. -/
-theorem hint_of {B : ℝ} (σ : Finset (P.cmp n sR hB).C) (k2 : ∀ (x : A0Var M → ℝ) (z : ∀ c : (P.cmp n sR hB).C, RLb (g := g) c.1),
+theorem hint_of [LamR] {B : ℝ} (σ : Finset (P.cmp n sR hB).C) (k2 : ∀ (x : A0Var M → ℝ) (z : ∀ c : (P.cmp n sR hB).C, RLb (g := g) c.1),
   let D : (c : (P.cmp n sR hB).C) → Set {u : A0Var M // u ∈ lab (c.1.RN g.N g.bx g.ρf)} := fun _ => {u | own u.1 ∈ dpS (famS P n σ) 0}
   ∫⁻ v : (∀ c : ↥σ, HV (g := g) n c.1.1), (∫⁻ q₂ : (∀ c : ↥σ, D c.1 → ℝ),
       ENNReal.ofReal (if ∀ (c : ↥σ) (u : D c.1), (∀ y, u.1.1 = Sum.inl y → -P.rho < q₂ c u) ∧ ∀ b, u.1.1 = Sum.inr b → -(Real.pi / P.p.eh 0) < q₂ c u ∧ q₂ c u ≤ Real.pi / P.p.eh 0 then
@@ -82,8 +82,8 @@ theorem l76 {c C : ℝ} (hc : 0 < c) (hcC : c ≤ C) : ∃ C' : ℝ, 0 ≤ C' �
     rw [zero_mul, zero_mul, Real.exp_zero, ENNReal.ofReal_one]; exact a10 q1 q3
 
 /-- Lemma 9.6 in the three parts of the labels. -/
-theorem h76_of {δ₀ C₃ C' h B' lam : ℝ} (σ : Finset (P.cmp n sR hB).C) (hx : P.p.xh 0 = δ₀) (H76 : L76 (δ₀ ^ 2 / 300) C₃ C')
-    (z1 : (Q3 P n sR hB σ).IsSymm) (z2 : ∀ y, δ₀ ^ 2 / 300 * (y ⬝ᵥ y) ≤ y ⬝ᵥ (Q3 P n sR hB σ *ᵥ y)) (z3 : ∀ y, y ⬝ᵥ (Q3 P n sR hB σ *ᵥ y) ≤ C₃ * (y ⬝ᵥ y)) (hh : 0 ≤ h) (hB1 : 1 ≤ B') (ht0 : 0 ≤ 1 - 1 / lam) (ht2 : 1 - 1 / lam ≤ δ₀ ^ 2 / 300 / (2 * C₃)) (hlam : 1 ≤ lam)
+theorem h76_of [LamR] {δ₀ C₃ C' h B' lam : ℝ} (σ : Finset (P.cmp n sR hB).C) (hx : P.p.xh 0 = δ₀) (H76 : L76 (lamLo * δ₀ ^ 2 / 300) C₃ C')
+    (z1 : (Q3 P n sR hB σ).IsSymm) (z2 : ∀ y, lamLo * δ₀ ^ 2 / 300 * (y ⬝ᵥ y) ≤ y ⬝ᵥ (Q3 P n sR hB σ *ᵥ y)) (z3 : ∀ y, y ⬝ᵥ (Q3 P n sR hB σ *ᵥ y) ≤ C₃ * (y ⬝ᵥ y)) (hh : 0 ≤ h) (hB1 : 1 ≤ B') (ht0 : 0 ≤ 1 - 1 / lam) (ht2 : 1 - 1 / lam ≤ lamLo * δ₀ ^ 2 / 300 / (2 * C₃)) (hlam : 1 ≤ lam)
     (f : (V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) → ℝ≥0∞) (hf : Measurable f) (hf1 : ∀ q1 q3, ∫⁻ q2 : V2 σ → ℝ, f (comb3 q1 q2 q3) ≤ 1) :
     ∫⁻ q in reg76 (O3 σ) P.Pw B', ENNReal.ofReal (coe3 P n sR hB σ lam q) * f q ≤
       ENNReal.ofReal (Real.exp (C' * ((Fintype.card (V1 σ ⊕ V2 σ ⊕ V3 σ) : ℝ) + h * Fintype.card (V2 σ) + Fintype.card (V3 σ) * Real.log B' + (1 - 1 / lam) * P.Pw ^ 2 * (O23 (O3 σ)).card))) := by
@@ -117,7 +117,7 @@ open TcP
 
 set_option maxHeartbeats 2000000 in
 /-- **T12.** The pinned mass of a family of components, before the sum over the shapes. -/
-theorem thmC0 (h1 : PtBd) (h2 : KepInt) (h3 : FormH) : ThmC0 := by
+theorem thmC0 [LamR] (h1 : PtBd) (h2 : KepInt) (h3 : FormH) : ThmC0 := by
   intro δ Mc gM k hδ hMc hg0 hg1 F1 F3 hol
   obtain ⟨γ₁, a1, H1⟩ := h1 δ Mc gM k hδ hMc hg0 hg1 F1 F3 hol
   obtain ⟨γ₂, a2, H2⟩ := h2 δ Mc gM k hδ hMc hg0 hg1 F1 F3 hol
@@ -150,16 +150,16 @@ theorem thmC0 (h1 : PtBd) (h2 : KepInt) (h3 : FormH) : ThmC0 := by
   obtain ⟨C₂, g2, H2⟩ := H2 δ₀ hd (hd'.trans hη2)
   obtain ⟨C₃, g3, H3⟩ := H3 δ₀ hd (hd'.trans hη3)
   have hd1 : δ₀ ≤ 1 := hd'.trans (hη4.trans (by norm_num))
-  have hcc : 0 < δ₀ ^ 2 / 300 := by positivity
-  have hcC : δ₀ ^ 2 / 300 ≤ C₃ := by nlinarith
+  have hcc : 0 < lamLo * δ₀ ^ 2 / 300 := by positivity
+  have hcC : lamLo * δ₀ ^ 2 / 300 ≤ C₃ := by nlinarith [mul_le_of_le_one_left (sq_nonneg δ₀) lamLo_le_one]
   obtain ⟨C', hC'0, H76⟩ := l76 hcc hcC
   have hC3 : 0 < C₃ := by linarith
-  refine ⟨max (max C₁ C₂) (max (max 2 (12 * C')) (4 * C₃ / (δ₀ ^ 2 / 300))), g1.trans ((le_max_left _ _).trans (le_max_left _ _)), fun Ct hCt a b ha hb => ?_⟩
+  refine ⟨max (max C₁ C₂) (max (max 2 (12 * C')) (4 * C₃ / (lamLo * δ₀ ^ 2 / 300))), g1.trans ((le_max_left _ _).trans (le_max_left _ _)), fun Ct hCt a b ha hb => ?_⟩
   have hCt1 : C₁ ≤ Ct := ((le_max_left _ _).trans (le_max_left _ _)).trans hCt
   have hCt2 : C₂ ≤ Ct := ((le_max_right _ _).trans (le_max_left _ _)).trans hCt
   have hCt3 : 2 ≤ Ct := (((le_max_left _ _).trans (le_max_left _ _)).trans (le_max_right _ _)).trans hCt
   have hCt4 : 12 * C' ≤ Ct := (((le_max_right _ _).trans (le_max_left _ _)).trans (le_max_right _ _)).trans hCt
-  have hCt5 : 4 * C₃ / (δ₀ ^ 2 / 300) ≤ Ct := ((le_max_right _ _).trans (le_max_right _ _)).trans hCt
+  have hCt5 : 4 * C₃ / (lamLo * δ₀ ^ 2 / 300) ≤ Ct := ((le_max_right _ _).trans (le_max_right _ _)).trans hCt
   obtain ⟨l₁, H1⟩ := H1 Ct hCt1 a b ha hb
   obtain ⟨l₂, H2⟩ := H2 Ct hCt2 a b ha hb
   obtain ⟨l₃, H3⟩ := H3 C₃ le_rfl a b ha hb
@@ -193,11 +193,11 @@ theorem thmC0 (h1 : PtBd) (h2 : KepInt) (h3 : FormH) : ThmC0 := by
     have : 0 ≤ Ct ^ 12 * costF P n (∅ : Finset (P.cmp n sR hB).C) := mul_nonneg (by positivity) hcost
     linarith
   -- the form
-  have hfl : ∀ y : A0Var M → ℝ, δ₀ ^ 2 / 300 * (y ⬝ᵥ y) ≤ y ⬝ᵥ (P.HsF *ᵥ y) := fun y => by
+  have hfl : ∀ y : A0Var M → ℝ, lamLo * δ₀ ^ 2 / 300 * (y ⬝ᵥ y) ≤ y ⬝ᵥ (P.HsF *ᵥ y) := fun y => by
     have h4 := q2 y
     rw [hx] at h4
     have h5 : 0 ≤ y ⬝ᵥ y := sum_nonneg fun i _ => mul_self_nonneg (y i)
-    have h6 : δ₀ ^ 2 / 300 * (y ⬝ᵥ y) ≤ δ₀ ^ 2 / 150 * (y ⬝ᵥ y) := mul_le_mul_of_nonneg_right (by linarith [sq_nonneg δ₀]) h5
+    have h6 : lamLo * δ₀ ^ 2 / 300 * (y ⬝ᵥ y) ≤ lamLo * δ₀ ^ 2 / 150 * (y ⬝ᵥ y) := mul_le_mul_of_nonneg_right (by linarith [mul_nonneg lamLo_pos.le (sq_nonneg δ₀)]) h5
     exact h6.trans h4
   have hpd : P.HsF.PosDef := by
     refine Matrix.PosDef.of_dotProduct_mulVec_pos ?_ fun y hy => ?_
@@ -211,12 +211,12 @@ theorem thmC0 (h1 : PtBd) (h2 : KepInt) (h3 : FormH) : ThmC0 := by
   have ht0 : 0 ≤ 1 - 1 / lam := by rw [sub_nonneg, div_le_one hl0]; exact hlam
   have ht1 : 1 - 1 / lam ≤ 1 := by have : 0 < 1 / lam := by positivity
                                    linarith
-  have ht2 : 1 - 1 / lam ≤ δ₀ ^ 2 / 300 / (2 * C₃) := by
+  have ht2 : 1 - 1 / lam ≤ lamLo * δ₀ ^ 2 / 300 / (2 * C₃) := by
     have h5 : 1 - 1 / lam ≤ lam - 1 := by
       have h6 : 1 - 1 / lam = (lam - 1) / lam := by field_simp
       rw [h6]
       exact div_le_self (by linarith) hlam
-    have h7 : 2 / Ct ≤ δ₀ ^ 2 / 300 / (2 * C₃) := by
+    have h7 : 2 / Ct ≤ lamLo * δ₀ ^ 2 / 300 / (2 * C₃) := by
       rw [div_le_iff₀ hcc] at hCt5
       rw [div_le_div_iff₀ (by linarith) (by linarith)]
       linarith

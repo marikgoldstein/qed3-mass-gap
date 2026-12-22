@@ -307,10 +307,10 @@ variable {M N h : ℕ} [NeZero M]
 /-! ## Part 3: energy and kernel at one cube -/
 
 /-- the energy at a cube of the height `h+1`, with the exponent of the kernel of the block at its corner. -/
-def EE (p : Par M N) (h : ℕ) (G : FF M N) (α : Bf M N) (ζ₁ ζ₁' : Sc M (h + 1)) (ζ ζ' : Sc M h) (q : Si (side M (h + 1))) : ℂ :=
+def EE [LamR] (p : Par M N) (h : ℕ) (G : FF M N) (α : Bf M N) (ζ₁ ζ₁' : Sc M (h + 1)) (ζ ζ' : Sc M h) (q : Si (side M (h + 1))) : ℂ :=
   ((p.e₀ ^ 2)⁻¹ : ℝ) * (mE (h + 1) p.x₀ G q + if off (n := side M h) q = 0 then kerE N h α ζ₁ ζ₁' ζ ζ' (bl (n := side M h) q) else 0)
 
-theorem EE_sum (p : Par M N) (G : FF M N) (α : Bf M N) (ζ₁ ζ₁' : Sc M (h + 1)) (ζ ζ' : Sc M h) :
+theorem EE_sum [LamR] (p : Par M N) (G : FF M N) (α : Bf M N) (ζ₁ ζ₁' : Sc M (h + 1)) (ζ ζ' : Sc M h) :
     ∑ q, EE p h G α ζ₁ ζ₁' ζ ζ' q = ((p.e₀ ^ 2)⁻¹ : ℝ) * (∑ q, mE (h + 1) p.x₀ G q + ∑ z, kerE N h α ζ₁ ζ₁' ζ ζ' z) := by
   unfold EE
   rw [← Finset.mul_sum, Finset.sum_add_distrib]
@@ -320,9 +320,11 @@ theorem EE_sum (p : Par M N) (G : FF M N) (α : Bf M N) (ζ₁ ζ₁' : Sc M (h 
   simp only [AvP.off_pt, AvP.bl_pt, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /-- the data of a family. -/
-theorem dbd_of {s : Sys (Si (side M N))} {g : ℝ} (hs : SysH N h g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hh : h ≤ N) {δ Mc x₀ : ℝ} (K : GKer M N δ Mc) {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hc1 : 70000 * c ≤ 1)
+theorem dbd_of [LamR] {s : Sys (Si (side M N))} {g : ℝ} (hs : SysH N h g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hh : h ≤ N) {δ Mc x₀ : ℝ} (K : GKer M N δ Mc) {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hcL : 70000 * (lamHi * c) ≤ 1)
     (hx0 : 0 ≤ x₀) (hx : x₀ * 5 ^ (N - h) ≤ c) (hF : ∀ ω, Crit K h x₀ (F ω) ((F ω).dat h x₀) ((F ω).dat' h x₀) (Qb N h (F ω).α)) (hFb : FBd N h s F c) :
     DBd N h s (fun ω => (F ω).dat h x₀) (fun ω => (F ω).dat' h x₀) (fun ω => Qb N h (F ω).α) (2100 * c) := by
+  have hcl0 := mul_nonneg lamHi_pos.le hc
+  have hcl1 := le_mul_of_one_le_left hc one_le_lamHi
   have h1 := MiP.of_fbd hs hg hg1 hh hc (by linarith) hFb
   have h2 := MiP.dat_NB hs hg hg1 hh K (v := fun ω => MiP.ofF (F ω)) (d := fun ω => ((F ω).dat h x₀, (F ω).dat' h x₀, Qb N h (F ω).α)) (by positivity) (by linarith) hx0 (by linarith) h1 hF
   exact MiP.dbd_iff.2 (h2.mono MiP.nD_scl (le_of_eq (by ring)))
@@ -394,18 +396,18 @@ theorem ek_inv (p : Par M N) (h : ℕ) : (p.e₀ ^ 2)⁻¹ * (1 / 5 : ℝ) ^ (N 
   rw [ek_sq, one_div_pow, one_div, one_div, mul_inv]
 
 /-- the data for the value `t` and the labels `v`. -/
-def dZt (p : Par M N) (h : ℕ) (F : FF M N) (t : ℂ) (v : Lb (side M h) → ℂ) : Sc M (h + 1) := fun x => t * F.dat (h + 1) p.x₀ x + dsZ (n := side M h) (p.ep h) v x
-def dZt' (p : Par M N) (h : ℕ) (F : FF M N) (t : ℂ) (v : Lb (side M h) → ℂ) : Sc M (h + 1) := fun x => t * F.dat' (h + 1) p.x₀ x + dsZ' (n := side M h) (p.ep h) v x
+def dZt [LamR] (p : Par M N) (h : ℕ) (F : FF M N) (t : ℂ) (v : Lb (side M h) → ℂ) : Sc M (h + 1) := fun x => t * F.dat (h + 1) p.x₀ x + dsZ (n := side M h) (p.ep h) v x
+def dZt' [LamR] (p : Par M N) (h : ℕ) (F : FF M N) (t : ℂ) (v : Lb (side M h) → ℂ) : Sc M (h + 1) := fun x => t * F.dat' (h + 1) p.x₀ x + dsZ' (n := side M h) (p.ep h) v x
 def dBt (p : Par M N) (h : ℕ) (F : FF M N) (t : ℂ) (v : Lb (side M h) → ℂ) : Bf M (h + 1) := fun b => t * Qb N (h + 1) F.α b + dsB (n := side M h) (p.ep h) v b
-def dspt (p : Par M N) (h : ℕ) (F : FF M N) (t : ℂ) (v : Lb (side M h) → ℂ) : FF M N := solv p.K (h + 1) p.x₀ p.c₀ (dZt p h F t v) (dZt' p h F t v) (dBt p h F t v)
+def dspt [LamR] (p : Par M N) (h : ℕ) (F : FF M N) (t : ℂ) (v : Lb (side M h) → ℂ) : FF M N := solv p.K (h + 1) p.x₀ p.c₀ (dZt p h F t v) (dZt' p h F t v) (dBt p h F t v)
 /-- the exponent at one cube. -/
-def ff (p : Par M N) (h : ℕ) (F : FF M N) (t : ℂ) (v : Lb (side M h) → ℂ) (q : Si (side M (h + 1))) : ℂ :=
+def ff [LamR] (p : Par M N) (h : ℕ) (F : FF M N) (t : ℂ) (v : Lb (side M h) → ℂ) (q : Si (side M (h + 1))) : ℂ :=
   EE p h (dspt p h F t v) (t • F.α) (dZt p h F t v) (dZt' p h F t v) (fun z => t * F.dat h p.x₀ z) (fun z => t * F.dat' h p.x₀ z) q
 
-theorem dspt_one (p : Par M N) (F : FF M N) (v : Lb (side M h) → ℂ) : dspt p h F 1 v = p.dsp h F v := by
+theorem dspt_one [LamR] (p : Par M N) (F : FF M N) (v : Lb (side M h) → ℂ) : dspt p h F 1 v = p.dsp h F v := by
   unfold dspt dZt dZt' dBt Par.dsp; simp only [one_mul]
 
-theorem dspt_zero (p : Par M N) (hh : h < N) (F : FF M N) (v : Lb (side M h) → ℂ) : dspt p h F 0 v = p.dsp h ⟨0, 0, 0⟩ v := by
+theorem dspt_zero [LamR] (p : Par M N) (hh : h < N) (F : FF M N) (v : Lb (side M h) → ℂ) : dspt p h F 0 v = p.dsp h ⟨0, 0, 0⟩ v := by
   have h1 := VaP.dat_zero p (Nat.succ_le_of_lt hh)
   have h2 : Qb N (h + 1) (⟨0, 0, 0⟩ : FF M N).α = 0 := VaP.Qb_zero (Nat.succ_le_of_lt hh)
   unfold dspt dZt dZt' dBt Par.dsp
@@ -416,6 +418,7 @@ theorem dspt_zero (p : Par M N) (hh : h < N) (F : FF M N) (v : Lb (side M h) →
 abbrev SS3 (s : Sys (Si (side M N))) (hh : h < N) (gL : ℝ) (hgL : 0 ≤ gL) : Sys (Si (side M N)) :=
   s.prod (wT (TaP.lbW (M := M) (N := N) (i := h + 1) hh (fun u : Lb (side M h) => cbL u) gL hgL)).discs
 
+variable [LamR]
 variable {s : Sys (Si (side M N))} {g gM gL : ℝ} {k : MinC}
 
 theorem ss3_H (hs : SysH N h g s) (hh : h < N) (hgL : 0 ≤ gL) (hsum : g / 5 + gL ≤ gM) : SysH N (h + 1) gM (SS3 s hh gL hgL) := by
@@ -436,14 +439,14 @@ theorem tv_NB {hh : h < N} {hgL : 0 ≤ gL} {T : ℝ} (hT : 0 ≤ T) (x : Si (si
   rw [Complex.norm_real, Real.norm_of_nonneg hT, mul_one]
 
 /-- the data of the family with the parameter `t`. -/
-theorem dbd_t (p : Par M N) (hs : SysH N h g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hh : h < N) (he : 0 < p.e₀) (hx0 : 0 ≤ p.x₀) (hgL : 0 ≤ gL) (hgL1 : gL ≤ 1) {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hc1 : 70000 * c ≤ 1)
+theorem dbd_t (p : Par M N) (hs : SysH N h g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hh : h < N) (he : 0 < p.e₀) (hx0 : 0 ≤ p.x₀) (hgL : 0 ≤ gL) (hgL1 : gL ≤ 1) {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hcL : 70000 * (lamHi * c) ≤ 1)
     (hx : p.x₀ * 5 ^ (N - (h + 1)) ≤ c) (hF : ∀ ω, p.CritF (h + 1) (F ω)) (hFb : FBd N (h + 1) s F c) {T ρ τ₁ : ℝ} (hT : 0 ≤ T) (hρ : 0 < ρ) (hTc : T * (2100 * c) ≤ τ₁) (hρ1 : 12 * 3 ^ 9 * ρ ≤ τ₁) :
     DBd N (h + 1) (SS3 s hh gL hgL) (fun ω => dZt p h (F (fstO ω)) (tv T ω) (lv (2 * ρ / p.ek h) ω)) (fun ω => dZt' p h (F (fstO ω)) (tv T ω) (lv (2 * ρ / p.ek h) ω))
       (fun ω => dBt p h (F (fstO ω)) (tv T ω) (lv (2 * ρ / p.ek h) ω)) (2 * τ₁) ∧
     DBd N (h + 1) (SS3 s hh gL hgL) (fun ω x => tv T ω * (F (fstO ω)).dat (h + 1) p.x₀ x) (fun ω x => tv T ω * (F (fstO ω)).dat' (h + 1) p.x₀ x)
       (fun ω b => tv T ω * Qb N (h + 1) (F (fstO ω)).α b) τ₁ := by
   have hs' : SysH N (h + 1) g s := TaP.lip_mono hs (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)) hg)
-  have h1 := dbd_of hs' hg hg1 (Nat.succ_le_of_lt hh) p.K hc hc1 hx0 hx hF hFb
+  have h1 := dbd_of hs' hg hg1 (Nat.succ_le_of_lt hh) p.K hc hcL hx0 hx hF hFb
   have h2 := TaP.dbd_step (h := h) p he hh hρ hgL hgL1 hρ1
   have e1 : T * (2100 * c * (1 / 5 : ℝ) ^ (N - (h + 1))) ≤ τ₁ * (1 / 5 : ℝ) ^ (N - (h + 1)) := by
     rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hTc (by positivity)
@@ -479,6 +482,7 @@ attribute [local implicit_reducible] side
 open NewLeanP5 (dT)
 
 variable {M N h : ℕ} [NeZero M]
+variable [LamR]
 variable {s : Sys (Si (side M N))} {g gM gL : ℝ} {k : MinC}
 
 /-! ## Part 5: the exponent at one cube is a power series in the labels and in `t` -/
@@ -496,7 +500,7 @@ theorem famT (p : Par M N) (hc₀ : p.c₀ = k.c₀) (hgM1 : gM ≤ 1) (f1 : Min
   have hτ0 : 0 ≤ τ₁ := le_trans (by positivity) hρ1
   have hxx : p.x₀ * 5 ^ (N - (h + 1)) ≤ cD := (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 5) (by omega)) hx0).trans hx
   have hF' : ∀ ω, p.CritF (h + 1) (F ω) := fun ω => (datEq _ _ M N h hh.le p.K p.x₀ _ _ _ _ (hF ω)).2.2 (h + 1) (Nat.le_succ h) hh
-  have h1 := (dbd_t (gL := gL) p hs hg hg1 hh he hx0 hgL hgL1 hcD0 hcD1 hxx hF' (MiP.FBd.mono' (TaP.fbd_up hcD0 hh hFb) (by linarith)) hT hρ hTc hρ1).1
+  have h1 := (dbd_t (gL := gL) p hs hg hg1 hh he hx0 hgL hgL1 hcD0 (by have a1 := k.lam_le₂ hcD2; have a2 := mul_nonneg lamHi_pos.le hcD0; linarith) hxx hF' (MiP.FBd.mono' (TaP.fbd_up hcD0 hh hFb) (by linarith)) hT hρ hTc hρ1).1
   obtain ⟨G, g1, g2, -⟩ := (f1 M N (h + 1) hd hh' p.K p.x₀ hx0 (hxx.trans hcD2)).1 _ (ss3_H hs hh hgL hsum) _ _ _ (2 * τ₁) (by linarith) hτ2 h1
   refine ⟨G, fun ω => ?_, g1, MiP.FBd.mono' g2 hτ⟩
   unfold dspt
@@ -540,7 +544,7 @@ theorem tayT (p : Par M N) (hc₀ : p.c₀ = k.c₀) (hgM : 0 < gM) (hgM1 : gM �
   have hxk := hxx.trans hcD2
   have hgL1 : gL ≤ 1 := by linarith
   have hF' : ∀ ω, p.CritF (h + 1) (F ω) := fun ω => (datEq _ _ M N h hh.le p.K p.x₀ _ _ _ _ (hF ω)).2.2 (h + 1) (Nat.le_succ h) hh
-  obtain ⟨hD1, hD2⟩ := dbd_t (gL := gL) p hs hg hg1 hh he hx0 hgL hgL1 hcD0 hcD1 hxx hF' (MiP.FBd.mono' (TaP.fbd_up hcD0 hh hFb) (by linarith)) hT hρ hTc hρ1
+  obtain ⟨hD1, hD2⟩ := dbd_t (gL := gL) p hs hg hg1 hh he hx0 hgL hgL1 hcD0 (by have a1 := k.lam_le₂ hcD2; have a2 := mul_nonneg lamHi_pos.le hcD0; linarith) hxx hF' (MiP.FBd.mono' (TaP.fbd_up hcD0 hh hFb) (by linarith)) hT hρ hTc hρ1
   obtain ⟨G, g1, g2, g3⟩ := famT (gL := gL) p hc₀ hgM1 f1 hd hh he hx0 hs hg hgL hsum hcD0 hcD1 hcD2 hx hF hFb hcE hT hρ hTc hρ1 hτ hτ2 hg1
   have hS := ss3_H (s := s) hs hh hgL hsum
   set w := wT (TaP.lbW (M := M) (N := N) (i := h + 1) hh (fun u : Lb (side M h) => cbL u) gL hgL) with hw
@@ -584,7 +588,7 @@ theorem tayT (p : Par M N) (hc₀ : p.c₀ = k.c₀) (hgM : 0 < gM) (hgM1 : gM �
           have h2 := hD1.ζ'_le x'
           rw [hx'] at h2
           exact hmv x' (by rw [MiP.prj_lt hh, hx']; exact AvP.bl_pt (n := side M h) z t) h2
-        have h3 := dbd_of hs hg hg1 hh.le p.K hcD0 hcD1 hx0 hx hF hFb
+        have h3 := dbd_of hs hg hg1 hh.le p.K hcD0 (by have a1 := k.lam_le₂ hcD2; have a2 := mul_nonneg lamHi_pos.le hcD0; linarith) hx0 hx hF hFb
         have e4 : T * (2100 * cD * (1 / 5 : ℝ) ^ (N - h)) ≤ τ₁ * l := by
           have : (1 / 5 : ℝ) ^ (N - h) ≤ l := by rw [hNh, pow_succ]; linarith
           calc _ = T * (2100 * cD) * (1 / 5 : ℝ) ^ (N - h) := by ring
@@ -782,6 +786,7 @@ theorem cT_NB {Q : Type} {s : Sys Q} {q : Q} {c : (L ⊕ Unit → ℕ) → s.Om 
 end split
 
 variable {M N h : ℕ} [NeZero M]
+variable [LamR]
 variable {s : Sys (Si (side M N))} {g gM gL : ℝ} {k : MinC}
 
 /-- **the coefficients of the exponent**: around the family (`cE`) and around zero (`c₀`), with their difference. -/
@@ -924,6 +929,7 @@ attribute [local implicit_reducible] side
 open NewLeanP5 (dT cd)
 
 variable {M N h : ℕ} [NeZero M]
+variable [LamR]
 variable {s : Sys (Si (side M N))} {g gM gL : ℝ} {k : MinC}
 
 /-! ## Part 8: the exponent of the step as a sum over the cubes; the orders 1 and 2 -/
@@ -1095,6 +1101,7 @@ attribute [local implicit_reducible] side
 open NewLeanP5 (dT cd)
 
 variable {M N h : ℕ} [NeZero M]
+variable [LamR]
 variable {s : Sys (Si (side M N))} {g gM gL : ℝ} {k : MinC}
 
 /-! ## Part 10: the windows -/
@@ -1282,7 +1289,7 @@ theorem small_nums {cD ε₁ C₂ ε₀ C₁ ρ Cm c₁ P₀ B ek : ℝ} (hcD : 
 
 set_option maxHeartbeats 1000000 in
 /-- **the densities of one step**: norms, and continuity and holomorphy along curves of parameters on which the integrand is continuous or holomorphic at every point. -/
-theorem core {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hgM : 0 < gM) (hgM1 : gM ≤ 1) (f1 : MinF1 δ Mc gM k) (f3 : MinF3 δ Mc gM k) (ho : MinHol δ Mc k) {C₁ : ℝ} (hC₁ : 1 ≤ C₁) :
+theorem core [LamR] {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hgM : 0 < gM) (hgM1 : gM ≤ 1) (f1 : MinF1 δ Mc gM k) (f3 : MinF3 δ Mc gM k) (ho : MinHol δ Mc k) {C₁ : ℝ} (hC₁ : 1 ≤ C₁) :
     ∃ g₁ : ℝ, 0 < g₁ ∧ 64 * g₁ ≤ gM ∧ ∀ g : ℝ, 0 < g → g ≤ g₁ → ∃ cs : ℝ, 0 < cs ∧ cs ≤ k.c₂ ∧ 70000 * cs ≤ 1 ∧ ∀ cD : ℝ, 0 < cD → cD ≤ cs → ∃ ε₁ Pm C₀ : ℝ, 0 < ε₁ ∧ 1 ≤ Pm ∧ 0 < C₀ ∧
       ∀ (M N h : ℕ) [NeZero M], h < N → ∀ (p : Par M N) (P₀ : ℝ), p.StepOK δ Mc k cD h P₀ → Pm ≤ P₀ → ∀ B : ℝ, 0 ≤ B → (P₀ ^ 3 + B * P₀) * p.ek h ≤ ε₁ →
         (1 ≤ P₀ ∧ 12 * k.Cm * (2 * P₀ * p.ek h) ≤ cD ∧ 6 * (2 * P₀ * p.ek h) ≤ k.c₁) ∧
@@ -1537,6 +1544,7 @@ attribute [local implicit_reducible] side
 open NewLeanP5 (dT cd)
 
 variable {M N h : ℕ} [NeZero M]
+variable [LamR]
 variable {gM : ℝ} {k : MinC}
 
 /-! ## Part 13: the hypotheses at one step for numbers; the integrand where the windows do not vanish -/
@@ -1771,6 +1779,7 @@ attribute [local implicit_reducible] side
 open NewLeanP5 (dT cd)
 
 variable {M N h : ℕ} [NeZero M]
+variable [LamR]
 variable {gM : ℝ} {k : MinC}
 
 /-! ## Part 16: norms, holomorphy and continuity of the densities -/
@@ -1907,6 +1916,7 @@ attribute [local implicit_reducible] side
 open NewLeanP5 (dT cd)
 
 variable {M N h : ℕ} [NeZero M]
+variable [LamR]
 variable {gM : ℝ} {k : MinC}
 variable {p : Par M N} {g cD C₁ B C₀ P₀ : ℝ} {W : Si (side M (h + 1)) → FF M N → ℂ}
 
@@ -2112,6 +2122,7 @@ attribute [local implicit_reducible] side
 open NewLeanP5 (dT cd)
 
 variable {M N h : ℕ} [NeZero M]
+variable [LamR]
 variable {gM : ℝ} {k : MinC}
 variable {p : Par M N} {g cD C₁ B C₀ P₀ : ℝ} {W : Si (side M (h + 1)) → FF M N → ℂ}
 
@@ -2125,7 +2136,7 @@ theorem dat_gt {i : ℕ} (hi : i ≤ N) (x₀ : ℝ) (α : Bf M N) (ψ ψ' l : S
   funext x
   rw [ElP.lapA_gt, ElP.gsc_neg]
   unfold ElP.gsc
-  linear_combination ((25 : ℝ) ^ (N - i) / pin (N - i) : ℝ) * (1 / 2 * (ψ' x * ψ x) * (Complex.exp (-Complex.I * l x) * ψ x)) * ElP.e3 (l x)
+  linear_combination ((25 : ℝ) ^ (N - i) / pin (N - i) : ℝ) * (4 * (lamR : ℂ) * (ψ' x * ψ x) * (Complex.exp (-Complex.I * l x) * ψ x)) * ElP.e3 (l x)
 
 theorem dat_gtr {i : ℕ} (hi : i ≤ N) (x₀ : ℝ) (F : FF M N) (l : Sc M N) (y : Si (side M i)) :
     (ElP.gtr F l).dat i x₀ y = Complex.exp (-Complex.I * AlP.Mn N i l y) * F.dat i x₀ y ∧ (ElP.gtr F l).dat' i x₀ y = Complex.exp (Complex.I * AlP.Mn N i l y) * F.dat' i x₀ y := by
@@ -2296,6 +2307,7 @@ attribute [local implicit_reducible] side
 open NewLeanP5 (dT cd)
 
 variable {M N h : ℕ} [NeZero M]
+variable [LamR]
 variable {gM : ℝ} {k : MinC}
 variable {p : Par M N} {g cD C₁ B C₀ P₀ : ℝ} {W : Si (side M (h + 1)) → FF M N → ℂ}
 
@@ -2582,7 +2594,7 @@ theorem curJ_sh {i : ℕ} (hhi : h ≤ i) (hi : i ≤ N) {F G : FF M N} {ζ ζ' 
   have e1 : e = ((e.1 - wF N h ν) + wF N h ν, e.2) := by rw [sub_add_cancel]
   rw [e1, key, shB_add]
 
-theorem crit_sh {K : GKer M N δ Mc} {i : ℕ} (hhi : h ≤ i) (hi : i ≤ N) {x₀ : ℝ} {F : FF M N} {ζ ζ' : Sc M i} {a : Bf M i} (H : Crit K i x₀ F ζ ζ' a) :
+theorem crit_sh [LamR] {K : GKer M N δ Mc} {i : ℕ} (hhi : h ≤ i) (hi : i ≤ N) {x₀ : ℝ} {F : FF M N} {ζ ζ' : Sc M i} {a : Bf M i} (H : Crit K i x₀ F ζ ζ' a) :
     Crit K i x₀ (F.shift (wF N h ν)) (fun y => ζ (y - wI h i ν)) (fun y => ζ' (y - wI h i ν)) (shB (wI h i ν) a) := by
   set G := F.shift (wF N h ν) with hG
   have g1 : ∀ x, G.ψ (x + wF N h ν) = F.ψ x := fun x => by show F.ψ (x + _ - _) = _; rw [add_sub_cancel_right]
@@ -2705,6 +2717,7 @@ end labels
 /-! ## Part 24: the densities under translations -/
 
 variable {M N h : ℕ} [NeZero M]
+variable [LamR]
 variable {gM : ℝ} {k : MinC}
 variable {p : Par M N} {g cD C₁ B C₀ P₀ : ℝ} {W : Si (side M (h + 1)) → FF M N → ℂ} {ν : Fin 3}
 
@@ -2890,7 +2903,7 @@ noncomputable section
 
 open OnS in
 /-- **One step without regions.** -/
-theorem stepOne (h : Osgood) : StepOne := by
+theorem stepOne [LamR] (h : Osgood) : StepOne := by
   intro δ Mc gM k hδ hMc hgM hgM1 f1 f3 ho
   obtain ⟨C₁, hC₁, hT⟩ := stepTay δ Mc gM k hδ hMc hgM hgM1 f1 f3 ho
   obtain ⟨g₁, hg₁, hg₁64, hcore⟩ := core hδ hMc hgM hgM1 f1 f3 ho hC₁

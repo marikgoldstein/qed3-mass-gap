@@ -610,7 +610,7 @@ theorem cof_psi {δ₀ s : ℝ} (hδ : 0 < δ₀) (hs : 0 < s) (χ τ : ℝ → 
   · rw [DerP.cof_02]; simp [bb, n1]
   · rw [DerP.cof_12]; simp [bb, n2]
 
-theorem Zbox_psi (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) {s : ℝ} (hs : 0 < s) (χ τ : ℝ → ℝ) (N n : ℕ) [NeZero n] : Zbox δ₀ ℓ δm N n (tsrc χ (psi δ₀ s τ)) =
+theorem Zbox_psi [LamR] (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) {s : ℝ} (hs : 0 < s) (χ τ : ℝ → ℝ) (N n : ℕ) [NeZero n] : Zbox δ₀ ℓ δm N n (tsrc χ (psi δ₀ s τ)) =
     HiggsIF.torusExp (ZMod n) (goalCoeffs δ₀ ℓ N δm hδ) fun ω => Complex.exp (Complex.I * ((s * lin n (bb δ₀ N χ τ) ω : ℝ) : ℂ)) := by
   rw [R2.Zbox_eq δ₀ ℓ δm hδ]
   congr 1
@@ -627,7 +627,7 @@ end LowP
 
 open LowP NtL Higgs3dCurv HiggsBridge Filter Topology in
 /-- **E3.** -/
-theorem srcLow : SrcLow := by
+theorem srcLow [LamR] : SrcLow := by
   intro δ₀ hδ ℓ j hj hje δm N₀ n₀ c₁ hc₁ hF
   let κ : ℝ := min 1 (c₁ / 4000)
   have hκ : 0 < κ := lt_min one_pos (by positivity)

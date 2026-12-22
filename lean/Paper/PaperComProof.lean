@@ -232,6 +232,7 @@ end
 /-! ## families of critical configurations with given data -/
 
 section
+variable [LamR]
 variable {M N i : ℕ} [NeZero M] {δ Mc gM x₀ : ℝ} {k : MinC} {s : Sys (Si (side M N))}
 
 theorem sys_mono {g g' : ℝ} (hs : SysH N i g s) (hg : g ≤ g') : SysH N i g' s := fun x x' T => by
@@ -367,6 +368,7 @@ theorem core (hF1 : MinF1 δ Mc gM k) (hM : 2 * k.M₁ ∣ M) (hi : i ≤ N) (K 
 end
 
 section
+variable [LamR]
 variable {M N i : ℕ} [NeZero M] {δ Mc gM x₀ : ℝ} {k : MinC} {s : Sys (Si (side M N))}
 
 theorem nb0 (x : Si (side M N)) {B : ℝ} (hB : 0 ≤ B) : s.NB x (fun _ => 0) B := (Sys.NB.const x 0).mono (by simpa using hB)
@@ -493,6 +495,7 @@ theorem phs_bd (hs : SysH N i gM s) (hg : 0 ≤ gM) (hg1 : gM ≤ 1) (hi : i < N
 end
 
 section
+variable [LamR]
 variable {M N i : ℕ} [NeZero M] {δ Mc gM x₀ : ℝ} {k : MinC} {s : Sys (Si (side M N))}
 
 theorem nexp (r : ℝ) : ‖Complex.exp (-Complex.I * r)‖ = 1 := by
@@ -585,7 +588,7 @@ end CoP
 open NewLeanP5 (dT) in
 open CoP in
 /-- **L2: comparison of hole-free functions at two families.** -/
-theorem compar : Compar := by
+theorem compar [LamR] : Compar := by
   intro δ Mc gM k hδ hMc hgM hgM1 hF1
   obtain ⟨C4, hC4, H4⟩ := dat_bd hδ hMc hgM hgM1 k
   have hCm := k.Cm_le

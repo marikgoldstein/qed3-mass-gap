@@ -658,7 +658,7 @@ section
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) (h : ℕ) (σ : Fam g) (y : Yy (side M h)) (w : Wd M)
 
 /-- the configuration reads the labels at live sites only. -/
-theorem cn_dead {l l' : Lb (side M h) → ℝ} (e : ∀ u, cbL u ∉ HO σ h → l u = l' u) : P.cn h σ y w l = P.cn h σ y w l' := by
+theorem cn_dead [LamR] {l l' : Lb (side M h) → ℝ} (e : ∀ u, cbL u ∉ HO σ h → l u = l' u) : P.cn h σ y w l = P.cn h σ y w l' := by
   refine Prod.ext (funext fun x => ?_) ?_
   · rw [TyR.cn_fst, TyR.cn_fst]
     split_ifs with hx
@@ -672,10 +672,10 @@ theorem cn_dead {l l' : Lb (side M h) → ℝ} (e : ∀ u, cbL u ∉ HO σ h →
     · rfl
     · rw [e (Sum.inr b) hx]
 
-theorem cS_dead {η η' : Lb (side M h) → ℝ} (e : ∀ u, cbL u ∉ HO σ h → η u = η' u) : P.cS h σ y w η = P.cS h σ y w η' :=
+theorem cS_dead [LamR] {η η' : Lb (side M h) → ℝ} (e : ∀ u, cbL u ∉ HO σ h → η u = η' u) : P.cS h σ y w η = P.cS h σ y w η' :=
   cn_dead P h σ y w fun u hu => by rw [e u hu]
 
-theorem cS_meas : Measurable fun η => P.cS h σ y w η := by
+theorem cS_meas [LamR] : Measurable fun η => P.cS h σ y w η := by
   refine Measurable.prodMk (measurable_pi_iff.2 fun x => ?_) ?_
   · show Measurable fun η => (P.cS h σ y w η).1 x
     unfold RPar.cS
@@ -688,7 +688,7 @@ theorem cS_meas : Measurable fun η => P.cS h σ y w η := by
     · exact measurable_const
     · exact (((measurable_pi_apply _).const_add _).const_mul _).const_add _
 
-theorem ker_aff (y₁ : Si (side M h)) : ∃ f f' : (Lb (side M h) → ℝ) → ℝ, Aff f ∧ Aff f' ∧ ∀ η, kerX y (P.cS h σ y w η) y₁ = f η ^ 2 + f' η ^ 2 := by
+theorem ker_aff [LamR] (y₁ : Si (side M h)) : ∃ f f' : (Lb (side M h) → ℝ) → ℝ, Aff f ∧ Aff f' ∧ ∀ η, kerX y (P.cS h σ y w η) y₁ = f η ^ 2 + f' η ^ 2 := by
   have h1 : ∀ x, Aff (fun η => ((P.cS h σ y w η).1 x).re) ∧ Aff (fun η => ((P.cS h σ y w η).1 x).im) := fun x => by
     unfold RPar.cS
     simp only [TyR.cn_fst]
@@ -718,19 +718,19 @@ theorem ker_aff (y₁ : Si (side M h)) : ∃ f f' : (Lb (side M h) → ℝ) → 
 def nearQ (q : Si (side M (h + 1))) : Prop := q ∉ RR σ (h + 1) ∧ ∃ x, x ∉ HO σ h ∧ dT q x ≤ P.rh (h + 1)
 
 /-- the hole-free energy at a cube as a function of the fluctuation. -/
-def fq (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ := P.eL h (P.cS h σ y w η) q
+def fq [LamR] (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ := P.eL h (P.cS h σ y w η) q
 
-def RW (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ := if q ∈ RR σ (h + 1) then 0 else (P.Fh (h + 1)).WS σ (P.cS h σ y w η) w q
-def RM (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ := if q ∈ RR σ (h + 1) then 0 else (P.Fh (h + 1)).mS σ (P.cS h σ y w η) w q - if nearQ P h σ q then T2 (fq P h σ y w q) η else 0
-def RG (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ := ∑ u, if cbL u = q ∧ cbL u ∉ HO σ h then P.grK h σ y w (P.shf h σ y w) u * η u else 0
-def RT (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ :=
+def RW [LamR] (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ := if q ∈ RR σ (h + 1) then 0 else (P.Fh (h + 1)).WS σ (P.cS h σ y w η) w q
+def RM [LamR] (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ := if q ∈ RR σ (h + 1) then 0 else (P.Fh (h + 1)).mS σ (P.cS h σ y w η) w q - if nearQ P h σ q then T2 (fq P h σ y w q) η else 0
+def RG [LamR] (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ := ∑ u, if cbL u = q ∧ cbL u ∉ HO σ h then P.grK h σ y w (P.shf h σ y w) u * η u else 0
+def RT [LamR] (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ :=
   ∑ i ∈ Ioo h g.N, ∑ q₁ ∈ HO σ i \ RR σ (i + 1), if prj (M := M) (i + 1) (h + 1) q₁ = q then (P.Fh (h + 1)).tS σ (P.cS h σ y w η) w i q₁ else 0
-def Rq (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ := RW P h σ y w q η + RM P h σ y w q η + (RG P h σ y w q η + RT P h σ y w q η)
+def Rq [LamR] (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : ℝ := RW P h σ y w q η + RM P h σ y w q η + (RG P h σ y w q η + RT P h σ y w q η)
 
 variable {P h σ y w}
 
 /-- **the exponent of the step** is the quadratic form and the sum of the functions `Rq`. -/
-theorem Rq_sum (hC : ∀ q, nearQ P h σ q → C2 (fq P h σ y w q)) (η : Lb (side M h) → ℝ) :
+theorem Rq_sum [LamR] (hC : ∀ q, nearQ P h σ q → C2 (fq P h σ y w q)) (η : Lb (side M h) → ℝ) :
     P.EK h (P.Fh (h + 1)) σ y w η - P.EK h (P.Fh (h + 1)) σ y w 0 + 1 / 2 * ∑ u ∈ univ.filter (fun u => cbL u ∈ HO σ h), η u ^ 2 =
       1 / 2 * (η ⬝ᵥ (P.fmK h σ y w (P.shf h σ y w) *ᵥ η)) + ∑ q, (Rq P h σ y w q η - Rq P h σ y w q 0) := by
   set Nq : Finset (Si (side M (h + 1))) := univ.filter fun q => nearQ P h σ q with hNq
@@ -895,6 +895,7 @@ theorem mix0 {Q Z Jt : Type} [Fintype Z] [Fintype Jt] (s : Sys Q) (W : Wts Q Z) 
 /-! ## the switches of the labels -/
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR Cc : ℝ} {h : ℕ} {K₁ J : Fam g}
 
 theorem fib_ne' {N i : ℕ} (hi : i ≤ N) (z : Si (side M i)) : (MiP.fib N i z).Nonempty := by
@@ -1038,7 +1039,7 @@ variable {M κ : ℕ} [NeZero M] {g : Geom M κ}
 
 /-! ## the lemmas that are used, for given parameters -/
 
-def AdN (P : RPar g) (A : RBase) (K cR : ℝ) : Prop := ∀ h, h < g.N → ∀ (K₁ J : Fam g) (w : Wd M) (s sL : Sys (Si (side M g.N))) (r r' : ℝ) (hr : 0 ≤ r) (hr' : 0 ≤ r') (Y : s.Om → (↥J → Bool) → Yy (side M h)),
+def AdN [LamR] (P : RPar g) (A : RBase) (K cR : ℝ) : Prop := ∀ h, h < g.N → ∀ (K₁ J : Fam g) (w : Wd M) (s sL : Sys (Si (side M g.N))) (r r' : ℝ) (hr : 0 ≤ r) (hr' : 0 ≤ r') (Y : s.Om → (↥J → Bool) → Yy (side M h)),
   IsFam g (K₁ ∪ J) → Disjoint K₁ J → AdmSys A.γ h s J r hr → AdmSys A.γ (h + 1) (s.prod sL) J r' hr' → P.Adm K cR 1 h s K₁ J w Y → ∀ S, P.ShOK K h K₁ J S →
     ∀ lab : (s.prod sL).Om → Lb (side M h) → ℝ, (∀ ω u, |lab ω u| ≤ 2 * K ^ 2 * P.pk (h + 1)) →
       DBd g.N (h + 1) (s.prod sL) (fun ω => dsZ (n := side M h) (P.p.ep h) fun u => (lab ω u : ℂ)) (fun ω => dsZ' (n := side M h) (P.p.ep h) fun u => (lab ω u : ℂ)) (fun ω => dsB (n := side M h) (P.p.ep h) fun u => (lab ω u : ℂ)) (cR / (40 * A.k.Cm)) →
@@ -1046,18 +1047,18 @@ def AdN (P : RPar g) (A : RBase) (K cR : ℝ) : Prop := ∀ h, h < g.N → ∀ (
           (∀ k x, (s.prod sL).NB x (fun ω => ((gam ω k (prj g.N (h + 1) x) : Circle) : ℂ)) 2) ∧
           P.Adm K cR (1 / 2) (h + 1) (s.prod sL) K₁ J w fun ω k => gY (gam ω k) (P.stepY h K₁ J w Y S (fstO ω) k (lab ω))
 
-def RegP (P : RPar g) : Prop := ∀ h, h ≤ g.N → ∀ σ : Fam g,
+def RegP [LamR] (P : RPar g) : Prop := ∀ h, h ≤ g.N → ∀ σ : Fam g,
   (∀ (lam : Si (side M h) → Circle) (y : Yy (side M h)) (w : Wd M), (∀ q, (P.Fh h).mS σ (gY lam y) (lamW h lam w) q = (P.Fh h).mS σ y w q ∧ (P.Fh h).WS σ (gY lam y) (lamW h lam w) q = (P.Fh h).WS σ y w q) ∧
     ∀ i q, (P.Fh h).tS σ (gY lam y) (lamW h lam w) i q = (P.Fh h).tS σ y w i q) ∧
   (IsFam g σ → ∀ (y : Yy (side M h)) (w w' : Wd M), HeldEq h σ w w' → (∀ q, (P.Fh h).mS σ y w q = (P.Fh h).mS σ y w' q ∧ (P.Fh h).WS σ y w q = (P.Fh h).WS σ y w' q) ∧ ∀ i q, (P.Fh h).tS σ y w i q = (P.Fh h).tS σ y w' i q) ∧
   (∀ q, Measurable (fun z : Yy (side M h) × Wd M => (P.Fh h).mS σ z.1 z.2 q) ∧ Measurable (fun z : Yy (side M h) × Wd M => (P.Fh h).WS σ z.1 z.2 q)) ∧
   ∀ i q, Measurable (fun z : Yy (side M h) × Wd M => (P.Fh h).tS σ z.1 z.2 i q)
 
-example : AdmStepN = RLem fun A K cR => fun {_ _} _ {_} P => AdN P A K cR := rfl
-example : RegLaw = RLem fun _ _ _ => fun {_ _} _ {_} P => RegP P := rfl
+example [LamR] : AdmStepN = RLem fun A K cR => fun {_ _} _ {_} P => AdN P A K cR := rfl
+example [LamR] : RegLaw = RLem fun _ _ _ => fun {_ _} _ {_} P => RegP P := rfl
 
 /-- what is given at the height `h`. -/
-structure Dat (P : RPar g) (A : RBase) (K cR Cc : ℝ) (h : ℕ) (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (r : ℝ) (hr : 0 ≤ r) (Y : s.Om → (↥J → Bool) → Yy (side M h)) : Prop where
+structure Dat [LamR] (P : RPar g) (A : RBase) (K cR Cc : ℝ) (h : ℕ) (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (r : ℝ) (hr : 0 ≤ r) (Y : s.Om → (↥J → Bool) → Yy (side M h)) : Prop where
   num : TyR.Num P A K cR Cc h
   cR0 : 0 < cR
   γ0 : 0 < A.γ
@@ -1125,7 +1126,7 @@ theorem held_same {σ : Fam g} {h : ℕ} (w : Wd M) {lam : Si (side M (h + 1)) �
   show (lam (dnTo (h + 1) (i + 1) x) : ℂ) * (w i).1 x = _
   rw [hl _ h1, Circle.coe_one, one_mul]
 
-theorem reg_cov {P : RPar g} (hR : RegP P) {h : ℕ} (hh : h < g.N) {σ : Fam g} (hσ : IsFam g σ) (w : Wd M) {lam : Si (side M (h + 1)) → Circle} (hl : ∀ x ∈ HO σ h, lam x = 1) (y : Yy (side M (h + 1))) :
+theorem reg_cov [LamR] {P : RPar g} (hR : RegP P) {h : ℕ} (hh : h < g.N) {σ : Fam g} (hσ : IsFam g σ) (w : Wd M) {lam : Si (side M (h + 1)) → Circle} (hl : ∀ x ∈ HO σ h, lam x = 1) (y : Yy (side M (h + 1))) :
     (∀ q, (P.Fh (h + 1)).mS σ (gY lam y) w q = (P.Fh (h + 1)).mS σ y w q ∧ (P.Fh (h + 1)).WS σ (gY lam y) w q = (P.Fh (h + 1)).WS σ y w q) ∧ ∀ i q, (P.Fh (h + 1)).tS σ (gY lam y) w i q = (P.Fh (h + 1)).tS σ y w i q := by
   have h1 := held_same (σ := σ) (h := h) w fun x hx => hl x (GeP.RR_sub σ h hx)
   obtain ⟨a, b, -⟩ := hR (h + 1) hh σ
@@ -1225,11 +1226,12 @@ end
 /-! ## the bound of a mixed difference for a function with regions -/
 
 /-- the constant of the labels. -/
-def C2k (A : RBase) : ℝ := 6 * 3 ^ 9 * (40 * A.k.Cm)
+def C2k [LamR] (A : RBase) : ℝ := 6 * 3 ^ 9 * (40 * A.k.Cm)
 
-theorem C2k_pos (A : RBase) : 0 < C2k A := by unfold C2k; have := A.k.Cm_le; positivity
+theorem C2k_pos [LamR] (A : RBase) : 0 < C2k A := by unfold C2k; have := A.k.Cm_le; positivity
 
 section
+variable [LamR]
 variable {P : RPar g} {A : RBase} {K cR Cc : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r} {Y : s.Om → (↥J → Bool) → Yy (side M h)}
 
 /-- the number of the labels in units of `1/e`. -/
@@ -1347,7 +1349,7 @@ theorem mea_mul (c : ℂ) (h : ℕ) (α : Bf M N) (ψ : Sc M N) (y : Si (side M 
   congr 1
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun x _ => mul_left_comm _ _ _
-theorem dat_mul {c c' : ℂ} (hc : c' * c = 1) (h : ℕ) (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (y : Si (side M h)) : PaperLean.dat N h x₀ α (fun x => c * ψ x) (fun x => c' * ψ' x) y = c * PaperLean.dat N h x₀ α ψ ψ' y := by
+theorem dat_mul [LamR] {c c' : ℂ} (hc : c' * c = 1) (h : ℕ) (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (y : Si (side M h)) : PaperLean.dat N h x₀ α (fun x => c * ψ x) (fun x => c' * ψ' x) y = c * PaperLean.dat N h x₀ α ψ ψ' y := by
   unfold PaperLean.dat
   rw [← mea_mul]
   congr 1
@@ -1361,7 +1363,7 @@ theorem rsd_mul (c : ℂ) (h : ℕ) (α : Bf M N) (ζ₁ : Sc M (h + 1)) (ζ : S
   exact Finset.sum_congr rfl fun t _ => mul_left_comm _ _ _
 
 /-- the local energy does not see a constant phase. -/
-theorem mE_ph {c c' : ℂ} (hc : c' * c = 1) (h : ℕ) (x₀ : ℝ) (F : FF M N) (q : Si (side M h)) : mE h x₀ (⟨fun x => c * F.ψ x, fun x => c' * F.ψ' x, F.α⟩ : FF M N) q = mE h x₀ F q := by
+theorem mE_ph [LamR] {c c' : ℂ} (hc : c' * c = 1) (h : ℕ) (x₀ : ℝ) (F : FF M N) (q : Si (side M h)) : mE h x₀ (⟨fun x => c * F.ψ x, fun x => c' * F.ψ' x, F.α⟩ : FF M N) q = mE h x₀ F q := by
   have hc2 : c * c' = 1 := by rw [mul_comm]; exact hc
   have h1 : ∀ i, (⟨fun x => c * F.ψ x, fun x => c' * F.ψ' x, F.α⟩ : FF M N).dat i x₀ = fun y => c * F.dat i x₀ y := fun i => funext fun y => dat_mul hc i x₀ F.α F.ψ F.ψ' y
   have h2 : ∀ i, (⟨fun x => c * F.ψ x, fun x => c' * F.ψ' x, F.α⟩ : FF M N).dat' i x₀ = fun y => c' * F.dat' i x₀ y := fun i => funext fun y => dat_mul hc2 i x₀ (-F.α) F.ψ' F.ψ y
@@ -1385,7 +1387,7 @@ theorem mE_ph {c c' : ℂ} (hc : c' * c = 1) (h : ℕ) (x₀ : ℝ) (F : FF M N)
 
 end
 
-theorem eL_gY {P : RPar g} {A : RBase} {K cR Cc : ℝ} {h : ℕ} (hA : A.OK) (H : TyR.Num P A K cR Cc h) (lam : Si (side M (h + 1)) → Circle) (y : Yy (side M (h + 1))) (q : Si (side M (h + 1))) : P.eL h (gY lam y) q = P.eL h y q := by
+theorem eL_gY [LamR] {P : RPar g} {A : RBase} {K cR Cc : ℝ} {h : ℕ} (hA : A.OK) (H : TyR.Num P A K cR Cc h) (lam : Si (side M (h + 1)) → Circle) (y : Yy (side M (h + 1))) (q : Si (side M (h + 1))) : P.eL h (gY lam y) q = P.eL h y q := by
   have h1 := (H.good.side_le (h + 1) H.hh).2
   have h2 := H.rh100
   have h3 := cenCov A.δ A.Mc A.gM A.k hA.δ_pos hA.Mc_le hA.gM_pos hA.gM_le hA.F1 M g.N (h + 1) (P.rh (h + 1) / 4) H.hh P.p H.good.hδ H.good.hMc H.good.hc₀ H.good.x_pos.le (TyR.pow_xh H) H.good.div (by omega) (by omega) lam y q
@@ -1418,6 +1420,7 @@ theorem st_HO' (hF : IsFam g (K₁ ∪ J)) {i : ℕ} (hi : i < g.N) {q : Si (sid
     · rw [GeP.RR_single] at h2
       exact absurd (mem_ovW.2 (SbP.R_WW c hi h2)) (hq c h3)
 
+variable [LamR]
 variable {P : RPar g} {A : RBase} {K cR Cc : ℝ} {h : ℕ}
 
 theorem st_near (H : TyR.Num P A K cR Cc h) (hF : IsFam g (K₁ ∪ J)) {q : Si (side M (h + 1))} (hq : ∀ c ∈ J, q ∉ ovW (h + 1) c) (k : ↥J → Bool) : nearQ P h (stK K₁ J k) q ↔ nearQ P h K₁ q := by
@@ -1434,12 +1437,12 @@ end
 
 /-! ## the finest level near the violated elements -/
 
-theorem Fh_top (P : RPar g) {h : ℕ} (hN : h = g.N) : P.Fh h = P.topF h := by
+theorem Fh_top [LamR] (P : RPar g) {h : ℕ} (hN : h = g.N) : P.Fh h = P.topF h := by
   unfold RPar.Fh
   have : g.N - h = 0 := by omega
   rw [this]; rfl
 
-theorem topF_congr (P : RPar g) {h : ℕ} (σ : Fam g) (w : Wd M) {y y' : Yy (side M h)} {q : Si (side M h)} (h1 : ∀ x, dT q x ≤ 1 → y.1 x = y'.1 x) (h2 : ∀ b : Bo (side M h), dT q b.1 ≤ 1 → y.2 b = y'.2 b) :
+theorem topF_congr [LamR] (P : RPar g) {h : ℕ} (σ : Fam g) (w : Wd M) {y y' : Yy (side M h)} {q : Si (side M h)} (h1 : ∀ x, dT q x ≤ 1 → y.1 x = y'.1 x) (h2 : ∀ b : Bo (side M h), dT q b.1 ≤ 1 → y.2 b = y'.2 b) :
     (P.topF h).mS σ y w q = (P.topF h).mS σ y' w q ∧ (P.topF h).WS σ y w q = (P.topF h).WS σ y' w q := by
   have h0 : dT q q ≤ 1 := by rw [MiP.dT_self]; omega
   have e0 := h1 q h0
@@ -1460,7 +1463,7 @@ theorem topF_congr (P : RPar g) {h : ℕ} (σ : Fam g) (w : Wd M) {y y' : Yy (si
   · show P.μ₀ * _ = P.μ₀ * _
     rw [e0]
 
-theorem held_const {P : RPar g} {h : ℕ} (hN : h + 1 = g.N) (σ : Fam g) (y : Yy (side M h)) (w : Wd M) {q : Si (side M (h + 1))} (hq : ∀ x, dT q x ≤ 10 → x ∈ HO σ h) (η η' : Lb (side M h) → ℝ) :
+theorem held_const [LamR] {P : RPar g} {h : ℕ} (hN : h + 1 = g.N) (σ : Fam g) (y : Yy (side M h)) (w : Wd M) {q : Si (side M (h + 1))} (hq : ∀ x, dT q x ≤ 10 → x ∈ HO σ h) (η η' : Lb (side M h) → ℝ) :
     (P.Fh (h + 1)).mS σ (P.cS h σ y w η) w q = (P.Fh (h + 1)).mS σ (P.cS h σ y w η') w q ∧ (P.Fh (h + 1)).WS σ (P.cS h σ y w η) w q = (P.Fh (h + 1)).WS σ (P.cS h σ y w η') w q := by
   rw [Fh_top P hN]
   refine topF_congr P σ w (fun x hx => ?_) fun b hb => ?_
@@ -1725,7 +1728,7 @@ theorem lift_dT {M N : ℕ} [NeZero M] : ∀ (n i : ℕ), N - i = n → i ≤ N 
 
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ}
 
-def TayP (P : RPar g) (A : RBase) (K cR : ℝ) : Prop := ∀ h, h < g.N → ∀ (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (r : ℝ) (hr : 0 ≤ r) (Y : s.Om → (↥J → Bool) → Yy (side M h)),
+def TayP [LamR] (P : RPar g) (A : RBase) (K cR : ℝ) : Prop := ∀ h, h < g.N → ∀ (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (r : ℝ) (hr : 0 ≤ r) (Y : s.Om → (↥J → Bool) → Yy (side M h)),
   IsFam g (K₁ ∪ J) → Disjoint K₁ J → AdmSys A.γ h s J r hr → P.Adm K cR 1 h s K₁ J w Y → ∀ S, P.ShOK K h K₁ J S → ∀ q : Si (side M (h + 1)), (∃ y, y ∉ HO K₁ h ∧ NewLeanP5.dT q y ≤ P.rh (h + 1)) → (∀ c ∈ J, q ∉ ovW (h + 1) c) →
     ∃ a b : (Lb (side M h) → ℕ) → s.Om → ℂ,
       (∀ x, prj g.N (h + 1) x = q → ∀ α,
@@ -1734,12 +1737,12 @@ def TayP (P : RPar g) (A : RBase) (K cR : ℝ) : Prop := ∀ h, h < g.N → ∀ 
       ∀ η : Lb (side M h) → ℝ, (∀ u, |η u| ≤ P.PP h) → ∀ ω k,
         HasSum (fun α => a α ω * ((∏ u, η u ^ α u : ℝ) : ℂ)) ((P.eL h (P.stepY h K₁ J w Y S ω k η) q : ℝ) : ℂ) ∧ HasSum (fun α => b α ω * ((∏ u, η u ^ α u : ℝ) : ℂ)) ((P.wL h (P.stepY h K₁ J w Y S ω k η) q : ℝ) : ℂ)
 
-example : TayReg = RLem fun A K cR => fun {_ _} _ {_} P => TayP P A K cR := rfl
+example [LamR] : TayReg = RLem fun A K cR => fun {_ _} _ {_} P => TayP P A K cR := rfl
 
 /-! ## the bounds of the parts at a cube that is not over the regions of `J` -/
 
 /-- the small numbers of one step. -/
-structure Sml (P : RPar g) (A : RBase) (K cR : ℝ) (h : ℕ) (lam : ℝ) : Prop where
+structure Sml [LamR] (P : RPar g) (A : RBase) (K cR : ℝ) (h : ℕ) (lam : ℝ) : Prop where
   l0 : 0 < lam
   l1 : lam ≤ 1
   PP0 : 0 < P.PP h
@@ -1754,15 +1757,16 @@ structure Sml (P : RPar g) (A : RBase) (K cR : ℝ) (h : ℕ) (lam : ℝ) : Prop
   s8 : ∑ i ∈ Ioo h g.N, (125 : ℝ) ^ (i - h) * (3 * (2 * K * Real.exp (-(3 / 2) * A.γ * 5 ^ (i + 1 - (h + 1)) * P.rh (h + 1)))) ≤ 1
 
 /-- the size of a mixed difference over the cubes `U` with the origin `q`. -/
-def Eb (P : RPar g) (A : RBase) (h : ℕ) (q : Si (side M (h + 1))) (U : Finset (Si (side M (h + 1)))) (η : Lb (side M h) → ℝ) : ℝ :=
+def Eb [LamR] (P : RPar g) (A : RBase) (h : ℕ) (q : Si (side M (h + 1))) (U : Finset (Si (side M (h + 1)))) (η : Lb (side M h) → ℝ) : ℝ :=
   Real.exp (-(69 / 100 * A.γ) * (nq dT q U : ℝ)) * ((P.PP h)⁻¹ * ∑ u ∈ labs (cbh M h) U, |η u|)
 
 /-- the mixed differences of a function of the state, the parameters and the labels are small. -/
-def PB (P : RPar g) (A : RBase) (h : ℕ) (K₁ J : Fam g) (s : Sys (Si (side M g.N))) (Y : s.Om → (↥J → Bool) → Yy (side M h)) (hr' : 0 ≤ A.γ / 80) (q : Si (side M (h + 1))) (b : ℕ → ℝ) (f : Fam g → Yy (side M h) → (Lb (side M h) → ℝ) → ℝ) : Prop :=
+def PB [LamR] (P : RPar g) (A : RBase) (h : ℕ) (K₁ J : Fam g) (s : Sys (Si (side M g.N))) (Y : s.Om → (↥J → Bool) → Yy (side M h)) (hr' : 0 ≤ A.γ / 80) (q : Si (side M (h + 1))) (b : ℕ → ℝ) (f : Fam g → Yy (side M h) → (Lb (side M h) → ℝ) → ℝ) : Prop :=
   ∀ U : Finset (Si (side M (h + 1))), U.Nonempty → ∀ η : Lb (side M h) → ℝ, (∀ u, |η u| ≤ P.PP h) → ∀ x, prj g.N (h + 1) x = q →
     (sysJ (h + 1) s J (A.γ / 80) hr').NB x (Mix (cbh M h) U (fun η ω => ((f (stK K₁ J (kapO ω)) (Y (ordO ω) (kapO ω)) η : ℝ) : ℂ)) η) (b U.card * Eb P A h q U η)
 
 section
+variable [LamR]
 variable {P : RPar g} {A : RBase} {K cR Cc lam : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r} {Y : s.Om → (↥J → Bool) → Yy (side M h)} {hr' : 0 ≤ A.γ / 80} {q : Si (side M (h + 1))}
 
 theorem Eb_nn (H : Sml P A K cR h lam) (U : Finset (Si (side M (h + 1)))) (η : Lb (side M h) → ℝ) : 0 ≤ Eb P A h q U η := by
@@ -2029,6 +2033,7 @@ theorem fam_WW {M κ : ℕ} [NeZero M] {g : Geom M κ} {h i : ℕ} (hi : h + 1 �
   exact hq (mem_ovW.2 h1)
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR Cc lam : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r} {Y : s.Om → (↥J → Bool) → Yy (side M h)} {hr' : 0 ≤ A.γ / 80} {q : Si (side M (h + 1))}
 variable (hq : ∀ c ∈ J, q ∉ ovW (h + 1) c)
 include hq
@@ -2265,26 +2270,27 @@ open NewLeanP5 (cd dT)
 
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ}
 
-def ShP (P : RPar g) (A : RBase) (K cR : ℝ) : Prop := ∀ h, h < g.N → ∀ (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (r : ℝ) (hr : 0 ≤ r) (Y : s.Om → (↥J → Bool) → Yy (side M h)),
+def ShP [LamR] (P : RPar g) (A : RBase) (K cR : ℝ) : Prop := ∀ h, h < g.N → ∀ (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (r : ℝ) (hr : 0 ≤ r) (Y : s.Om → (↥J → Bool) → Yy (side M h)),
   IsFam g (K₁ ∪ J) → Disjoint K₁ J → AdmSys A.γ h s J r hr → P.Adm K cR 1 h s K₁ J w Y → ∀ ω₀ : s.Om,
     (∀ ω k u, P.shf h (stK K₁ J k) (Y ω k) w u = P.shf h (stK K₁ J k) (Y ω₀ k) w u) ∧ P.ShOK K h K₁ J (fun k => P.shf h (stK K₁ J k) (Y ω₀ k) w) ∧
     ∀ ω k u, cbL u ∉ HO (stK K₁ J k) h →
       |P.grK h (stK K₁ J k) (Y ω k) w 0 u + ∑ u', P.fmK h (stK K₁ J k) (Y ω k) w 0 u u' * P.shf h (stK K₁ J k) (Y ω₀ k) w u'| ≤ Real.exp (-(A.γ / 5) * P.rh (h + 1))
 
-def GrP (P : RPar g) (A : RBase) (K cR : ℝ) : Prop := ∀ h, h < g.N → ∀ (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (r : ℝ) (hr : 0 ≤ r) (Y : s.Om → (↥J → Bool) → Yy (side M h)),
+def GrP [LamR] (P : RPar g) (A : RBase) (K cR : ℝ) : Prop := ∀ h, h < g.N → ∀ (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (r : ℝ) (hr : 0 ≤ r) (Y : s.Om → (↥J → Bool) → Yy (side M h)),
   IsFam g (K₁ ∪ J) → Disjoint K₁ J → AdmSys A.γ h s J r hr → P.Adm K cR 1 h s K₁ J w Y → ∀ ω₀ : s.Om, let S := fun k => P.shf h (stK K₁ J k) (Y ω₀ k) w
     (∀ k u, cbL u ∉ HO (stK K₁ J k) h → ∀ x, prj g.N (h + 1) x = cbL u →
       s.NB x (fun ω => ((P.grK h (stK K₁ J k) (Y ω k) w (S k) u : ℝ) : ℂ)) (K ^ 10 * cR⁻¹ ^ 3 * P.pk (h + 1) ^ 2 * P.p.ek h + Real.exp (-(A.γ / 6) * P.rh (h + 1)))) ∧
     ∀ (k k' : ↥J → Bool) (c : ↥J), (∀ c', c' ≠ c → k c' = k' c') → ∀ u, cbL u ∉ ovW (h + 1) c.1 → ∀ ω, P.grK h (stK K₁ J k) (Y ω k) w (S k) u = P.grK h (stK K₁ J k') (Y ω k') w (S k') u
 
-example : ShiftBd = RLem fun A K cR => fun {_ _} _ {_} P => ShP P A K cR := rfl
-example : GradBd = RLem fun A K cR => fun {_ _} _ {_} P => GrP P A K cR := rfl
+example [LamR] : ShiftBd = RLem fun A K cR => fun {_ _} _ {_} P => ShP P A K cR := rfl
+example [LamR] : GradBd = RLem fun A K cR => fun {_ _} _ {_} P => GrP P A K cR := rfl
 
 /-- what is claimed at one cube. -/
-def Core (P : RPar g) (A : RBase) (h : ℕ) (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (Y : s.Om → (↥J → Bool) → Yy (side M h)) (hr' : 0 ≤ A.γ / 80) (q : Si (side M (h + 1))) (b : ℕ → ℝ) : Prop :=
+def Core [LamR] (P : RPar g) (A : RBase) (h : ℕ) (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (Y : s.Om → (↥J → Bool) → Yy (side M h)) (hr' : 0 ≤ A.γ / 80) (q : Si (side M (h + 1))) (b : ℕ → ℝ) : Prop :=
   PB P A h K₁ J s Y hr' q b (fun σ y η => Rq P h σ y w q η) ∧ ∀ ω k, nearQ P h (stK K₁ J k) q → C2 (fq P h (stK K₁ J k) (Y ω k) w q)
 
 section
+variable [LamR]
 variable {P : RPar g} {A : RBase} {K cR Cc lam : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r} {Y : s.Om → (↥J → Bool) → Yy (side M h)}
 
 theorem core_q (hA : A.OK) (D : Dat P A K cR Cc h K₁ J w s r hr Y) (H : Sml P A K cR h lam) (hI : P.RegInd A K cR (h + 1)) (hT : TayP P A K cR) (hSh : ShP P A K cR) (hGr : GrP P A K cR) (ω₀ : s.Om) (hr' : 0 ≤ A.γ / 80) {q : Si (side M (h + 1))}
@@ -2520,7 +2526,7 @@ open NewLeanP5 (cd dT)
 
 /-! ## several lemmas of the common form at once -/
 
-theorem rlem_and {C₁ C₂ : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (H₁ : RLem C₁) (H₂ : RLem C₂) : RLem fun A K cR => fun {_ _} _ {_} P => C₁ A K cR P ∧ C₂ A K cR P := by
+theorem rlem_and [LamR] {C₁ C₂ : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (H₁ : RLem C₁) (H₂ : RLem C₂) : RLem fun A K cR => fun {_ _} _ {_} P => C₁ A K cR P ∧ C₂ A K cR P := by
   intro δ Mc gM k h1 h2 h3 h4 h5 h6 h7
   obtain ⟨cH, CH, ν₀, a1, a2, a3, a4, γ₀, a5, H₁⟩ := H₁ δ Mc gM k h1 h2 h3 h4 h5 h6 h7
   obtain ⟨_, _, _, _, _, _, _, γ₀', a5', H₂⟩ := H₂ δ Mc gM k h1 h2 h3 h4 h5 h6 h7
@@ -2535,7 +2541,7 @@ theorem rlem_and {C₁ C₂ : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZe
   obtain ⟨η₀', f1', H₂⟩ := H₂ cR e1 (e2.trans (min_le_right _ _))
   exact ⟨min η₀ η₀', lt_min f1 f1', fun M κ _ g P hP => ⟨H₁ M κ g P (TyR.Good_mono (lt_min f1 f1') (min_le_left _ _) hP), H₂ M κ g P (TyR.Good_mono (lt_min f1 f1') (min_le_right _ _) hP)⟩⟩
 
-theorem rpre_use {C₀ : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} {C : ∀ (_cH _CH _ν₀ _κ₁ _ε _Cd : ℝ) (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (H₀ : RLem C₀)
+theorem rpre_use [LamR] {C₀ : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} {C : ∀ (_cH _CH _ν₀ _κ₁ _ε _Cd : ℝ) (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (H₀ : RLem C₀)
     (H : ∀ A : RBase, A.OK → ∀ κ₁ ε : ℝ, 0 < κ₁ → 0 < ε → ∃ K₀ : ℝ, 1 ≤ K₀ ∧ ∀ K : ℝ, K₀ ≤ K → ∃ cR₀ : ℝ, 0 < cR₀ ∧ ∀ cR : ℝ, 0 < cR → cR ≤ cR₀ → ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ (M κ : ℕ) [NeZero M] (g : Geom M κ) (P : RPar g), P.Good A K cR η₀ → C₀ A K cR P →
       ∀ cH CH ν₀ Cd : ℝ, C cH CH ν₀ κ₁ ε Cd A K cR P) : RPre C := by
   intro δ Mc gM k h1 h2 h3 h4 h5 h6 h7
@@ -2567,10 +2573,10 @@ theorem small_ex (l : List (ℝ × ℝ)) (h : ∀ p ∈ l, 0 < p.1 ∧ 0 < p.2) 
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ}
 
 /-- the conditions on the last small number. -/
-def conds (A : RBase) (K cR lam : ℝ) : List (ℝ × ℝ) :=
+def conds [LamR] (A : RBase) (K cR lam : ℝ) : List (ℝ × ℝ) :=
   [(6 * K ^ 3 * C2k A, cR), (304 * K ^ 4 * C2k A / cR, lam), (144 * K ^ 3 / cR, lam), (K * (144 * K ^ 3 / cR) ^ 3, lam ^ 3), (9 / 4 * K ^ 2 * (K ^ 10 * cR⁻¹ ^ 3 + 1), lam), (12 * K, 1), (2000 * K ^ 2, 1), (1, A.k.c₂)]
 
-theorem sml_of {P : RPar g} {A : RBase} {K cR lam η : ℝ} {h : ℕ} (hA : A.OK) (hK : max 100 (300 / A.γ) ≤ K) (hcR : 0 < cR) (hcR2 : K * cR ≤ A.k.c₂) (hl0 : 0 < lam) (hl1 : lam ≤ 1) (hη0 : 0 < η) (hη1 : η ≤ 1) (hc : ∀ p ∈ conds A K cR lam, p.1 * η ≤ p.2)
+theorem sml_of [LamR] {P : RPar g} {A : RBase} {K cR lam η : ℝ} {h : ℕ} (hA : A.OK) (hK : max 100 (300 / A.γ) ≤ K) (hcR : 0 < cR) (hcR2 : K * cR ≤ A.k.c₂) (hl0 : 0 < lam) (hl1 : lam ≤ 1) (hη0 : 0 < η) (hη1 : η ≤ 1) (hc : ∀ p ∈ conds A K cR lam, p.1 * η ≤ p.2)
     (hP : P.Good A K cR η) (hh : h < g.N) : TyR.Num P A K cR 0 h ∧ Sml P A K cR h lam := by
   have hγ := hA.γ_pos
   have hK100 : 100 ≤ K := (le_max_left _ _).trans hK
@@ -2694,16 +2700,16 @@ theorem sml_of {P : RPar g} {A : RBase} {K cR lam η : ℝ} {h : ℕ} (hA : A.OK
       _ ≤ 1 := c8
 
 /-- the hypotheses for given parameters. -/
-def Hyps (A : RBase) (K cR : ℝ) (P : RPar g) : Prop := AdN P A K cR ∧ RegP P ∧ TayP P A K cR ∧ ShP P A K cR ∧ GrP P A K cR
+def Hyps [LamR] (A : RBase) (K cR : ℝ) (P : RPar g) : Prop := AdN P A K cR ∧ RegP P ∧ TayP P A K cR ∧ ShP P A K cR ∧ GrP P A K cR
 
-theorem hyps (h1 : RegLaw) (h2 : ShiftBd) (h3 : GradBd) : RLem fun A K cR => fun {_ _} _ {_} P => Hyps A K cR P :=
+theorem hyps [LamR] (h1 : RegLaw) (h2 : ShiftBd) (h3 : GradBd) : RLem fun A K cR => fun {_ _} _ {_} P => Hyps A K cR P :=
   rlem_and admStepN (rlem_and h1 (rlem_and (tayReg admStepN) (rlem_and h2 h3)))
 
 end VeP
 
 open VeP in
 /-- **L7.** The exponent of the step is the quadratic form at the parameters plus vertices with norms at every field, with networks, and with a small sum. -/
-theorem vertBd (hReg : RegLaw) (hSh : ShiftBd) (hGr : GradBd) : VertBd := by
+theorem vertBd [LamR] (hReg : RegLaw) (hSh : ShiftBd) (hGr : GradBd) : VertBd := by
   refine rpre_use (hyps hReg hSh hGr) fun A hA κ₁ ε hκ hε => ?_
   have hγ := hA.γ_pos
   obtain ⟨lam₀, hlam₀, hV⟩ := vert_mk (κ₁ := κ₁) (ε := ε) (σ := sigS A.γ) (β := 69 / 100 * A.γ) hκ hε (by unfold sigS; positivity) (by unfold sigS; linarith)

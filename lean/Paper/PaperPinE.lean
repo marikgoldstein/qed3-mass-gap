@@ -68,14 +68,14 @@ theorem Yq_eT (hσ : (P.cmp n sR hB).Sep σ) (q : V1 σ ⊕ V2 σ ⊕ V3 σ → 
   rw [← h2, Yq_rr]
 
 /-- the integrand in all variables. -/
-def FFd (E : Expo (P.cmp n sR hB)) (σ : Finset (P.cmp n sR hB).C) (lam : ℝ) (p : (↥(Lw σ \ (P.cmp n sR hB).HH σ) → ℝ) × (∀ c : ↥σ, (P.cmp n sR hB).Om c.1)) : ℝ :=
+def FFd [LamR] (E : Expo (P.cmp n sR hB)) (σ : Finset (P.cmp n sR hB).C) (lam : ℝ) (p : (↥(Lw σ \ (P.cmp n sR hB).HH σ) → ℝ) × (∀ c : ↥σ, (P.cmp n sR hB).Om c.1)) : ℝ :=
   PRF1P.pdens (lam • (P.HsF⁻¹.submatrix Subtype.val Subtype.val : Matrix ↥(Lw σ) ↥(Lw σ) ℝ)) (fun u => PRF1P.ext (Lw σ \ (P.cmp n sR hB).HH σ) p.1 u.1) * ∏ c ∈ σ, gf E c (PRF1P.ext (Lw σ \ (P.cmp n sR hB).HH σ) p.1) ((P.cmp n sR hB).extw σ p.2 c)
 
 /-- its bound. -/
-def Bnd (P : RPar g) (n sR : ℕ) (hB : GeomB g sR) (σ : Finset (P.cmp n sR hB).C) (K lam c1 : ℝ) (q : V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) (v : ∀ c : ↥σ, HV n c.1.1) : ℝ≥0∞ :=
+def Bnd [LamR] (P : RPar g) (n sR : ℕ) (hB : GeomB g sR) (σ : Finset (P.cmp n sR hB).C) (K lam c1 : ℝ) (q : V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) (v : ∀ c : ↥σ, HV n c.1.1) : ℝ≥0∞ :=
   (reg76 (O3 σ) P.Pw (Real.pi / P.p.eh 0)).indicator (fun q => ENNReal.ofReal c1 * ENNReal.ofReal (coe3 P n sR hB σ lam q) * kE K q v) q
 
-theorem FF_meas (E : Expo (P.cmp n sR hB)) (lam : ℝ) : Measurable (FFd E σ lam) := by
+theorem FF_meas [LamR] (E : Expo (P.cmp n sR hB)) (lam : ℝ) : Measurable (FFd E σ lam) := by
   have hx : Measurable fun p : (↥(Lw σ \ (P.cmp n sR hB).HH σ) → ℝ) × (∀ c : ↥σ, (P.cmp n sR hB).Om c.1) => PRF1P.ext (Lw σ \ (P.cmp n sR hB).HH σ) p.1 := (ext_meas _).comp measurable_fst
   unfold FFd
   refine Measurable.mul ?_ (Finset.measurable_prod _ fun c _ => ?_)
@@ -91,7 +91,7 @@ theorem FF_meas (E : Expo (P.cmp n sR hB)) (lam : ℝ) : Measurable (FFd E σ la
     exact ((E.Phi_meas c).comp hw).norm.mul (Real.measurable_exp.comp ((E.gS_meas c).comp hw).neg)
 
 /-- the integrand at one point in the original variables. -/
-theorem FF_pt (hσ : (P.cmp n sR hB).Sep σ) {κ' Ck γ CX B0 : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ck X L E) (hs : P.HsF.PosDef) (hx0 : 0 < P.p.xh 0) (he : 0 < P.p.eh 0) (hsq : Real.sqrt (P.p.eh 0) ≤ P.p.xh 0)
+theorem FF_pt [LamR] (hσ : (P.cmp n sR hB).Sep σ) {κ' Ck γ CX B0 : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ck X L E) (hs : P.HsF.PosDef) (hx0 : 0 < P.p.xh 0) (he : 0 < P.p.eh 0) (hsq : Real.sqrt (P.p.eh 0) ≤ P.p.xh 0)
     (hPB : P.Pw ≤ Real.pi / P.p.eh 0) (hnum : 2 * K * P.pk 1 * P.p.eh 0 ≤ Real.pi * P.p.xh 0) (hCX : 0 ≤ CX) {lam : ℝ} (hl : 1 ≤ lam)
     (hpt : ∀ (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c), (∀ u, u ∉ lab ((P.cmp n sR hB).WW σ) ∨ u ∈ (P.cmp n sR hB).HH σ → x u = 0) → (∀ c ∈ σ, E.Phi c x (w c) ≠ 0) → (∀ c ∈ σ, (w c).2 ∈ P.rgR c.1) →
       ∏ c ∈ σ, (‖E.Phi c x (w c)‖ * Real.exp (-E.gS c x (w c))) ≤ CX * Real.exp (1 / 2 * ((fun u : ↥(Lw σ) => x u) ⬝ᵥ (Qw P.HsF (Lw σ) *ᵥ fun u : ↥(Lw σ) => x u)) - gainF P n σ x + B0) * kepF P n σ x w K)
@@ -101,7 +101,7 @@ theorem FF_pt (hσ : (P.cmp n sR hB).Sep σ) {κ' Ck γ CX B0 : ℝ} {L : Local 
   rw [xq_T hσ p, wQ_T hσ p] at h4
   exact h4
 
-theorem Bnd_int (K lam : ℝ) (c1 : ℝ) (q : V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) : ∫⁻ v, Bnd P n sR hB σ K lam c1 q v ∂(Measure.pi fun c : ↥σ => mHV n c.1.1) =
+theorem Bnd_int [LamR] (K lam : ℝ) (c1 : ℝ) (q : V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) : ∫⁻ v, Bnd P n sR hB σ K lam c1 q v ∂(Measure.pi fun c : ↥σ => mHV n c.1.1) =
     (reg76 (O3 σ) P.Pw (Real.pi / P.p.eh 0)).indicator (fun q => ENNReal.ofReal c1 * (ENNReal.ofReal (coe3 P n sR hB σ lam q) * ∫⁻ v, kE K q v ∂(Measure.pi fun c : ↥σ => mHV n c.1.1))) q := by
   unfold Bnd
   by_cases hr : q ∈ reg76 (O3 σ) P.Pw (Real.pi / P.p.eh 0)
@@ -122,7 +122,7 @@ theorem mp_T (hσ : (P.cmp n sR hB).Sep σ) : MeasurePreserving (Tg (eT hσ) (H 
   mp_Tg (eT hσ) (H := fun c : ↥σ => HV n c.1.1) (fun c => mHV n c.1.1) (fun c => P.rgR c.1.1) fun c => IsP.rgR_meas c.1.1
 
 /-- **the chain of integrals.** -/
-theorem pin_le (hσ : (P.cmp n sR hB).Sep σ) {κ' Ck γ CX B0 B R76 : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ck X L E) (hC : E.Conv) (hs : P.HsF.PosDef) (hx0 : 0 < P.p.xh 0) (he : 0 < P.p.eh 0)
+theorem pin_le [LamR] (hσ : (P.cmp n sR hB).Sep σ) {κ' Ck γ CX B0 B R76 : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ck X L E) (hC : E.Conv) (hs : P.HsF.PosDef) (hx0 : 0 < P.p.xh 0) (he : 0 < P.p.eh 0)
     (hsq : Real.sqrt (P.p.eh 0) ≤ P.p.xh 0) (hPB : P.Pw ≤ Real.pi / P.p.eh 0) (hnum : 2 * K * P.pk 1 * P.p.eh 0 ≤ Real.pi * P.p.xh 0) (hCX : 0 ≤ CX) (hR : 0 ≤ R76) {lam : ℝ} (hl : 1 ≤ lam)
     (hpt : ∀ (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c), (∀ u, u ∉ lab ((P.cmp n sR hB).WW σ) ∨ u ∈ (P.cmp n sR hB).HH σ → x u = 0) → (∀ c ∈ σ, E.Phi c x (w c) ≠ 0) → (∀ c ∈ σ, (w c).2 ∈ P.rgR c.1) →
       ∏ c ∈ σ, (‖E.Phi c x (w c)‖ * Real.exp (-E.gS c x (w c))) ≤ CX * Real.exp (1 / 2 * ((fun u : ↥(Lw σ) => x u) ⬝ᵥ (Qw P.HsF (Lw σ) *ᵥ fun u : ↥(Lw σ) => x u)) - gainF P n σ x + B0) * kepF P n σ x w K)

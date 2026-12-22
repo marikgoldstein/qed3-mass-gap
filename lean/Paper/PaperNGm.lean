@@ -24,21 +24,21 @@ noncomputable section
 
 /-- **the fourth cumulant of the averaged curvature at the level `N`** for the counterterm `dm`: for every admissible
 side `n ≥ n₀` the fourth moment of `X₀ = ∑ wXP N p ω_p` minus 3 times the square of its second moment is at least `k`. -/
-def KapX0At (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j N : ℕ) (dm : ℕ → ℝ) (n₀ : ℕ) (k : ℝ) : Prop :=
+def KapX0At [LamR] (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j N : ℕ) (dm : ℕ → ℝ) (n₀ : ℕ) (k : ℝ) : Prop :=
   ∀ (n : ℕ) [NeZero n], Admissible j N n → n₀ ≤ n →
     k ≤ HiggsIF.torusExp (ZMod n) (NewLeanP5.cf δ₀ ℓ hδ N (dm n)) (fun ω => (∑ p, wXP N p * ω.1 p) ^ 4)
       - 3 * (HiggsIF.torusExp (ZMod n) (NewLeanP5.cf δ₀ ℓ hδ N (dm n)) (fun ω => (∑ p, wXP N p * ω.1 p) ^ 2)) ^ 2
 
 /-- **G7, the smooth source** (the analogue of `SrcLow`): if `KapX0At` holds with the same `k > 0` at all levels
 `N ≥ N₀`, there are a test source `g`, numbers `cK > 0`, `CK` and a level `N₁` with `KapAt` at all levels `N ≥ N₁`. -/
-def SrcNG : Prop := ∀ (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ), 0 < j → Even j → ∀ (δm : ℕ → ℕ → ℝ) (N₀ : ℕ) (n₀ : ℕ → ℕ) (k : ℝ), 0 < k →
+def SrcNG [LamR] : Prop := ∀ (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ), 0 < j → Even j → ∀ (δm : ℕ → ℕ → ℝ) (N₀ : ℕ) (n₀ : ℕ → ℕ) (k : ℝ), 0 < k →
   (∀ N, N₀ ≤ N → KapX0At δ₀ hδ ℓ j N (δm N) (n₀ N) k) →
   ∃ (g : Source) (cK CK : ℝ) (N₁ : ℕ), IsTest g ∧ 0 < cK ∧ ∀ N, N₁ ≤ N → ∃ n₁ : ℕ, KapAt δ₀ ℓ j N (δm N) n₁ g cK CK
 
 /-- **the bound at one point of the construction**: there is `cT > 0` such
 that, in the common form `TPre` of the lemmas after the flow (so: for `l` large), the torus measure of every point `P`
 with `N = n + 1` steps, the geometry `GeomB g (40 * g.r)` and an even side `M ≥ 3` has `E X₀⁴ - 3 (E X₀²)² ≥ 6 cT δ₀² E₀²`, `δ₀ = P.p.xh 0`, `E₀ = P.p.eh 0`. -/
-def KapX0T : Prop := ∃ cT : ℝ, 0 < cT ∧ TPre fun _ _ _ _ _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → GeomB g (40 * g.r) → Even M → 3 ≤ M →
+def KapX0T [LamR] : Prop := ∃ cT : ℝ, 0 < cT ∧ TPre fun _ _ _ _ _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → GeomB g (40 * g.r) → Even M → 3 ≤ M →
   ∀ (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀),
     6 * cT * P.p.xh 0 ^ 2 * P.p.eh 0 ^ 2 ≤
       HiggsIF.torusExp (ZMod (side M (n + 1))) (SuP.cfP P he hx) (fun ω => (∑ p, wXP (n + 1) p * ω.1 p) ^ 4)
@@ -46,18 +46,18 @@ def KapX0T : Prop := ∃ cT : ℝ, 0 < cT ∧ TPre fun _ _ _ _ _ _ => fun {M _} 
 
 /-- **the uniform estimates with the fourth cumulant of `X₀`**: `UniformNT`, and after `ℓ` a number `k > 0` with
 `KapX0At` at every level `N ≥ 1` for the SAME counterterm `dm` and the same `n₀`. -/
-def UniformNGx (δbar : ℝ) : Prop := ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → ∃ (j : ℕ) (m C₁ ℓmin : ℝ), 0 < j ∧ Even j ∧ 0 < m ∧
+def UniformNGx [LamR] (δbar : ℝ) : Prop := ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → ∃ (j : ℕ) (m C₁ ℓmin : ℝ), 0 < j ∧ Even j ∧ 0 < m ∧
   ∀ ℓ : ℝ, ℓmin ≤ ℓ → ∃ (c₁ k : ℝ), 0 < c₁ ∧ 0 < k ∧
     ∀ N : ℕ, 1 ≤ N → ∃ (dm : ℕ → ℝ) (n₀ : ℕ), (∀ n, |dm n| ≤ C₁ * Real.exp (-2 * ℓ) / 5 ^ N) ∧ R2.GapAt δ₀ hδ ℓ j N dm m ∧
       FlucAt δ₀ hδ ℓ j N dm n₀ c₁ ∧ KapX0At δ₀ hδ ℓ j N dm n₀ k
 
 /-- **the construction with the fourth cumulant**: from the two printed inputs and `KapX0T` (the proof is that of
 `uniformNT`, with `KapX0T` in the bundle of the lemmas after the flow and used where `FlucAt` is proved). -/
-def UniformNGxOf : Prop := LitScalar → LitGauge → KapX0T → ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ UniformNGx δbar
+def UniformNGxOf [LamR] : Prop := LitScalar → LitGauge → KapX0T → ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ UniformNGx δbar
 
 /-! ## the assembly -/
 
-theorem goalNGx_of (hC : SrcCont) (hD : SrcDeriv) (hL : LimNT) (hLow : SrcLow) (hLG : LimNG) (hSrc : SrcNG) (δbar : ℝ) (h0 : 0 < δbar)
+theorem goalNGx_of [LamR] (hC : SrcCont) (hD : SrcDeriv) (hL : LimNT) (hLow : SrcLow) (hLG : LimNG) (hSrc : SrcNG) (δbar : ℝ) (h0 : 0 < δbar)
     (h1 : δbar ≤ (10 : ℝ) ^ (-399 : ℤ)) (H : UniformNGx δbar) : GoalNG := by
   classical
   have g1 : ∀ δ₀ : ℝ, ∃ (j : ℕ) (m C₁ ℓmin : ℝ), ∀ hδ : 0 < δ₀, δ₀ ≤ δbar → 0 < j ∧ Even j ∧ 0 < m ∧ ∀ ℓ : ℝ, ℓmin ≤ ℓ →
@@ -125,7 +125,7 @@ theorem goalNGx_of (hC : SrcCont) (hD : SrcDeriv) (hL : LimNT) (hLow : SrcLow) (
       hLG δ₀ ℓ (j δ₀) (δm δ₀ ℓ) N₁ (R2.Zl δ₀ ℓ (j δ₀) (δm δ₀ ℓ)) (fun N _ => fa N) g cK CK hg hcK hKA Z hZ⟩⟩
 
 /-- **the main theorem with a limit that is not Gaussian**, from the four new statements and the two printed inputs. -/
-theorem mainNGx_of (hLG : LimNG) (hSrc : SrcNG) (hU : UniformNGxOf) (hKap : KapX0T) (hS : LitScalar) (hG : LitGauge) : GoalNG := by
+theorem mainNGx_of [LamR] (hLG : LimNG) (hSrc : SrcNG) (hU : UniformNGxOf) (hKap : KapX0T) (hS : LitScalar) (hG : LitGauge) : GoalNG := by
   obtain ⟨δbar, h0, h1, H⟩ := hU hS hG hKap
   exact goalNGx_of srcCont srcDeriv limNT srcLow hLG hSrc δbar h0 h1 H
 

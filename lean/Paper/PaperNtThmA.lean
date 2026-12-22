@@ -18,7 +18,7 @@ noncomputable section
 
 set_option maxHeartbeats 3200000 in
 /-- the facts at unit scale for all small `δ₀`: the proof of `massGap` (PaperAsm) up to its last step. -/
-theorem sectionsEx (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) (h2 : ObsLaw) (h3 : ExpEx) (h4 : LocHyp) (h5 : IntSum) (h6 : ConvT) (h7 : FormH)
+theorem sectionsEx [LamR] (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) (h2 : ObsLaw) (h3 : ExpEx) (h4 : LocHyp) (h5 : IntSum) (h6 : ConvT) (h7 : FormH)
     (h8 : ThmC0) (h9 : PriceC) : ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ Sections2347 δbar := by
   obtain ⟨M₁', δ, Mc, hM₁', hδ, hMc, hK⟩ := hG
   obtain ⟨g₀, hg₀, hmin⟩ := minAllHol hS δ Mc hδ hMc
@@ -56,8 +56,8 @@ theorem sectionsEx (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) 
   obtain ⟨κ', Cq, hκ', hCq, hS6⟩ := section6E (C₀ := 4 * Ct) (c₀ := A.γ / 4000) (κ := 1) (by linarith) (by positivity) one_pos
   have hCq0 : 0 < Cq := by linarith
   have hk1 : 0 < k.M₁ := k.M₁_pos
-  refine ⟨50 * k.M₁, by omega, ⟨25 * k.M₁, by ring⟩, δ₀ ^ 2 / 150, Ct, Ct, 1 / Ct, κ', Cq, κ' / 16, 1 / Ct, by positivity, ?_, by linarith, by positivity, hκ', hCq, by positivity, le_rfl, by positivity, ?_, fun τ hτ => ?_⟩
-  · nlinarith
+  refine ⟨50 * k.M₁, by omega, ⟨25 * k.M₁, by ring⟩, lamLo * δ₀ ^ 2 / 150, Ct, Ct, 1 / Ct, κ', Cq, κ' / 16, 1 / Ct, by positivity, ?_, by linarith, by positivity, hκ', hCq, by positivity, le_rfl, by positivity, ?_, fun τ hτ => ?_⟩
+  · nlinarith [mul_le_of_le_one_left (sq_nonneg δ₀) lamLo_le_one]
   · exact one_div_le_one_div_of_le (by norm_num) hCt2
   let u1 : PP := ⟨(1, 1), one_pos, one_pos⟩
   obtain ⟨l₂, H⟩ := H (((((( u1, u1), u1), u1), u1), ⟨(κ', Cq⁻¹), hκ', inv_pos.2 hCq0⟩), ⟨(κ' / 16, τ), by positivity, hτ⟩)
@@ -125,7 +125,7 @@ theorem sectionsEx (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) 
     rw [a1, if_pos ⟨by omega, NeZero.pos M, hj, hM0⟩, hμ, he₀]
   obtain ⟨e0, e1, e01⟩ := x6 δ₀ ℓ (δm (n + 1) (M * 5 ^ (n + 1))) hδ₀
   have hI : ∀ G : (Pl (5 * side M n) → ℝ) → ℂ, int0 (n := 5 * side M n) (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).γ (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).lam
-      (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).ρ0 (δm (n + 1) (M * 5 ^ (n + 1))) G = int0 (n := 5 * side M n) P.p.e₀ (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) G := by
+      (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).ρ0 (δm (n + 1) (M * 5 ^ (n + 1))) G = int0 (n := 5 * side M n) P.p.e₀ (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) G := by
     intro G
     show int0 (n := 5 * side M n) (Higgs3dCurv.ef ℓ (n + 1)) (Higgs3dCurv.lamf ℓ (n + 1)) (Real.sqrt (Higgs3dCurv.rhof2 δ₀ ℓ (n + 1))) (δm (n + 1) (M * 5 ^ (n + 1))) G = _
     rw [hdm, lamf_eq, rho_eq δ₀ ℓ hδ₀ (n + 1) P.p.x₀ hx0', he₀]
@@ -149,11 +149,11 @@ theorem sectionsEx (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) 
   · rw [← i0, ← i3, ← hI, ← hI]; exact e01
 
 /-- **Theorem A.** -/
-def TheoremA : Prop := ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → ∃ j : ℕ, 0 < j ∧ Even j ∧ ∃ μ K ν κ₀ η : ℝ, 0 < μ ∧ 0 < ν ∧ 0 < κ₀ ∧ 0 < η ∧
+def TheoremA [LamR] : Prop := ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → ∃ j : ℕ, 0 < j ∧ Even j ∧ ∃ μ K ν κ₀ η : ℝ, 0 < μ ∧ 0 < ν ∧ 0 < κ₀ ∧ 0 < η ∧
   ∀ (D : ℕ) (ε : ℝ), 0 < ε → ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ → ShipMain.GasExpansion δ₀ hδ ℓ j μ K ν κ₀ η ε D
 
 /-- **Theorem A from the two printed inputs.** -/
-theorem theoremA (hS : LitScalar) (hG : LitGauge) : TheoremA := by
+theorem theoremA [LamR] (hS : LitScalar) (hG : LitGauge) : TheoremA := by
   obtain ⟨δbar, h0, h1, h⟩ := sectionsEx hS hG flowHF goodEx obsLaw expEx locThm intThm convT formH thmCThm priceC
   refine ⟨δbar, h0, h1, fun δ₀ hδ hle => ?_⟩
   obtain ⟨j, hj, hev, μ, Λ, Kd, ν, κ', Cq, κ₀, η, hμ, hμΛ, hΛ, hν, hκ', hCq, hκ₀, hκ₀', hη, hη', hU⟩ := h δ₀ hδ hle
@@ -163,7 +163,7 @@ theorem theoremA (hS : LitScalar) (hG : LitGauge) : TheoremA := by
   exact ⟨ℓmin, fun ℓ h => hG δ₀ hδ ℓ j (hℓ ℓ h)⟩
 
 /-- Theorem A gives the mass gap (the library: Section 2 and Appendices A and B of the paper). -/
-theorem gap_of_theoremA (h : TheoremA) : Higgs3dCurv.GoalStatement := by
+theorem gap_of_theoremA [LamR] (h : TheoremA) : Higgs3dCurv.GoalStatement := by
   obtain ⟨δbar, h0, h1, H⟩ := h
   exact ShipMain.continuum_mass_gap_of_gas_expansion δbar h0 h1 H
 

@@ -45,7 +45,7 @@ theorem wd_any (z : ∀ c : (P.cmp n sR hB).C, RLb (g := g) c.1) (v : ∀ c : �
 end Inst
 
 /-- the core inequality for any listing of the labels. -/
-theorem kep_coreI {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {n sR : ℕ} {hB : GeomB g sR} {σ : Finset (P.cmp n sR hB).C} {A : RBase} {K cR η₁ δ₀ Ct l1 l2 l3 : ℝ} (hN : g.N = n + 1) (hσ : (P.cmp n sR hB).Sep σ) (hK : 100 ≤ K) (d2 : 0 < η₁) (d3 : η₁ ≤ 1) (hd : 0 < δ₀)
+theorem kep_coreI [LamR] {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {n sR : ℕ} {hB : GeomB g sR} {σ : Finset (P.cmp n sR hB).C} {A : RBase} {K cR η₁ δ₀ Ct l1 l2 l3 : ℝ} (hN : g.N = n + 1) (hσ : (P.cmp n sR hB).Sep σ) (hK : 100 ≤ K) (d2 : 0 < η₁) (d3 : η₁ ≤ 1) (hd : 0 < δ₀)
     (hl1 : ∀ l : ℝ, l1 ≤ l → 2 * K * 256 / δ₀ ^ 2 * l ^ 8 ≤ Real.exp l) (hl2 : ∀ l : ℝ, l2 ≤ l → 1 / δ₀ ^ 2 * l ^ 0 ≤ Real.exp l) (hl3 : ∀ l : ℝ, l3 ≤ l → 1 / δ₀ * l ^ 0 ≤ Real.exp l)
     (hCt : max 1 (Lk K) ≤ Ct) (hG : P.Good A K cR η₁) (hxd : P.p.xh 0 = δ₀) (hl : max l1 (max l2 l3) ≤ P.LL 0) (hms : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => kepF P n σ p.1 p.2 K) (x : A0Var M → ℝ) (z : ∀ c : (P.cmp n sR hB).C, RLb (g := g) c.1) (I : ∀ c : ↥σ, Fintype (Dl σ c.1)) :
     ∫⁻ v : (∀ c : ↥σ, HV n c.1.1), (∫⁻ q : (∀ c : ↥σ, Dl σ c.1 → ℝ), Ph P n σ z x K v q ∂(@volume _ (@MeasureSpace.pi _ _ _ fun c => @MeasureSpace.pi _ (I c) _ _))) ∂(Measure.pi fun c : ↥σ => mHV n c.1.1) ≤ ENNReal.ofReal (Real.exp (Ct ^ 9 * costF P n σ)) := by

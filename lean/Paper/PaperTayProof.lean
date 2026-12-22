@@ -266,7 +266,7 @@ theorem dbd_snd {s' : Sys (Si (side M N))} {ζ ζ' : s'.Om → Sc M i} {a : s'.O
   a_le x μ := NeP.snd_NB (H.a_le x μ)
 
 /-- `solv` is the solution in the ball of uniqueness. -/
-theorem solv_eq [NeZero M] {δ Mc gM x₀ : ℝ} {k : MinC} (hF1 : MinF1 δ Mc gM k) (hM : 2 * k.M₁ ∣ M) (hi : i ≤ N) (K : GKer M N δ Mc) (hx : 0 ≤ x₀) (hx' : x₀ * 5 ^ (N - i) ≤ k.c₂) {F : FF M N} {ζ ζ' : Sc M i} {a : Bf M i}
+theorem solv_eq [LamR] [NeZero M] {δ Mc gM x₀ : ℝ} {k : MinC} (hF1 : MinF1 δ Mc gM k) (hM : 2 * k.M₁ ∣ M) (hi : i ≤ N) (K : GKer M N δ Mc) (hx : 0 ≤ x₀) (hx' : x₀ * 5 ^ (N - i) ≤ k.c₂) {F : FF M N} {ζ ζ' : Sc M i} {a : Bf M i}
     (hC : Crit K i x₀ F ζ ζ' a) (hB : FBd N i (SysPt _) (fun _ => F) k.c₀) : solv K i x₀ k.c₀ ζ ζ' a = F := by
   have hh : ∃ F : FF M N, Crit K i x₀ F ζ ζ' a ∧ FBd N i (SysPt _) (fun _ => F) k.c₀ := ⟨F, hC, hB⟩
   unfold solv
@@ -285,7 +285,7 @@ end TaP
 
 open TaP in
 /-- **Taylor coefficients, general form.** -/
-theorem tayL : TayL := by
+theorem tayL [LamR] : TayL := by
   intro δ Mc gM k hδ hMc hgM hgM1 hF1 hF3 hHol
   have hCm := k.Cm_le
   have hc1 := k.c₁_pos
@@ -698,7 +698,7 @@ end TaP
 
 open TaP in
 /-- **Taylor coefficients in the labels of a step.** -/
-theorem stepTay : StepTay := by
+theorem stepTay [LamR] : StepTay := by
   intro δ Mc gM k hδ hMc hgM hgM1 hF1 hF3 hHol
   obtain ⟨C₀, hC₀, hT⟩ := tayL δ Mc gM k hδ hMc hgM hgM1 hF1 hF3 hHol
   have hC₁ : 12 * 3 ^ 9 ≤ C₀ * (12 * 3 ^ 9) := le_mul_of_one_le_left (by norm_num) hC₀

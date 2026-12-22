@@ -12,7 +12,7 @@ Nothing here is random. No derivative of the critical configuration is computed;
   of `t⁴`, then this coefficient is at most `-g/12`.
 * Part B : the functional `SR (F, ζ) = Σ enD + (pin/2) 5^N Σ |ζ - mean|²` of a real configuration (`engTot`); smooth, `≥ 0`, `0` at the vacuum, stationary at a critical configuration (`Cv.Eh`, `minWeak`, the scalar equations); `minR`.
 * Part S : the critical configuration is a smooth function of its real data (`MinHol`, `hol_smooth`). Part G : `Eu` is `SR` at the critical configuration; gauge invariance (`Loc.gauge`): data with small phases.
-* Part T : the trial configuration `tri`: all gauge invariant angles doubled, the modulus lowered by `τ η`; `Er (tri) ≤ 4 Er + τ² (Σ (dη)² + 4 x₀² Σ η²) - τ x₀ Σ_b (η₊ + η₋)(1 - cos u_b)`, an exact inequality; the bump `eta`.
+* Part T : the trial configuration `tri`: all gauge invariant angles doubled, the modulus lowered by `τ η`; `Er (tri) ≤ 4 Er + τ² (Σ (dη)² + 32 lamR x₀² Σ η²) - τ x₀ Σ_b (η₊ + η₋)(1 - cos u_b)`, an exact inequality; the bump `eta`.
 * Part L : `Lam_low`: `Σ_b (η₊ + η₋)(1 - cos u_b) ≥ 125^N flux²/160` (Jensen for the averages `Qb`, which are gauge covariant).
 * Parts M, N : the trial configuration of the critical configuration of `t v + t² y` against the critical configuration of its own data: `mainI`, the hypothesis of `endL`, `r` = the residual of the means.
 * Part Y : the derivatives of `Eu` at 0; the minimiser `ySt = -½ H⁻¹ D³Eu(v, v, ·)`; `coefP`. Part D : the third derivative decays (`tay_main` with one switch, limit `s → 0`, polarisation).
@@ -42,7 +42,7 @@ open FoP LhP
 /-! ## the hypotheses at the points of the construction -/
 
 /-- **the hypotheses `Hy`** for all labels up to `t₀/E₀`, `t₀ = δ₀/3`; the constants do not depend on `δ₀`. -/
-theorem hyEx {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0 < gM) (hg1 : gM ≤ 1) (F1 : MinF1 δ Mc gM k) (hol : MinHol δ Mc k) :
+theorem hyEx [LamR] {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0 < gM) (hg1 : gM ≤ 1) (F1 : MinF1 δ Mc gM k) (hol : MinHol δ Mc k) :
     ∃ w cs Ce C₄ : ℝ, 0 < w ∧ 1 ≤ Ce ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ w → ∃ l₀ : ℝ, ∀ (A : RBase) (K cR η : ℝ), A.δ = δ → A.Mc = Mc → A.gM = gM → A.k = k →
       ∀ (M κ : ℕ) [NeZero M] (g : Geom M κ) (P : RPar g), P.Good A K cR η → P.p.xh 0 = δ₀ → l₀ ≤ P.LL 0 →
         Hy P.p k gM cs Ce C₄ (δ₀ / 3 / P.p.eh 0) ∧ 16 ≤ δ₀ / 3 / P.p.eh 0 := by
@@ -156,6 +156,7 @@ end flip
 
 section field
 
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM cD Ce C₄ R : ℝ}
 
 /-- **the critical configuration of the labels with the other sign is the conjugate one.** -/
@@ -209,6 +210,7 @@ end field
 
 section unit
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC} {gM cD Ce C₄ R : ℝ}
 
 /-- the energies `en0` and `Eu` are even in the bond labels. -/
@@ -235,7 +237,7 @@ theorem HsF_mul_flp (H : Hy P.p k gM cD Ce C₄ R) (x : A0Var M → ℝ) : P.HsF
 theorem HsF_inj (H : Hy P.p k gM cD Ce C₄ R) {x : A0Var M → ℝ} (hx : P.HsF *ᵥ x = 0) : x = 0 := by
   have h1 := HsF_low H x
   rw [hx, dotProduct_zero] at h1
-  have h2 : 0 < P.p.xh 0 ^ 2 / 150 := by have := H.hx; unfold Par.xh; positivity
+  have h2 : 0 < lamLo * P.p.xh 0 ^ 2 / 150 := by have := H.hx; unfold Par.xh; positivity
   have h3 : x ⬝ᵥ x ≤ 0 := by nlinarith
   have h4 : 0 ≤ x ⬝ᵥ x := sum_nonneg fun u _ => mul_self_nonneg _
   exact dotProduct_self_eq_zero.1 (le_antisymm h3 h4)
@@ -823,15 +825,15 @@ theorem toR_toV {F : FF M N} (hF : F.Real) : toR (toV F) = F := by
 theorem cb_cj {n : ℕ} (a : Bo n → ℝ) : cj (cb a) = cb a := funext fun _ => Complex.conj_ofReal _
 
 /-- the energy of a real configuration without the kernel. -/
-def Er (x₀ : ℝ) (v : Vr M N) : ℝ :=
-  1 / 2 * ∑ b, ‖dif (cb v.2) v.1 b‖ ^ 2 + 1 / 8 * ∑ x, (‖v.1 x‖ ^ 2 - x₀ ^ 2) ^ 2 + 1 / 2 * ∑ q, (cur (cb v.2) q).re ^ 2
+def Er [LamR] (x₀ : ℝ) (v : Vr M N) : ℝ :=
+  1 / 2 * ∑ b, ‖dif (cb v.2) v.1 b‖ ^ 2 + lamR * ∑ x, (‖v.1 x‖ ^ 2 - x₀ ^ 2) ^ 2 + 1 / 2 * ∑ q, (cur (cb v.2) q).re ^ 2
 
 theorem cur_re {n : ℕ} (a : Bo n → ℝ) (r : Pl n) : cur (cb a) r = (((cur (cb a) r).re : ℝ) : ℂ) := by
   refine Complex.ext rfl ?_
   rw [Complex.ofReal_im]; unfold cur cb; simp
 
-theorem sum_enD (x₀ : ℝ) (v : Vr M N) : ∑ x, enD x₀ (toR v) x = ((Er x₀ v : ℝ) : ℂ) := by
-  have e1 : ∀ x, enD x₀ (toR v) x = ((1 / 2 * ∑ μ : Fin 3, ‖dif (cb v.2) v.1 (x, μ)‖ ^ 2 + 1 / 8 * (‖v.1 x‖ ^ 2 - x₀ ^ 2) ^ 2 + 1 / 2 * ∑ r ∈ univ.filter (fun r : Pl (side M N) => r.1 = x), (cur (cb v.2) r).re ^ 2 : ℝ) : ℂ) := fun x => by
+theorem sum_enD [LamR] (x₀ : ℝ) (v : Vr M N) : ∑ x, enD x₀ (toR v) x = ((Er x₀ v : ℝ) : ℂ) := by
+  have e1 : ∀ x, enD x₀ (toR v) x = ((1 / 2 * ∑ μ : Fin 3, ‖dif (cb v.2) v.1 (x, μ)‖ ^ 2 + lamR * (‖v.1 x‖ ^ 2 - x₀ ^ 2) ^ 2 + 1 / 2 * ∑ r ∈ univ.filter (fun r : Pl (side M N) => r.1 = x), (cur (cb v.2) r).re ^ 2 : ℝ) : ℂ) := fun x => by
     unfold enD
     have g1 : ∀ μ : Fin 3, dif (toR v).α (toR v).ψ (x, μ) * dif (-(toR v).α) (toR v).ψ' (x, μ) = ((‖dif (cb v.2) v.1 (x, μ)‖ ^ 2 : ℝ) : ℂ) := fun μ => by
       have : dif (-(toR v).α) (toR v).ψ' (x, μ) = (starRingEnd ℂ) (dif (toR v).α (toR v).ψ (x, μ)) := by
@@ -861,9 +863,9 @@ def Kw (N : ℕ) : ℝ := pin (N - 0) / 2 * 5 ^ (N - 0)
 def mr (v : Vr M N) : Sc M 0 := mea N 0 (cb v.2) v.1
 
 /-- **the functional.** -/
-def SR (x₀ : ℝ) (w : Vr M N × Sc M 0) : ℝ := (VaP.Eh 0 x₀ (toR w.1) w.2 (cj w.2)).re
+def SR [LamR] (x₀ : ℝ) (w : Vr M N × Sc M 0) : ℝ := (VaP.Eh 0 x₀ (toR w.1) w.2 (cj w.2)).re
 
-theorem SR_eq (x₀ : ℝ) (v : Vr M N) (ζ : Sc M 0) : SR x₀ (v, ζ) = Er x₀ v + Kw N * ∑ y, ‖ζ y - mr v y‖ ^ 2 := by
+theorem SR_eq [LamR] (x₀ : ℝ) (v : Vr M N) (ζ : Sc M 0) : SR x₀ (v, ζ) = Er x₀ v + Kw N * ∑ y, ‖ζ y - mr v y‖ ^ 2 := by
   unfold SR VaP.Eh
   have h1 : ∀ q, (ζ q - mea N 0 (toR v).α (toR v).ψ q) * (cj ζ q - mea N 0 (-(toR v).α) (toR v).ψ' q) = ((‖ζ q - mr v q‖ ^ 2 : ℝ) : ℂ) := fun q => by
     have : mea N 0 (-(toR v).α) (toR v).ψ' q = (starRingEnd ℂ) (mr v q) := by
@@ -876,7 +878,7 @@ theorem SR_eq (x₀ : ℝ) (v : Vr M N) (ζ : Sc M 0) : SR x₀ (v, ζ) = Er x�
   rw [sum_enD, sum_congr rfl fun q _ => h1 q, ← Complex.ofReal_sum, ← Complex.ofReal_mul, ← Complex.ofReal_add, Complex.ofReal_re]
   rfl
 
-theorem Er_nn (x₀ : ℝ) (v : Vr M N) : 0 ≤ Er x₀ v := by unfold Er; positivity
+theorem Er_nn [LamR] (x₀ : ℝ) (v : Vr M N) : 0 ≤ Er x₀ v := by unfold Er; positivity
 theorem Kw_nn (N : ℕ) : 0 ≤ Kw N := mul_nonneg (ElP.pin_half _).1 (by positivity)
 theorem Kw_pos {N : ℕ} (hN : 0 < N) : 0 < Kw N := by
   obtain ⟨n, rfl⟩ : ∃ n, N = n + 1 := ⟨N - 1, by omega⟩
@@ -884,7 +886,7 @@ theorem Kw_pos {N : ℕ} (hN : 0 < N) : 0 < Kw N := by
   unfold Kw
   rw [Nat.sub_zero]
   positivity
-theorem SR_nn (x₀ : ℝ) (w : Vr M N × Sc M 0) : 0 ≤ SR x₀ w := by
+theorem SR_nn [LamR] (x₀ : ℝ) (w : Vr M N × Sc M 0) : 0 ≤ SR x₀ w := by
   rw [← Prod.mk.eta (p := w), SR_eq]
   exact add_nonneg (Er_nn _ _) (mul_nonneg (Kw_nn N) (sum_nonneg fun _ _ => by positivity))
 
@@ -906,12 +908,12 @@ theorem mr_v0 (x₀ : ℝ) : mr (v0 M N x₀) = z0 M x₀ := funext fun y => by
   rw [this, mul_zero, Complex.exp_zero, one_mul]
   rfl
 
-theorem Er_v0 (x₀ : ℝ) : Er x₀ (v0 M N x₀) = 0 := by
+theorem Er_v0 [LamR] (x₀ : ℝ) : Er x₀ (v0 M N x₀) = 0 := by
   unfold Er v0
   rw [cb_zero]
   simp [dif, cur]
 
-theorem SR_v0 (x₀ : ℝ) : SR (M := M) (N := N) x₀ (v0 M N x₀, z0 M x₀) = 0 := by
+theorem SR_v0 [LamR] (x₀ : ℝ) : SR (M := M) (N := N) x₀ (v0 M N x₀, z0 M x₀) = 0 := by
   rw [SR_eq, Er_v0, mr_v0]; simp
 
 /-! ## smoothness -/
@@ -921,7 +923,7 @@ theorem cj_smooth {X : Type} [Fintype X] {n : WithTop ℕ∞} : ContDiff ℝ n f
 theorem cb_smooth {k : ℕ} [NeZero k] {n : WithTop ℕ∞} : ContDiff ℝ n fun f : Bo k → ℝ => cb f :=
   contDiff_pi.2 fun x => Complex.ofRealCLM.contDiff.comp (contDiff_apply ℝ ℝ x)
 
-theorem SR_smooth (x₀ : ℝ) (m : ℕ) : ContDiff ℝ m (SR (M := M) (N := N) x₀) := by
+theorem SR_smooth [LamR] (x₀ : ℝ) (m : ℕ) : ContDiff ℝ m (SR (M := M) (N := N) x₀) := by
   let E := MiP.Vc M N × Sc M 0 × Sc M 0
   let f : E → ℂ := fun e => VaP.Eh 0 x₀ ⟨e.1.1, e.1.2.1, e.1.2.2⟩ e.2.1 e.2.2
   have hα : Differentiable ℂ fun e : E => e.1.2.2 := by fun_prop
@@ -987,7 +989,7 @@ theorem Qb_diff {a b : Bf M N} (h : Qb N 0 a = Qb N 0 b) : Qb N 0 (fun e => a e 
   exact h1
 
 /-- the derivative of the energy along the line vanishes. -/
-theorem lnC_stat {δ Mc : ℝ} {K : GKer M N δ Mc} (hN : 0 < N) {x₀ : ℝ} {v : Vr M N} {ζ : Sc M 0} {a : Bf M 0} (hC : Crit K 0 x₀ (toR v) ζ (cj ζ) a) {u : Vr M N} (hu : Qb N 0 (cb u.2) = Qb N 0 (cb v.2)) :
+theorem lnC_stat [LamR] {δ Mc : ℝ} {K : GKer M N δ Mc} (hN : 0 < N) {x₀ : ℝ} {v : Vr M N} {ζ : Sc M 0} {a : Bf M 0} (hC : Crit K 0 x₀ (toR v) ζ (cj ζ) a) {u : Vr M N} (hu : Qb N 0 (cb u.2) = Qb N 0 (cb v.2)) :
     HasDerivAt (fun r : ℂ => VaP.Eh 0 x₀ (lnC v u r) ζ (cj ζ)) 0 0 := by
   have hE := (lnC_cv v u).Eh (Nat.zero_le N) x₀ ζ (cj ζ)
   rw [lnC_zero] at hE
@@ -998,7 +1000,7 @@ theorem lnC_stat {δ Mc : ℝ} {K : GKer M N δ Mc} (hN : 0 < N) {x₀ : ℝ} {v
   rw [h1, h2, h3]
   simp
 
-theorem SR_line (x₀ : ℝ) (v u : Vr M N) (ζ : Sc M 0) (s : ℝ) : SR x₀ ((v, ζ) + s • ((u, ζ) - (v, ζ))) = (VaP.Eh 0 x₀ (lnC v u (s : ℂ)) ζ (cj ζ)).re := by
+theorem SR_line [LamR] (x₀ : ℝ) (v u : Vr M N) (ζ : Sc M 0) (s : ℝ) : SR x₀ ((v, ζ) + s • ((u, ζ) - (v, ζ))) = (VaP.Eh 0 x₀ (lnC v u (s : ℂ)) ζ (cj ζ)).re := by
   have g1 : ((v, ζ) + s • ((u, ζ) - (v, ζ)) : Vr M N × Sc M 0) = (v + s • (u - v), ζ) := by
     refine Prod.ext rfl ?_
     show ζ + s • (ζ - ζ) = ζ
@@ -1007,7 +1009,7 @@ theorem SR_line (x₀ : ℝ) (v u : Vr M N) (ζ : Sc M 0) (s : ℝ) : SR x₀ ((
   unfold SR
   rw [← lnC_real]
 
-theorem SR_stat {δ Mc : ℝ} {K : GKer M N δ Mc} (hN : 0 < N) {x₀ : ℝ} {v : Vr M N} {ζ : Sc M 0} {a : Bf M 0} (hC : Crit K 0 x₀ (toR v) ζ (cj ζ) a) {u : Vr M N} (hu : Qb N 0 (cb u.2) = Qb N 0 (cb v.2)) :
+theorem SR_stat [LamR] {δ Mc : ℝ} {K : GKer M N δ Mc} (hN : 0 < N) {x₀ : ℝ} {v : Vr M N} {ζ : Sc M 0} {a : Bf M 0} (hC : Crit K 0 x₀ (toR v) ζ (cj ζ) a) {u : Vr M N} (hu : Qb N 0 (cb u.2) = Qb N 0 (cb v.2)) :
     fderiv ℝ (SR (M := M) (N := N) x₀) (v, ζ) ((u, ζ) - (v, ζ)) = 0 := by
   have h1 : HasDerivAt (fun s : ℝ => (VaP.Eh 0 x₀ (lnC v u (s : ℂ)) ζ (cj ζ)).re) ((0 : ℂ)).re 0 := HasDerivAt.real_of_complex (z := 0) (by simpa using lnC_stat hN hC hu)
   rw [show (fun s : ℝ => (VaP.Eh 0 x₀ (lnC v u (s : ℂ)) ζ (cj ζ)).re) = fun s : ℝ => SR x₀ ((v, ζ) + s • ((u, ζ) - (v, ζ))) from funext fun s => (SR_line x₀ v u ζ s).symm] at h1
@@ -1021,7 +1023,7 @@ theorem SR_stat {δ Mc : ℝ} {K : GKer M N δ Mc} (hN : 0 < N) {x₀ : ℝ} {v 
   exact HasDerivAt.unique h4 h1
 
 /-- **MIN for the functional.** -/
-theorem minR {δ Mc : ℝ} (K : GKer M N δ Mc) (hN : 0 < N) (x₀ : ℝ) : ∃ C ρ : ℝ, 0 ≤ C ∧ 0 < ρ ∧ ∀ (v u : Vr M N) (ζ : Sc M 0) (a : Bf M 0) (τ : ℝ), ‖v - v0 M N x₀‖ ≤ τ → ‖u - v0 M N x₀‖ ≤ τ → ‖ζ - z0 M x₀‖ ≤ τ → τ < ρ →
+theorem minR [LamR] {δ Mc : ℝ} (K : GKer M N δ Mc) (hN : 0 < N) (x₀ : ℝ) : ∃ C ρ : ℝ, 0 ≤ C ∧ 0 < ρ ∧ ∀ (v u : Vr M N) (ζ : Sc M 0) (a : Bf M 0) (τ : ℝ), ‖v - v0 M N x₀‖ ≤ τ → ‖u - v0 M N x₀‖ ≤ τ → ‖ζ - z0 M x₀‖ ≤ τ → τ < ρ →
     Crit K 0 x₀ (toR v) ζ (cj ζ) a → Qb N 0 (cb u.2) = Qb N 0 (cb v.2) → SR x₀ (v, ζ) - C * τ * ‖u - v‖ ^ 2 ≤ SR x₀ (u, ζ) := by
   have hm : IsLocalMin (SR (M := M) (N := N) x₀) (v0 M N x₀, z0 M x₀) := Filter.Eventually.of_forall fun w => by rw [SR_v0]; exact SR_nn _ _
   obtain ⟨C, ρ, h1, h2, h3⟩ := minL (SR_smooth (M := M) (N := N) x₀ 3).contDiffAt hm
@@ -1057,6 +1059,7 @@ attribute [local implicit_reducible] side
 open MiP (cj)
 open FoP LhP NewLeanP5
 
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM : ℝ}
 
 /-- the critical configuration of real data `(ζ, conj ζ, a)`. -/
@@ -1235,6 +1238,7 @@ attribute [local implicit_reducible] side
 open MiP (cj)
 open FoP LhP NewLeanP5
 
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM cD Ce C₄ R : ℝ}
 
 /-- the unit of the labels in the data. -/
@@ -1569,8 +1573,8 @@ theorem dif_tri (hx : 0 < x₀) (h1 : ∀ x, x₀ / 2 ≤ ‖v.1 x‖) (b : Bo (
 def Lam (η : Si (side M N) → ℝ) (v : Vr M N) : ℝ := ∑ b, (η (b.1 + ev _ b.2) + η b.1) * (1 - (wb v b).re)
 
 /-- **the energy of the trial configuration.** -/
-theorem Er_tri (hx : 0 < x₀) (h1 : ∀ x, x₀ / 2 ≤ ‖v.1 x‖) (h2 : ∀ x, ‖v.1 x‖ ≤ 2 * x₀) (e0 : ∀ x, 0 ≤ η x) (e1 : ∀ x, η x ≤ 1) (t0 : 0 ≤ τ) (t1 : τ ≤ x₀ / 4) :
-    Er x₀ (tri τ η v) ≤ 4 * Er x₀ v + τ ^ 2 * (∑ b : Bo (side M N), (η (b.1 + ev _ b.2) - η b.1) ^ 2 + 4 * x₀ ^ 2 * ∑ x, η x ^ 2) - τ * x₀ * Lam η v := by
+theorem Er_tri [LamR] (hx : 0 < x₀) (h1 : ∀ x, x₀ / 2 ≤ ‖v.1 x‖) (h2 : ∀ x, ‖v.1 x‖ ≤ 2 * x₀) (e0 : ∀ x, 0 ≤ η x) (e1 : ∀ x, η x ≤ 1) (t0 : 0 ≤ τ) (t1 : τ ≤ x₀ / 4) :
+    Er x₀ (tri τ η v) ≤ 4 * Er x₀ v + τ ^ 2 * (∑ b : Bo (side M N), (η (b.1 + ev _ b.2) - η b.1) ^ 2 + 32 * lamR * x₀ ^ 2 * ∑ x, η x ^ 2) - τ * x₀ * Lam η v := by
   have k1 : ∑ b, ‖dif (cb (tri τ η v).2) (tri τ η v).1 b‖ ^ 2 ≤ 4 * ∑ b, ‖dif (cb v.2) v.1 b‖ ^ 2 + 2 * τ ^ 2 * ∑ b : Bo (side M N), (η (b.1 + ev _ b.2) - η b.1) ^ 2 - 2 * τ * x₀ * Lam η v := by
     unfold Lam
     rw [mul_sum, mul_sum, mul_sum, ← sum_add_distrib, ← sum_sub_distrib]
@@ -1587,6 +1591,7 @@ theorem Er_tri (hx : 0 < x₀) (h1 : ∀ x, x₀ / 2 ≤ ‖v.1 x‖) (h2 : ∀ 
       rw [norm_mul, norm_pow, dr_nm (ne_of_ge hx (h1 x)), one_pow, mul_one, Complex.norm_real, Real.norm_eq_abs, sq_abs]
     rw [e]
     exact site_real hx (h1 x) (h2 x) (e0 x) (e1 x) t0 t1
+  have k2' := mul_le_mul_of_nonneg_left k2 (LamR.pos.le : (0 : ℝ) ≤ lamR)
   have k3 : ∑ q, (cur (cb (tri τ η v).2) q).re ^ 2 = 4 * ∑ q, (cur (cb v.2) q).re ^ 2 := by
     rw [mul_sum]
     refine sum_congr rfl fun q _ => ?_
@@ -1982,6 +1987,7 @@ theorem tri_near {x₀ τ h : ℝ} {z : ℂ} (hx : 0 < x₀) (hz : ‖z - x₀�
   rw [norm_mul, norm_pow, dr_nm hz0, one_pow, mul_one, Complex.norm_real, Real.norm_of_nonneg (mul_nonneg t0 h0)]
   exact mul_le_of_le_one_right t0 h1
 
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM cD Ce C₄ R : ℝ}
 
 /-- the labels of the curve, its data, its critical configuration, the trial configuration, the data of the trial configuration, the residual of the means. -/
@@ -2227,6 +2233,7 @@ attribute [local implicit_reducible] side
 open MiP (cj)
 open FoP LhP NewLeanP5
 
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM cD Ce C₄ R : ℝ}
 
 theorem dv_alg {E : ℝ} (hE : E ≠ 0) (X g T K r K1 s : ℝ) : (4 * (E * X) - g * T - 4 * K * r + K1 * s) / E = 4 * X - g / E * T - 4 * K / E * r + K1 / E * s := by
@@ -2257,7 +2264,7 @@ theorem sum4_sT (v y : A0Var M → ℝ) (t : ℝ) (q : Pl M) : FlP.sum4 (sT v y 
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
 
 /-- the denominator of the gain. -/
-def Agn (N : ℕ) (x₀ : ℝ) : ℝ := 384 * 5 ^ N + 4 * x₀ ^ 2 * (4096 * 125 ^ N)
+def Agn (N : ℕ) (x₀ : ℝ) : ℝ := 384 * 5 ^ N + 32 * lamR * x₀ ^ 2 * (4096 * 125 ^ N)
 /-- the gain. -/
 def g0 (p : Par M N) (κ J : ℝ) : ℝ := κ * p.x₀ * (125 ^ N * (epl p * J) ^ 2 / 160) - κ ^ 2 * Agn N p.x₀
 
@@ -2314,8 +2321,9 @@ theorem st_i {κ : ℝ} (hκ : 0 ≤ κ) (c : Si (side M N)) (z : Si M) (hc : pr
   rw [k7] at k4
   have b1 := eta_dsq c
   have b2 := eta_sq c
-  have b3 : ∑ b : Bo (side M N), (eta N c (b.1 + ev _ b.2) - eta N c b.1) ^ 2 + 4 * p.x₀ ^ 2 * ∑ x, eta N c x ^ 2 ≤ Agn N p.x₀ := by
+  have b3 : ∑ b : Bo (side M N), (eta N c (b.1 + ev _ b.2) - eta N c b.1) ^ 2 + 32 * lamR * p.x₀ ^ 2 * ∑ x, eta N c x ^ 2 ≤ Agn N p.x₀ := by
     unfold Agn
+    have hl : (0 : ℝ) < lamR := LamR.pos
     exact add_le_add b1 (mul_le_mul_of_nonneg_left b2 (by positivity))
   have b4 := mul_le_mul_of_nonneg_left b3 (show 0 ≤ (κ * t ^ 2) ^ 2 by positivity)
   have b5 := mul_le_mul_of_nonneg_left k2 (show 0 ≤ κ * t ^ 2 * p.x₀ / 160 by positivity)
@@ -2553,6 +2561,7 @@ end lin
 
 section field
 
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM cD Ce C₄ R : ℝ}
 
 /-- the energy at a cube is smooth in the labels. -/
@@ -2580,6 +2589,7 @@ end field
 
 section unit
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC} {gM cD Ce C₄ R : ℝ}
 
 theorem Eu_sum (H : Hy P.p k gM cD Ce C₄ R) : Eu P = ∑ q, enR P.p (P.p.eh 0) q := funext fun x => by
@@ -2730,6 +2740,7 @@ open FoP LhP NewLeanP5 NGloc L7V
 
 section cube
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC} {gM cD Ce C₄ R : ℝ}
 
 /-- the third derivative at a cube on the diagonal. -/
@@ -3022,6 +3033,7 @@ end dec
 
 section unit
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC} {gM cD Ce C₄ R : ℝ}
 
 /-- the decay of the response. -/
@@ -3161,7 +3173,7 @@ theorem flux_low (H : Hy P.p k gM cD Ce C₄ R) {Cf : ℝ} (hC : 1 ≤ Cf) (hcei
     unfold dotProduct
     linarith
   -- the Schwarz inequality of the form
-  have d1 := (mul_nonneg (by positivity : 0 ≤ P.p.xh 0 ^ 2 / 150) (sum_nonneg fun u _ => mul_self_nonneg _)).trans (HsF_low H (vz P z - (1 / Cf) • cz z))
+  have d1 := (mul_nonneg (by positivity : 0 ≤ lamLo * P.p.xh 0 ^ 2 / 150) (sum_nonneg fun u _ => mul_self_nonneg _)).trans (HsF_low H (vz P z - (1 / Cf) • cz z))
   have d2 : (vz P z - (1 / Cf) • cz z) ⬝ᵥ (P.HsF *ᵥ (vz P z - (1 / Cf) • cz z)) = FlP.sum4 (vz P z) (z, HiggsIF.d01) - 2 / Cf * (cz z ⬝ᵥ cz z) + (1 / Cf) ^ 2 * (cz z ⬝ᵥ (P.HsF *ᵥ cz z)) := by
     have e1 : vz P z ⬝ᵥ (P.HsF *ᵥ cz z) = cz z ⬝ᵥ cz z := by
       have h := two_symm (Eu_smooth H 2) (vz P z) (cz z)
@@ -3179,7 +3191,7 @@ theorem flux_low (H : Hy P.p k gM cD Ce C₄ R) {Cf : ℝ} (hC : 1 ≤ Cf) (hcei
   linarith
 
 /-- the gain with the best `κ`, in the units of the labels. -/
-theorem gain_eq (p : Par M κ) (he : 0 < p.e₀) (hx : 0 < p.x₀) (J : ℝ) : ∃ s : ℝ, 0 ≤ s ∧ g0 p s J / p.e₀ ^ 2 = p.xh 0 ^ 2 * p.eh 0 ^ 2 * J ^ 4 / (102400 * (384 + 16384 * p.xh 0 ^ 2)) := by
+theorem gain_eq (p : Par M κ) (he : 0 < p.e₀) (hx : 0 < p.x₀) (J : ℝ) : ∃ s : ℝ, 0 ≤ s ∧ g0 p s J / p.e₀ ^ 2 = p.xh 0 ^ 2 * p.eh 0 ^ 2 * J ^ 4 / (102400 * (384 + 131072 * lamR * p.xh 0 ^ 2)) := by
   set n : ℝ := 5 ^ κ with hn
   have hn0 : 0 < n := by positivity
   set δ₀ := p.xh 0 with hδ
@@ -3194,8 +3206,9 @@ theorem gain_eq (p : Par M κ) (he : 0 < p.e₀) (hx : 0 < p.x₀) (J : ℝ) : �
   have heps : epl p = E / n := by
     unfold epl
     rw [Nat.sub_zero, one_div, inv_pow, ← hn, ← div_eq_mul_inv]
-  have hD : 0 < 384 + 16384 * δ₀ ^ 2 := by positivity
-  refine ⟨δ₀ * E ^ 2 * J ^ 2 / (320 * (n * (384 + 16384 * δ₀ ^ 2))), by positivity, ?_⟩
+  have hl : (0 : ℝ) < lamR := LamR.pos
+  have hD : 0 < 384 + 131072 * lamR * δ₀ ^ 2 := by positivity
+  refine ⟨δ₀ * E ^ 2 * J ^ 2 / (320 * (n * (384 + 131072 * lamR * δ₀ ^ 2))), by positivity, ?_⟩
   unfold g0 Agn
   rw [heps, hx0, h125, ← hn, show p.e₀ ^ 2 = E ^ 2 / n by rw [hE2]; field_simp]
   field_simp
@@ -3229,6 +3242,7 @@ namespace L7P
 open FoP LhP NewLeanP5 NGloc L7V
 open RecB.GenPK80.GTiIface (dVar)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC} {gM cD Ce C₄ : ℝ}
 
 /-- the terms of third order are of the size `E₀`. -/
@@ -3244,7 +3258,7 @@ theorem K3_num (he : 0 < P.p.e₀) {δ₀ : ℝ} (hd : 0 < δ₀) : K3 P Ce (δ�
 def nu (gM Cf : ℝ) : ℝ := min (gM / 3) (1 / Cf) / 2
 def Yc (gM Ce Cf δ₀ : ℝ) : ℝ :=
   Cf * (8 * (55296 * Ce / δ₀ ^ 3) * Real.exp gM * (12 * Cf * (4 * ToP.Ssh (nu gM Cf))) ^ 2 * ToP.Ssh (nu gM Cf)) * (2 * ToP.Ssh (nu gM Cf / 2))
-def Gc (Cf δ₀ : ℝ) : ℝ := 12 * (102400 * (384 + 16384 * δ₀ ^ 2)) * Cf ^ 4 / δ₀ ^ 2
+def Gc [LamR] (Cf δ₀ : ℝ) : ℝ := 12 * (102400 * (384 + 131072 * lamR * δ₀ ^ 2)) * Cf ^ 4 / δ₀ ^ 2
 
 /-- **L7' at one set of parameters.** -/
 theorem l7_one {δ₀ Cf Ct : ℝ} (hd : 0 < δ₀) (hx : P.p.xh 0 = δ₀) (H : Hy P.p k gM cD Ce C₄ (δ₀ / 3 / P.p.eh 0)) (hC : 1 ≤ Cf) (hceil : ∀ y : A0Var M → ℝ, y ⬝ᵥ (P.HsF *ᵥ y) ≤ Cf * (y ⬝ᵥ y))
@@ -3280,9 +3294,10 @@ theorem l7_one {δ₀ Cf Ct : ℝ} (hd : 0 < δ₀) (hx : P.p.xh 0 = δ₀) (H :
     have h1 := coefP H hN hs z
     rw [← hJ, hgain, hx] at h1
     have h2 : (1 / Cf) ^ 4 ≤ J ^ 4 := pow_le_pow_left₀ (by positivity) (flux_low H hC hceil hM z) 4
-    have hD : 0 < 102400 * (384 + 16384 * δ₀ ^ 2) := by positivity
-    have h3 : 12 * (P.p.eh 0 ^ 2 / Gc Cf δ₀) ≤ δ₀ ^ 2 * P.p.eh 0 ^ 2 * J ^ 4 / (102400 * (384 + 16384 * δ₀ ^ 2)) := by
-      have e : 12 * (P.p.eh 0 ^ 2 / Gc Cf δ₀) = δ₀ ^ 2 * P.p.eh 0 ^ 2 * (1 / Cf) ^ 4 / (102400 * (384 + 16384 * δ₀ ^ 2)) := by
+    have hl : (0 : ℝ) < lamR := LamR.pos
+    have hD : 0 < 102400 * (384 + 131072 * lamR * δ₀ ^ 2) := by positivity
+    have h3 : 12 * (P.p.eh 0 ^ 2 / Gc Cf δ₀) ≤ δ₀ ^ 2 * P.p.eh 0 ^ 2 * J ^ 4 / (102400 * (384 + 131072 * lamR * δ₀ ^ 2)) := by
+      have e : 12 * (P.p.eh 0 ^ 2 / Gc Cf δ₀) = δ₀ ^ 2 * P.p.eh 0 ^ 2 * (1 / Cf) ^ 4 / (102400 * (384 + 131072 * lamR * δ₀ ^ 2)) := by
         unfold Gc; field_simp
       rw [e]
       exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left h2 (by positivity)) hD.le
@@ -3296,7 +3311,7 @@ namespace NGloc
 
 open FoP LhP L7P L7V in
 /-- **L7'.** For every plaquette the coefficient of order 4 of the unit energy is at most `-E₀²/Ct` at a small label vector near it. -/
-theorem l7T : L7T := by
+theorem l7T [LamR] : L7T := by
   intro δ Mc gM k hδ hMc hg hg1 F1 F3 hol
   obtain ⟨w, cs, Ce, C₄, hw, hCe, HY⟩ := hyEx hδ hMc hg hg1 F1 hol
   obtain ⟨γ₁, a1, G⟩ := formH δ Mc gM k hδ hMc hg hg1 F1 F3 hol

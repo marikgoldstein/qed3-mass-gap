@@ -28,10 +28,10 @@ def Xm (F : Pl (5 * side M n) → ℝ) : ℂ := ∏ i ∈ (Str.joinF σ).mks, X 
 /-- the integers of the components. -/
 abbrev Lf : Type := ∀ c : ↥σ, {r : Pl (5 * side M n) // r ∈ Pfc n c.1} → ℤ
 /-- the factors with integers. -/
-def Bz (l : Lf n σ) : ℂ := ∏ c : ↥σ, P.zC n c.1 y (seI (w c) (l c)) K X
+def Bz [LamR] (l : Lf n σ) : ℂ := ∏ c : ↥σ, P.zC n c.1 y (seI (w c) (l c)) K X
 
 /-- the statements `FactS`, `TopSum`, `WinEq` at one family. -/
-structure At (P : RPar g) (K : ℝ) (n : ℕ) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) (σ : Fam g) (y : Yy (side M 0)) (w : ∀ c : ↥σ, HV n c.1) (v : ∀ i : Fin (n + 1), LX (i : ℕ) (HO σ i)) : Prop where
+structure At [LamR] (P : RPar g) (K : ℝ) (n : ℕ) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) (σ : Fam g) (y : Yy (side M 0)) (w : ∀ c : ↥σ, HV n c.1) (v : ∀ i : Fin (n + 1), LX (i : ℕ) (HO σ i)) : Prop where
   s1 : ∀ h, h < n → P.thS K h (RRs (Str.joinF σ) (h + 1)) (Dps (Str.joinF σ) (h + 1)) ((Str.joinF σ).t h) (Ya P n σ y w v (h + 1)) (Ya P n σ y w v h) = tP P K n σ y w h * P.wnS K h (HO σ h) (Ya P n σ y w v (h + 1)) (Ya P n σ y w v h)
   s2 : ∀ h, h ≤ n → ∏ y₁ ∈ RR σ h, (Real.pi⁻¹ * Real.exp (-kerX (n := side M h) (Ya P n σ y w v h) (Ya P n σ y w v (h + 1)) y₁)) = kP P n σ y w h
   t1 : tTop P K n (Str.joinF σ) (Xm n X σ) (Ya P n σ y w v (n + 1)) (Ya P n σ y w v n) = ((e0 P n * topE P σ (n + 1) (Ya P n σ y w v (n + 1)) * P.wnS K n (HO σ n) (Ya P n σ y w v (n + 1)) (Ya P n σ y w v n) : ℝ) : ℂ) * ∑' l, Bz P K n X σ y w l
@@ -39,6 +39,7 @@ structure At (P : RPar g) (K : ℝ) (n : ℕ) (X : Fin 2 → (Pl (5 * side M n) 
 
 variable {P K n X σ y w} {q : ∀ h : Fin (n + 1), HX (h : ℕ) (HO σ h)} {v : ∀ i : Fin (n + 1), LX (i : ℕ) (HO σ i)}
 
+variable [LamR]
 variable (hq : ∀ h : Fin (n + 1), exH (q h) = glu n σ w h) (hA : At P K n X σ y w v)
   (hW : ∀ i, i < n + 1 → ∀ (y : Yy (side M i)) (p : HX i (HO σ i) × LX i (HO σ i)), P.wnG i (HO σ i) y (exL p.2) ≠ 0 → P.wnS K i (HO σ i) (P.cnX i (HO σ i) y p) y = 1)
 

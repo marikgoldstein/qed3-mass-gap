@@ -50,16 +50,16 @@ end Zero
 
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {n sR : ℕ} {hB : GeomB g sR}
 
-theorem Etw_nn (S : Fam g) (W : Wd M) (y₀ : Yy (side M 0)) : 0 ≤ P.Etw S W y₀ := by
+theorem Etw_nn [LamR] (S : Fam g) (W : Wd M) (y₀ : Yy (side M 0)) : 0 ≤ P.Etw S W y₀ := by
   unfold RPar.Etw
   rw [LaP.Fh_top]
   refine add_nonneg (sum_nonneg fun q _ => ?_) (sum_nonneg fun h _ => sum_nonneg fun y _ => sq_nonneg _)
-  show 0 ≤ 1 / 2 * _ + P.p.e₀ ^ 2 / 8 * _ + 1 / 2 * _
+  show 0 ≤ 1 / 2 * _ + lamR * P.p.e₀ ^ 2 * _ + 1 / 2 * _
   have h1 : ∀ (f : Fin 3 → ℝ), 0 ≤ ∑ μ : Fin 3, f μ ^ 2 := fun f => sum_nonneg fun _ _ => sq_nonneg _
   refine add_nonneg (add_nonneg (mul_nonneg (by norm_num) (h1 _)) (mul_nonneg (by positivity) (sq_nonneg _))) (mul_nonneg (by norm_num) (sum_nonneg fun _ _ => sq_nonneg _))
 
 /-- the true curvature is at least as large as the principal one. -/
-theorem ftr_ge (c : Str g.p) (y : Yy (side M 0)) (w : HV n c) (e0 : 0 < P.p.e₀) (q : Pl (5 * side M n)) : 0 ≤ P.ftr n c y w q ^ 2 - P.fpr n c y w q ^ 2 := by
+theorem ftr_ge [LamR] (c : Str g.p) (y : Yy (side M 0)) (w : HV n c) (e0 : 0 < P.p.e₀) (q : Pl (5 * side M n)) : 0 ≤ P.ftr n c y w q ^ 2 - P.fpr n c y w q ^ 2 := by
   unfold RPar.ftr
   set f := P.fpr n c y w q with hf
   have h2 : |f| ≤ Real.pi / P.p.e₀ := by

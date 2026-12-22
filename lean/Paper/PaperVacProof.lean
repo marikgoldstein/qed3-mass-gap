@@ -350,7 +350,7 @@ theorem fbd_at {h : ℕ} {s : Sys (Si (side M N))} {F : s.Om → FF M N} {c : �
 
 theorem mea_zero (h : ℕ) (α : Bf M N) (y : Si (side M h)) : mea N h α 0 y = 0 := by simp [mea]
 
-theorem crit_zero {δ Mc : ℝ} (K : GKer M N δ Mc) {h : ℕ} (hh : h ≤ N) (x₀ : ℝ) : Crit K h x₀ (⟨0, 0, 0⟩ : FF M N) 0 0 0 where
+theorem crit_zero [LamR] {δ Mc : ℝ} (K : GKer M N δ Mc) {h : ℕ} (hh : h ≤ N) (x₀ : ℝ) : Crit K h x₀ (⟨0, 0, 0⟩ : FF M N) 0 0 0 where
   avg := by simp only [← QbL_apply hh, map_zero]
   top _ x := ⟨rfl, rfl⟩
   sca _ x := by
@@ -367,7 +367,7 @@ theorem fbd_zero (h : ℕ) {c : ℝ} (hc : 0 ≤ c) : FBd N h (SysPt _) (fun _ =
 
 /-! ## the solution is unique -/
 
-theorem solv_eq {δ Mc g : ℝ} {k : MinC} (h1 : MinF1 δ Mc g k) {h : ℕ} (hd : 2 * k.M₁ ∣ M) (hh : h ≤ N) (K : GKer M N δ Mc) {x₀ : ℝ} (hx0 : 0 ≤ x₀) (hx : x₀ * 5 ^ (N - h) ≤ k.c₂)
+theorem solv_eq [LamR] {δ Mc g : ℝ} {k : MinC} (h1 : MinF1 δ Mc g k) {h : ℕ} (hd : 2 * k.M₁ ∣ M) (hh : h ≤ N) (K : GKer M N δ Mc) {x₀ : ℝ} (hx0 : 0 ≤ x₀) (hx : x₀ * 5 ^ (N - h) ≤ k.c₂)
     {F : FF M N} {ζ ζ' : Sc M h} {a : Bf M h} (hc : Crit K h x₀ F ζ ζ' a) (hb : FBd N h (SysPt _) (fun _ => F) k.c₀) : solv K h x₀ k.c₀ ζ ζ' a = F := by
   have hex : ∃ F : FF M N, Crit K h x₀ F ζ ζ' a ∧ FBd N h (SysPt _) (fun _ => F) k.c₀ := ⟨F, hc, hb⟩
   unfold solv
@@ -462,7 +462,7 @@ end labels
 
 theorem ep_pos (p : Par M N) (h : ℕ) (he : 0 < p.e₀) : 0 < p.ep h := by unfold Par.ep; positivity
 
-theorem dsp_zero {g : ℝ} {k : MinC} (p : Par M N) (hc₀ : p.c₀ = k.c₀) (f1 : MinF1 p.δ p.Mc g k) {h : ℕ} (hd : 2 * k.M₁ ∣ M) (hh : h < N) (hx0 : 0 ≤ p.x₀) (hx : p.x₀ * 5 ^ (N - (h + 1)) ≤ k.c₂)
+theorem dsp_zero [LamR] {g : ℝ} {k : MinC} (p : Par M N) (hc₀ : p.c₀ = k.c₀) (f1 : MinF1 p.δ p.Mc g k) {h : ℕ} (hd : 2 * k.M₁ ∣ M) (hh : h < N) (hx0 : 0 ≤ p.x₀) (hx : p.x₀ * 5 ^ (N - (h + 1)) ≤ k.c₂)
     {F : FF M N} (hF : p.CritF (h + 1) F) (hb : FBd N (h + 1) (SysPt _) (fun _ => F) k.c₀) : p.dsp h F 0 = F := by
   unfold Par.dsp
   rw [hc₀]
@@ -476,7 +476,7 @@ theorem dsp_zero {g : ℝ} {k : MinC} (p : Par M N) (hc₀ : p.c₀ = k.c₀) (f
   rw [e1, e2, e3]; exact hF
 
 /-- the displaced configurations exist for small labels, with bounds `c₀/2`, and depend holomorphically on the labels. -/
-theorem fam {g : ℝ} {k : MinC} (hg : 0 ≤ g) (p : Par M N) (hc₀ : p.c₀ = k.c₀) (f1 : MinF1 p.δ p.Mc g k) (f3 : MinF3 p.δ p.Mc g k) (ho : MinHol p.δ p.Mc k) {h : ℕ} (hd : 2 * k.M₁ ∣ M) (hh : h < N)
+theorem fam [LamR] {g : ℝ} {k : MinC} (hg : 0 ≤ g) (p : Par M N) (hc₀ : p.c₀ = k.c₀) (f1 : MinF1 p.δ p.Mc g k) (f3 : MinF3 p.δ p.Mc g k) (ho : MinHol p.δ p.Mc k) {h : ℕ} (hd : 2 * k.M₁ ∣ M) (hh : h < N)
     (he : 0 < p.e₀) (hx0 : 0 ≤ p.x₀) (hx : p.x₀ * 5 ^ (N - (h + 1)) ≤ k.c₂) {F : FF M N} (hF : p.CritF (h + 1) F) (hb : FBd N (h + 1) (SysPt _) (fun _ => F) (k.c₀ / 5)) :
     ∃ ρ : ℝ, 0 < ρ ∧ (∀ y : Lb (side M h) → ℂ, ‖y‖ < ρ →
       Crit p.K (h + 1) p.x₀ (p.dsp h F y) (fun x => F.dat (h + 1) p.x₀ x + dsZ (n := side M h) (p.ep h) y x) (fun x => F.dat' (h + 1) p.x₀ x + dsZ' (n := side M h) (p.ep h) y x)
@@ -551,7 +551,7 @@ theorem fam {g : ℝ} {k : MinC} (hg : 0 ≤ g) (p : Par M N) (hc₀ : p.c₀ = 
   exact ⟨Lψ, Lψ', Lα, fun y => ⟨fun x => h5 x y, fun x => h6 x y, fun b => h7 b y⟩⟩
 
 /-- the exponent of the step in closed form, for small labels. -/
-theorem actS_eq (p : Par M N) {h : ℕ} (hh : h < N) (F : FF M N) (y : Lb (side M h) → ℂ)
+theorem actS_eq [LamR] (p : Par M N) {h : ℕ} (hh : h < N) (F : FF M N) (y : Lb (side M h) → ℂ)
     (hc : Crit p.K (h + 1) p.x₀ (p.dsp h F y) (fun x => F.dat (h + 1) p.x₀ x + dsZ (n := side M h) (p.ep h) y x) (fun x => F.dat' (h + 1) p.x₀ x + dsZ' (n := side M h) (p.ep h) y x)
         (fun b => Qb N (h + 1) F.α b + dsB (n := side M h) (p.ep h) y b)) :
     p.actS h (fun _ _ => 0) F y = ((p.e₀ ^ 2)⁻¹ : ℝ) * (∑ x, enD p.x₀ (p.dsp h F y) x + (pin (N - (h + 1)) / 2 * 5 ^ (N - (h + 1)) : ℝ) *
@@ -918,15 +918,15 @@ theorem Cv.mea (H : Cv G φ φ' β) {h : ℕ} (hh : h ≤ N) (y : Si (side M h))
 theorem Cv.cur (H : Cv G φ φ' β) (p : Pl (side M N)) : HasDerivAt (fun r => PaperLean.cur (G r).α p) (PaperLean.cur β p) 0 :=
   (((H.α _).add (H.α _)).sub (H.α _)).sub (H.α _)
 
-theorem Cv.enD (H : Cv G φ φ' β) (x₀ : ℝ) (x : Si (side M N)) : HasDerivAt (fun r => PaperLean.enD x₀ (G r) x)
+theorem Cv.enD [LamR] (H : Cv G φ φ' β) (x₀ : ℝ) (x : Si (side M N)) : HasDerivAt (fun r => PaperLean.enD x₀ (G r) x)
     (1 / 2 * ∑ μ : Fin 3, ((PaperLean.dif (G 0).α φ (x, μ) + Complex.I * β (x, μ) * (Complex.exp (Complex.I * (G 0).α (x, μ)) * (G 0).ψ (x + ev _ μ))) * PaperLean.dif (-(G 0).α) (G 0).ψ' (x, μ) +
         PaperLean.dif (G 0).α (G 0).ψ (x, μ) * (PaperLean.dif (-(G 0).α) φ' (x, μ) + Complex.I * (-β) (x, μ) * (Complex.exp (Complex.I * (-(G 0).α) (x, μ)) * (G 0).ψ' (x + ev _ μ)))) +
-      1 / 4 * ((G 0).ψ' x * (G 0).ψ x - (x₀ : ℂ) ^ 2) * (φ' x * (G 0).ψ x + (G 0).ψ' x * φ x) +
+      2 * lamR * ((G 0).ψ' x * (G 0).ψ x - (x₀ : ℂ) ^ 2) * (φ' x * (G 0).ψ x + (G 0).ψ' x * φ x) +
       ∑ p ∈ univ.filter (fun p : Pl (side M N) => p.1 = x), PaperLean.cur (G 0).α p * PaperLean.cur β p) 0 := by
   unfold PaperLean.enD
   refine HasDerivAt.add (HasDerivAt.add ?_ ?_) ?_
   · exact HasDerivAt.const_mul _ (HasDerivAt.fun_sum fun μ _ => (H.dif (x, μ)).mul (H.flip.dif (x, μ)))
-  · refine ((((H.ψ' x).mul (H.ψ x)).sub_const ((x₀ : ℂ) ^ 2)).pow 2 |>.const_mul (1 / 8 : ℂ)).congr_deriv ?_
+  · refine ((((H.ψ' x).mul (H.ψ x)).sub_const ((x₀ : ℂ) ^ 2)).pow 2 |>.const_mul (lamR : ℂ)).congr_deriv ?_
     simp only [Pi.mul_apply]; ring
   · refine (HasDerivAt.const_mul _ (HasDerivAt.fun_sum fun p _ => (H.cur p).pow 2)).congr_deriv ?_
     rw [mul_sum]
@@ -934,7 +934,7 @@ theorem Cv.enD (H : Cv G φ φ' β) (x₀ : ℝ) (x : Si (side M N)) : HasDerivA
     ring
 
 /-- the exponent of the height `h` in closed form, for fixed data. -/
-def Eh (h : ℕ) (x₀ : ℝ) (F : FF M N) (ζ ζ' : Sc M h) : ℂ :=
+def Eh [LamR] (h : ℕ) (x₀ : ℝ) (F : FF M N) (ζ ζ' : Sc M h) : ℂ :=
   ∑ x, enD x₀ F x + (pin (N - h) / 2 * 5 ^ (N - h) : ℝ) * ∑ q, (ζ q - mea N h F.α F.ψ q) * (ζ' q - mea N h (-F.α) F.ψ' q)
 
 /-- the mean against a function of the block. -/
@@ -949,7 +949,7 @@ theorem mea_pair (h : ℕ) (α : Bf M N) (f : Sc M N) (R : Sc M h) :
   rw [(mem_filter.1 hx).2]
 
 /-- **the first variation** of the exponent of the height `h`, for fixed data. -/
-theorem Cv.Eh (H : Cv G φ φ' β) {h : ℕ} (hh : h ≤ N) (x₀ : ℝ) (ζ ζ' : Sc M h) : HasDerivAt (fun r => VaP.Eh h x₀ (G r) ζ ζ')
+theorem Cv.Eh [LamR] (H : Cv G φ φ' β) {h : ℕ} (hh : h ≤ N) (x₀ : ℝ) (ζ ζ' : Sc M h) : HasDerivAt (fun r => VaP.Eh h x₀ (G r) ζ ζ')
     (1 / 2 * ∑ x, φ x * eqS h x₀ (-(G 0).α) (G 0).ψ' (G 0).ψ ζ' x + 1 / 2 * ∑ x, φ' x * eqS h x₀ (G 0).α (G 0).ψ (G 0).ψ' ζ x +
       (∑ p, PaperLean.cur (G 0).α p * PaperLean.cur β p + ∑ b, curJ h (G 0) ζ ζ' b * β b)) 0 := by
   have h1 : HasDerivAt (fun r => VaP.Eh h x₀ (G r) ζ ζ') _ 0 := (HasDerivAt.fun_sum fun x _ => H.enD x₀ x).add (HasDerivAt.const_mul _ (HasDerivAt.fun_sum fun q _ =>
@@ -1010,7 +1010,7 @@ theorem Cv.Eh (H : Cv G φ φ' β) {h : ℕ} (hh : h ≤ N) (x₀ : ℝ) (ζ ζ'
   have e4 : ((c : ℂ)) / (2 * Complex.I) = -(c / 2 * Complex.I) := by
     have : (Complex.I)⁻¹ = -Complex.I := Complex.inv_I
     rw [div_eq_mul_inv, mul_inv, this]; ring
-  have k6 : 1 / 2 * (∑ x, φ x * lapA (-F.α) F.ψ' x) + 1 / 2 * (∑ x, φ' x * lapA F.α F.ψ x) + ∑ x, 1 / 4 * (F.ψ' x * F.ψ x - (x₀ : ℂ) ^ 2) * (φ' x * F.ψ x + F.ψ' x * φ x) +
+  have k6 : 1 / 2 * (∑ x, φ x * lapA (-F.α) F.ψ' x) + 1 / 2 * (∑ x, φ' x * lapA F.α F.ψ x) + ∑ x, 2 * lamR * (F.ψ' x * F.ψ x - (x₀ : ℂ) ^ 2) * (φ' x * F.ψ x + F.ψ' x * φ x) +
       (-((c : ℂ) / 2 * ∑ x, Complex.exp (Complex.I * PaperLean.th N h F.α x) * (φ x + Complex.I * PaperLean.th N h β x * F.ψ x) * (ζ' (prj N h x) - PaperLean.mea N h (-F.α) F.ψ' (prj N h x))) -
       ((c : ℂ) / 2 * ∑ x, Complex.exp (Complex.I * PaperLean.th N h (-F.α) x) * (φ' x + Complex.I * PaperLean.th N h (-β) x * F.ψ' x) * (ζ (prj N h x) - PaperLean.mea N h F.α F.ψ (prj N h x)))) =
       1 / 2 * ∑ x, φ x * eqS h x₀ (-F.α) F.ψ' F.ψ ζ' x + 1 / 2 * ∑ x, φ' x * eqS h x₀ F.α F.ψ F.ψ' ζ x + -(c / 2 * Complex.I) * ∑ x, PaperLean.th N h β x * GG h F ζ ζ' x := by
@@ -1087,7 +1087,7 @@ variable {M N : ℕ} [NeZero M]
 /-- the average of one step with phases. -/
 def avP {h : ℕ} (θ : Sc M (h + 1)) (δ : Sc M (h + 1)) (q : Si (side M h)) : ℂ := (1 / 125 : ℂ) * ∑ t : Offs, Complex.exp (Complex.I * θ (pt (n := side M h) q t)) * δ (pt (n := side M h) q t)
 
-theorem Eh_enC {h : ℕ} (x₀ : ℝ) (F : FF M N) (ζ ζ' : Sc M h) : ∑ q, enC h x₀ F ζ ζ' q = Eh h x₀ F ζ ζ' := by
+theorem Eh_enC [LamR] {h : ℕ} (x₀ : ℝ) (F : FF M N) (ζ ζ' : Sc M h) : ∑ q, enC h x₀ F ζ ζ' q = Eh h x₀ F ζ ζ' := by
   unfold enC Eh
   rw [sum_add_distrib, sum_fiberwise, mul_sum]
 
@@ -1102,7 +1102,7 @@ theorem cf {h : ℕ} (hh : h + 1 < N) : 125 * (pin (N - (h + 1)) / 2 * 5 ^ (N - 
   linear_combination (5 ^ (κ + 1) * 125) * h1
 
 /-- **completing the square**: for all data `ζ₁, ζ₁'` of the height `h+1`. -/
-theorem square {h : ℕ} (hh : h < N) (x₀ : ℝ) (F : FF M N) (α : Bf M N) (hα : phs N h F.α = phs N h α) (ζ ζ' : Sc M h) (ζ₁ ζ₁' : Sc M (h + 1))
+theorem square [LamR] {h : ℕ} (hh : h < N) (x₀ : ℝ) (F : FF M N) (α : Bf M N) (hα : phs N h F.α = phs N h α) (ζ ζ' : Sc M h) (ζ₁ ζ₁' : Sc M (h + 1))
     (htop : h + 1 = N → (∀ x, ζ₁ x = mea N (h + 1) F.α F.ψ x) ∧ ∀ x, ζ₁' x = mea N (h + 1) (-F.α) F.ψ' x) :
     ∑ x, enD x₀ F x + (pin (N - (h + 1)) / 2 * 5 ^ (N - (h + 1)) : ℝ) * ∑ x, (ζ₁ x - mea N (h + 1) F.α F.ψ x) * (ζ₁' x - mea N (h + 1) (-F.α) F.ψ' x) + ∑ q, kerE N h α ζ₁ ζ₁' ζ ζ' q =
       Eh h x₀ F ζ ζ' + (pin (N - (h + 1)) / 2 * 5 ^ (N - (h + 1)) : ℝ) * ∑ x, (ζ₁ x - zdn N h F.α F.ψ ζ x) * (ζ₁' x - zdn N h (-F.α) F.ψ' ζ' x) +
@@ -1208,7 +1208,7 @@ open AlP
 variable {M N : ℕ} [NeZero M]
 
 /-- the averages of the derivative of the angles. -/
-theorem Qb_deriv (p : Par M N) {h : ℕ} (hh : h < N) (F : FF M N) (y : Lb (side M h) → ℂ) {ρ : ℝ} (hρ : 0 < ρ)
+theorem Qb_deriv [LamR] (p : Par M N) {h : ℕ} (hh : h < N) (F : FF M N) (y : Lb (side M h) → ℂ) {ρ : ℝ} (hρ : 0 < ρ)
     (hc : ∀ r : ℂ, ‖r‖ < ρ → Qb N (h + 1) (p.dsp h F fun u => r * y u).α = fun b => Qb N (h + 1) F.α b + dsB (n := side M h) (p.ep h) (fun u => r * y u) b)
     {β : Bf M N} (hβ : ∀ b, HasDerivAt (fun r : ℂ => (p.dsp h F fun u => r * y u).α b) (β b) 0) : Qb N (h + 1) β = fun b => dsB (n := side M h) (p.ep h) y b := by
   funext b
@@ -1240,7 +1240,7 @@ end VaP
 
 open VaP AlP in
 /-- **the first order vanishes.** -/
-theorem firstOrd : FirstOrd := by
+theorem firstOrd [LamR] : FirstOrd := by
   intro δ Mc g k _ _ hg _ f1 f3 ho M N h _ hh p P₀ hp F hF hFb y
   obtain rfl := hp.hδ
   obtain rfl := hp.hMc
@@ -1385,20 +1385,20 @@ theorem lip1 (x₁ : Si (side M N)) (h : ℕ) {g : ℝ} (hγ : 0 ≤ g * (1 / 5 
     calc _ ≤ g * (1 / 5 : ℝ) ^ (N - h) * ((dT q q' : ℝ) + dT q' x₁) := mul_le_mul_of_nonneg_left h2 hγ
       _ = _ := by ring
 
-theorem dat_zero (p : Par M N) {h : ℕ} (hh : h ≤ N) : (⟨0, 0, 0⟩ : FF M N).dat h p.x₀ = 0 ∧ (⟨0, 0, 0⟩ : FF M N).dat' h p.x₀ = 0 := by
+theorem dat_zero [LamR] (p : Par M N) {h : ℕ} (hh : h ≤ N) : (⟨0, 0, 0⟩ : FF M N).dat h p.x₀ = 0 ∧ (⟨0, 0, 0⟩ : FF M N).dat' h p.x₀ = 0 := by
   have := datEq p.δ p.Mc M N h hh p.K p.x₀ ⟨0, 0, 0⟩ 0 0 0 (crit_zero p.K hh p.x₀)
   exact ⟨this.1, this.2.1⟩
 
 theorem Qb_zero {h : ℕ} (hh : h ≤ N) : Qb N h (0 : Bf M N) = 0 := by rw [← QbL_apply hh, map_zero]
 
-theorem crit0 (p : Par M N) {h : ℕ} (hh : h ≤ N) : p.CritF h (⟨0, 0, 0⟩ : FF M N) := by
+theorem crit0 [LamR] (p : Par M N) {h : ℕ} (hh : h ≤ N) : p.CritF h (⟨0, 0, 0⟩ : FF M N) := by
   have := crit_zero p.K hh p.x₀
   unfold Par.CritF
   rw [(dat_zero p hh).1, (dat_zero p hh).2]
   show Crit p.K h p.x₀ _ 0 0 (Qb N h (0 : Bf M N))
   rw [Qb_zero hh]; exact this
 
-theorem decay1 {g : ℝ} {k : MinC} (hg : 0 < g) (p : Par M N) (hc₀ : p.c₀ = k.c₀) (f1 : MinF1 p.δ p.Mc g k) {h : ℕ} (hd : 2 * k.M₁ ∣ M) (hh : h < N)
+theorem decay1 [LamR] {g : ℝ} {k : MinC} (hg : 0 < g) (p : Par M N) (hc₀ : p.c₀ = k.c₀) (f1 : MinF1 p.δ p.Mc g k) {h : ℕ} (hd : 2 * k.M₁ ∣ M) (hh : h < N)
     (he : 0 < p.e₀) (hx0 : 0 ≤ p.x₀) (hx : p.x₀ * 5 ^ (N - (h + 1)) ≤ k.c₂) (u : Lb (side M h)) (x₁ : Si (side M N)) (hx₁ : prj N (h + 1) x₁ = cbL u)
     (V : Si (side M N) → ℝ) (hV : V = fun x => 12 * k.Cm * Real.exp (10 * g) * p.ep h * Real.exp (-(g * (1 / 5 : ℝ) ^ (N - (h + 1)) * (dT x x₁ : ℝ)))) :
     ∃ ρ₁ : ℝ, 0 < ρ₁ ∧ ∀ r : ℂ, 0 < ‖r‖ → ‖r‖ < ρ₁ → ∀ F : FF M N, F = p.dsp h ⟨0, 0, 0⟩ (fun v => r * (Pi.single u 1 : Lb (side M h) → ℂ) v) →
@@ -1565,7 +1565,7 @@ structure Dec (h : ℕ) (C g ε : ℝ) (φ φ' : Sc M N) (β : Bf M N) (u : Lb (
 theorem dif_zero_eq (φ : Sc M N) (b : Bo (side M N)) : dif (0 : Bf M N) φ b = gr φ b := by
   simp [dif, gr]
 
-theorem decay2 {g : ℝ} {k : MinC} (hg : 0 < g) (p : Par M N) (hc₀ : p.c₀ = k.c₀) (f1 : MinF1 p.δ p.Mc g k) {h : ℕ} (hd : 2 * k.M₁ ∣ M) (hh : h < N)
+theorem decay2 [LamR] {g : ℝ} {k : MinC} (hg : 0 < g) (p : Par M N) (hc₀ : p.c₀ = k.c₀) (f1 : MinF1 p.δ p.Mc g k) {h : ℕ} (hd : 2 * k.M₁ ∣ M) (hh : h < N)
     (he : 0 < p.e₀) (hx0 : 0 ≤ p.x₀) (hx : p.x₀ * 5 ^ (N - (h + 1)) ≤ k.c₂) (u : Lb (side M h)) {φ φ' : Sc M N} {β : Bf M N}
     (hCv : Cv (fun r => p.dsp h ⟨0, 0, 0⟩ (fun v => r * (Pi.single u 1 : Lb (side M h) → ℂ) v)) φ φ' β) : Dec h (12 * k.Cm * Real.exp (11 * g)) g (p.ep h) φ φ' β u := by
   obtain ⟨x₁, hx₁⟩ := prj_surj (M := M) (N := N) (h + 1) hh (cbL u)
@@ -1634,7 +1634,7 @@ theorem extB_im {n : ℕ} [NeZero n] (y : frB n → ℂ) (hy : ∀ c, (y c).im =
   rw [h6, Complex.im_ofReal_mul, h5]; simp
 
 /-- for small real labels the displaced configurations around zero are real. -/
-theorem dsp_real {g : ℝ} {k : MinC} (hg : 0 < g) (p : Par M N) (hc₀ : p.c₀ = k.c₀) (f1 : MinF1 p.δ p.Mc g k) {h : ℕ} (hd : 2 * k.M₁ ∣ M) (hh : h < N)
+theorem dsp_real [LamR] {g : ℝ} {k : MinC} (hg : 0 < g) (p : Par M N) (hc₀ : p.c₀ = k.c₀) (f1 : MinF1 p.δ p.Mc g k) {h : ℕ} (hd : 2 * k.M₁ ∣ M) (hh : h < N)
     (he : 0 < p.e₀) (hx0 : 0 ≤ p.x₀) (hx : p.x₀ * 5 ^ (N - (h + 1)) ≤ k.c₂) :
     ∃ ρ : ℝ, 0 < ρ ∧ ∀ y : Lb (side M h) → ℂ, (∀ v, (y v).im = 0) → ‖y‖ < ρ → (p.dsp h ⟨0, 0, 0⟩ y).Real := by
   have hε := ep_pos p h he
@@ -1738,16 +1738,16 @@ theorem phs_zero {h : ℕ} (hh : h < N) (x : Si (side M (h + 1))) : phs N h (0 :
   simpa using h2
 
 /-- the quadratic form at the zero configuration. -/
-def Qf (h : ℕ) (x₀ : ℝ) (φ φ' : Sc M N) (β : Bf M N) (z z' : Sc M (h + 1)) : ℂ :=
-  1 / 2 * ∑ b, gr φ b * gr φ' b + -((x₀ : ℂ) ^ 2 / 4) * ∑ x, φ x * φ' x + 1 / 2 * ∑ p, cur β p * cur β p +
+def Qf [LamR] (h : ℕ) (x₀ : ℝ) (φ φ' : Sc M N) (β : Bf M N) (z z' : Sc M (h + 1)) : ℂ :=
+  1 / 2 * ∑ b, gr φ b * gr φ' b + -(2 * lamR * (x₀ : ℂ) ^ 2) * ∑ x, φ x * φ' x + 1 / 2 * ∑ p, cur β p * cur β p +
     (pin (N - (h + 1)) / 2 * 5 ^ (N - (h + 1)) : ℝ) * ∑ y, (z y - Mn N (h + 1) φ y) * (z' y - Mn N (h + 1) φ' y) + 5 ^ (N - h) * ∑ q, mn (n := side M h) z q * mn (n := side M h) z' q
 
 /-- the exponent of the step along a curve that starts at the zero configuration. -/
-def Er (h : ℕ) (x₀ : ℝ) (G : ℂ → FF M N) (z z' : Sc M (h + 1)) (r : ℂ) : ℂ :=
+def Er [LamR] (h : ℕ) (x₀ : ℝ) (G : ℂ → FF M N) (z z' : Sc M (h + 1)) (r : ℂ) : ℂ :=
   ∑ x, enD x₀ (G r) x + (pin (N - (h + 1)) / 2 * 5 ^ (N - (h + 1)) : ℝ) * ∑ x, (r * z x - mea N (h + 1) (G r).α (G r).ψ x) * (r * z' x - mea N (h + 1) (-(G r).α) (G r).ψ' x) +
     ∑ q, kerE N h 0 (fun x => r * z x) (fun x => r * z' x) 0 0 q
 
-theorem quad_lim {h : ℕ} (hh : h < N) (x₀ : ℝ) {G : ℂ → FF M N} {φ φ' : Sc M N} {β : Bf M N} (H : Cv G φ φ' β) (hG0 : G 0 = ⟨0, 0, 0⟩) (z z' : Sc M (h + 1)) :
+theorem quad_lim [LamR] {h : ℕ} (hh : h < N) (x₀ : ℝ) {G : ℂ → FF M N} {φ φ' : Sc M N} {β : Bf M N} (H : Cv G φ φ' β) (hG0 : G 0 = ⟨0, 0, 0⟩) (z z' : Sc M (h + 1)) :
     T2 (fun r => Er h x₀ G z z' r - Er h x₀ G z z' 0) (Qf h x₀ φ φ' β z z') := by
   have p0 : (G 0).ψ = 0 := by rw [hG0]
   have p0' : (G 0).ψ' = 0 := by rw [hG0]
@@ -1761,9 +1761,9 @@ theorem quad_lim {h : ℕ} (hh : h < N) (x₀ : ℝ) {G : ℂ → FF M N} {φ φ
     simp [dif, gr]
   have w0 : ∀ x, HasDerivAt (fun r => (G r).ψ x * (G r).ψ' x) 0 0 := fun x => by
     exact ((H.ψ x).mul (H.ψ' x)).congr_deriv (by rw [p0, p0']; simp)
-  have t2 : T2 (fun r => 1 / 8 * ∑ x, ((G r).ψ x * (G r).ψ' x) * ((G r).ψ x * (G r).ψ' x)) (1 / 8 * ∑ _x : Si (side M N), 0 * 0) :=
+  have t2 : T2 (fun r => lamR * ∑ x, ((G r).ψ x * (G r).ψ' x) * ((G r).ψ x * (G r).ψ' x)) (lamR * ∑ _x : Si (side M N), 0 * 0) :=
     T2.const_mul _ (T2.sum fun x _ => T2.mul (w0 x) (w0 x) (by rw [p0]; simp) (by rw [p0]; simp))
-  have t3 : T2 (fun r => -((x₀ : ℂ) ^ 2 / 4) * ∑ x, (G r).ψ x * (G r).ψ' x) (-((x₀ : ℂ) ^ 2 / 4) * ∑ x, φ x * φ' x) :=
+  have t3 : T2 (fun r => -(2 * lamR * (x₀ : ℂ) ^ 2) * ∑ x, (G r).ψ x * (G r).ψ' x) (-(2 * lamR * (x₀ : ℂ) ^ 2) * ∑ x, φ x * φ' x) :=
     T2.const_mul _ (T2.sum fun x _ => T2.mul (H.ψ x) (H.ψ' x) (by rw [p0]; simp) (by rw [p0']; simp))
   have t4 : T2 (fun r => 1 / 2 * ∑ q, cur (G r).α q * cur (G r).α q) (1 / 2 * ∑ q, cur β q * cur β q) :=
     T2.const_mul _ (T2.sum fun q _ => T2.mul (H.cur q) (H.cur q) (by rw [a0]; simp [cur]) (by rw [a0]; simp [cur]))
@@ -1790,8 +1790,8 @@ theorem quad_lim {h : ℕ} (hh : h < N) (x₀ : ℝ) {G : ℂ → FF M N} {φ φ
       rw [sum_congr rfl fun t _ => this t, ← mul_sum, Pi.zero_apply]; ring
     unfold kerE
     rw [neg_zero, h1, h1]; ring
-  have he : ∀ r, ∑ x, enD x₀ (G r) x = 1 / 2 * ∑ b, dif (G r).α (G r).ψ b * dif (-(G r).α) (G r).ψ' b + -((x₀ : ℂ) ^ 2 / 4) * ∑ x, (G r).ψ x * (G r).ψ' x +
-      1 / 2 * ∑ q, cur (G r).α q * cur (G r).α q + 1 / 8 * ∑ x, ((G r).ψ x * (G r).ψ' x) * ((G r).ψ x * (G r).ψ' x) + ∑ _x : Si (side M N), 1 / 8 * (x₀ : ℂ) ^ 4 := by
+  have he : ∀ r, ∑ x, enD x₀ (G r) x = 1 / 2 * ∑ b, dif (G r).α (G r).ψ b * dif (-(G r).α) (G r).ψ' b + -(2 * lamR * (x₀ : ℂ) ^ 2) * ∑ x, (G r).ψ x * (G r).ψ' x +
+      1 / 2 * ∑ q, cur (G r).α q * cur (G r).α q + lamR * ∑ x, ((G r).ψ x * (G r).ψ' x) * ((G r).ψ x * (G r).ψ' x) + ∑ _x : Si (side M N), lamR * (x₀ : ℂ) ^ 4 := by
     intro r
     have k1 : ∑ q, cur (G r).α q * cur (G r).α q = ∑ x : Si (side M N), ∑ q ∈ univ.filter (fun q : Pl (side M N) => q.1 = x), cur (G r).α q ^ 2 := by
       rw [sum_fiberwise univ (fun q : Pl (side M N) => q.1) fun q => cur (G r).α q ^ 2]
@@ -1804,11 +1804,11 @@ theorem quad_lim {h : ℕ} (hh : h < N) (x₀ : ℝ) {G : ℂ → FF M N} {φ φ
     simp only [mul_sum]
     ring
   have hf : ∀ r, Er h x₀ G z z' r - Er h x₀ G z z' 0 =
-      1 / 2 * ∑ b, dif (G r).α (G r).ψ b * dif (-(G r).α) (G r).ψ' b + -((x₀ : ℂ) ^ 2 / 4) * ∑ x, (G r).ψ x * (G r).ψ' x + 1 / 2 * ∑ q, cur (G r).α q * cur (G r).α q +
+      1 / 2 * ∑ b, dif (G r).α (G r).ψ b * dif (-(G r).α) (G r).ψ' b + -(2 * lamR * (x₀ : ℂ) ^ 2) * ∑ x, (G r).ψ x * (G r).ψ' x + 1 / 2 * ∑ q, cur (G r).α q * cur (G r).α q +
       ((pin (N - (h + 1)) / 2 * 5 ^ (N - (h + 1)) : ℝ) : ℂ) * ∑ x, (r * z x - mea N (h + 1) (G r).α (G r).ψ x) * (r * z' x - mea N (h + 1) (-(G r).α) (G r).ψ' x) +
-      (5 : ℂ) ^ (N - h) * ∑ q, (r * mn (n := side M h) z q) * (r * mn (n := side M h) z' q) + 1 / 8 * ∑ x, ((G r).ψ x * (G r).ψ' x) * ((G r).ψ x * (G r).ψ' x) := by
+      (5 : ℂ) ^ (N - h) * ∑ q, (r * mn (n := side M h) z q) * (r * mn (n := side M h) z' q) + lamR * ∑ x, ((G r).ψ x * (G r).ψ' x) * ((G r).ψ x * (G r).ψ' x) := by
     intro r
-    have z0 : Er h x₀ G z z' 0 = ∑ _x : Si (side M N), 1 / 8 * (x₀ : ℂ) ^ 4 := by
+    have z0 : Er h x₀ G z z' 0 = ∑ _x : Si (side M N), lamR * (x₀ : ℂ) ^ 4 := by
       unfold Er
       rw [he, sum_congr rfl fun q _ => hk 0 q]
       simp only [p0, p0', a0]
@@ -2078,15 +2078,15 @@ theorem XX5 (q : Si (side M h)) (y : Lb (side M h) → ℂ) : XX h L Lα D (Sum.
   rw [LinearMap.smul_apply, LinearMap.sum_apply, smul_eq_mul]; rfl
 
 /-- the coefficients. -/
-def cc (M N h : ℕ) (e₀ x₀ : ℝ) : Jx M N h → ℝ :=
-  Sum.elim (fun _ => (e₀ ^ 2)⁻¹ * (1 / 2)) (Sum.elim (fun _ => -((e₀ ^ 2)⁻¹ * (x₀ ^ 2 / 4))) (Sum.elim (fun _ => (e₀ ^ 2)⁻¹ * (1 / 2)) (Sum.elim (fun _ => (e₀ ^ 2)⁻¹ * (pin (N - (h + 1)) / 2 * 5 ^ (N - (h + 1))))
+def cc [LamR] (M N h : ℕ) (e₀ x₀ : ℝ) : Jx M N h → ℝ :=
+  Sum.elim (fun _ => (e₀ ^ 2)⁻¹ * (1 / 2)) (Sum.elim (fun _ => -((e₀ ^ 2)⁻¹ * (2 * lamR * x₀ ^ 2))) (Sum.elim (fun _ => (e₀ ^ 2)⁻¹ * (1 / 2)) (Sum.elim (fun _ => (e₀ ^ 2)⁻¹ * (pin (N - (h + 1)) / 2 * 5 ^ (N - (h + 1))))
     (fun _ => (e₀ ^ 2)⁻¹ * 5 ^ (N - h)))))
 
 theorem sumJ {E : Type} [AddCommMonoid E] (f : Jx M N h → E) : ∑ j, f j = ∑ b, f (Sum.inl b) + (∑ x, f (Sum.inr (Sum.inl x)) + (∑ q, f (Sum.inr (Sum.inr (Sum.inl q))) +
     (∑ y, f (Sum.inr (Sum.inr (Sum.inr (Sum.inl y)))) + ∑ q, f (Sum.inr (Sum.inr (Sum.inr (Sum.inr q))))))) := by
   simp only [Fintype.sum_sum_type]
 
-theorem Qf_eq (hh : h < N) (e₀ x₀ : ℝ) (L' : Si (side M N) → ((Lb (side M h) → ℂ) →ₗ[ℂ] ℂ)) (D' : Si (side M (h + 1)) → ((Lb (side M h) → ℂ) →ₗ[ℂ] ℂ)) (y : Lb (side M h) → ℂ) :
+theorem Qf_eq [LamR] (hh : h < N) (e₀ x₀ : ℝ) (L' : Si (side M N) → ((Lb (side M h) → ℂ) →ₗ[ℂ] ℂ)) (D' : Si (side M (h + 1)) → ((Lb (side M h) → ℂ) →ₗ[ℂ] ℂ)) (y : Lb (side M h) → ℂ) :
     ∑ j, (cc M N h e₀ x₀ j : ℂ) * (XX h L Lα D j y * XX h L' Lα D' j y) =
       ((e₀ ^ 2)⁻¹ : ℝ) * Qf h x₀ (fun x => L x y) (fun x => L' x y) (fun b => Lα b y) (fun x => D x y) (fun x => D' x y) := by
   rw [sumJ]
@@ -2103,7 +2103,7 @@ variable {C g ε e₀ x₀ : ℝ}
 /-- the constant of the entries. -/
 def Wc (C g : ℝ) : ℝ := 2 * ((3 / 2 * C ^ 2 + C ^ 2 / 4 + 6 * C ^ 2 + (6 + C) ^ 2 + 180 * Real.exp (8 * g)) * ToP.Ssh (g / 2))
 
-theorem entry (hh : h < N) (hg : 0 < g) (hC : 0 ≤ C) (he : 0 < e₀) (hε : 0 < ε) (hε2 : ε ^ 2 = e₀ ^ 2 * (1 / 5 : ℝ) ^ (N - (h + 1))) (hx0 : 0 ≤ x₀) (hx : x₀ * 5 ^ (N - (h + 1)) ≤ 1)
+theorem entry [LamR] (hh : h < N) (hg : 0 < g) (hC : 0 ≤ C) (he : 0 < e₀) (hε : 0 < ε) (hε2 : ε ^ 2 = e₀ ^ 2 * (1 / 5 : ℝ) ^ (N - (h + 1))) (hx0 : 0 ≤ x₀) (hx : lamHi * (x₀ * 5 ^ (N - (h + 1))) ≤ 1)
     (L' : Si (side M N) → ((Lb (side M h) → ℂ) →ₗ[ℂ] ℂ)) (hD : ∀ x, D x = dZ (n := side M h) ε x)
     (hdec : ∀ u : Lb (side M h), Dec h C g ε (fun x => L x (Pi.single u 1)) (fun x => L' x (Pi.single u 1)) (fun b => Lα b (Pi.single u 1)) u) (u u' : Lb (side M h)) :
     2 * ∑ j, |cc M N h e₀ x₀ j| * (‖XX h L Lα D j (Pi.single u 1)‖ * ‖XX h L Lα D j (Pi.single u' 1)‖) ≤ Wc C g * Real.exp (-(g / 2) * (dT (cbL u) (cbL u') : ℝ)) := by
@@ -2158,22 +2158,25 @@ theorem entry (hh : h < N) (hg : 0 < g) (hC : 0 ≤ C) (he : 0 < e₀) (hε : 0 
     · obtain ⟨κ', hκ'⟩ : ∃ κ', κ = κ' + 1 := ⟨κ - 1, by omega⟩
       rw [hκ']; have := pin_ge κ'; exact ⟨by linarith [this.1], this.2⟩
   simp only [XX1, XX2, XX3, XX4 _ _ _ hh, XX5, cc, Sum.elim_inl, Sum.elim_inr, ← mul_sum]
-  rw [hNh, abs_neg, abs_of_nonneg (by positivity : 0 ≤ (e₀ ^ 2)⁻¹ * (1 / 2)), abs_of_nonneg (by positivity : 0 ≤ (e₀ ^ 2)⁻¹ * (x₀ ^ 2 / 4)),
+  rw [hNh, abs_neg, abs_of_nonneg (by positivity : 0 ≤ (e₀ ^ 2)⁻¹ * (1 / 2)), abs_of_nonneg (by positivity : 0 ≤ (e₀ ^ 2)⁻¹ * (2 * lamR * x₀ ^ 2)),
     abs_of_nonneg (by have := hp0.1; positivity : 0 ≤ (e₀ ^ 2)⁻¹ * (pin κ / 2 * f)), abs_of_nonneg (by positivity : 0 ≤ (e₀ ^ 2)⁻¹ * 5 ^ (κ + 1))]
   have r1 := mul_le_mul_of_nonneg_left s1 (by positivity : 0 ≤ (e₀ ^ 2)⁻¹ * (1 / 2))
-  have r2 := mul_le_mul_of_nonneg_left s2 (by positivity : 0 ≤ (e₀ ^ 2)⁻¹ * (x₀ ^ 2 / 4))
+  have r2 := mul_le_mul_of_nonneg_left s2 (by positivity : 0 ≤ (e₀ ^ 2)⁻¹ * (2 * lamR * x₀ ^ 2))
   have r3 := mul_le_mul_of_nonneg_left s3 (by positivity : 0 ≤ (e₀ ^ 2)⁻¹ * (1 / 2))
   have r4 := mul_le_mul_of_nonneg_left s4 (by have := hp0.1; positivity : 0 ≤ (e₀ ^ 2)⁻¹ * (pin κ / 2 * f))
   have r5 := mul_le_mul_of_nonneg_left s5 (by positivity : 0 ≤ (e₀ ^ 2)⁻¹ * (5 : ℝ) ^ (κ + 1))
   have q1 : (e₀ ^ 2)⁻¹ * (1 / 2) * ((C * ε * t) ^ 2 * ((125 ^ κ * 3 : ℕ) : ℝ) * S * X) = 3 / 2 * C ^ 2 * S * X := by
     rw [Nat.cast_mul, f3]; push_cast
     linear_combination (3 / 2 * C ^ 2 * S * X * t ^ 2 * f ^ 3) * hE + (3 / 2 * C ^ 2 * S * X) * htf3
-  have q2 : (e₀ ^ 2)⁻¹ * (x₀ ^ 2 / 4) * ((C * ε) ^ 2 * ((125 ^ κ : ℕ) : ℝ) * S * X) ≤ C ^ 2 / 4 * S * X := by
+  have q2 : (e₀ ^ 2)⁻¹ * (2 * lamR * x₀ ^ 2) * ((C * ε) ^ 2 * ((125 ^ κ : ℕ) : ℝ) * S * X) ≤ C ^ 2 / 4 * S * X := by
     rw [f3]
-    have e1 : (e₀ ^ 2)⁻¹ * (x₀ ^ 2 / 4) * ((C * ε) ^ 2 * f ^ 3 * S * X) = (C ^ 2 / 4 * S * X) * (x₀ * f) ^ 2 := by
-      linear_combination (x₀ ^ 2 / 4 * C ^ 2 * f ^ 3 * S * X) * hE + (x₀ ^ 2 / 4 * C ^ 2 * f ^ 2 * S * X) * htf
+    have e1 : (e₀ ^ 2)⁻¹ * (2 * lamR * x₀ ^ 2) * ((C * ε) ^ 2 * f ^ 3 * S * X) = (C ^ 2 / 4 * S * X) * (8 * lamR * (x₀ * f) ^ 2) := by
+      linear_combination (2 * lamR * x₀ ^ 2 * C ^ 2 * f ^ 3 * S * X) * hE + (2 * lamR * x₀ ^ 2 * C ^ 2 * f ^ 2 * S * X) * htf
     rw [e1]
-    exact mul_le_of_le_one_right (by positivity) (pow_le_one₀ (by positivity) hx)
+    have a1 : 8 * lamR ≤ lamHi ^ 2 := le_lamHi.trans (by nlinarith [one_le_lamHi])
+    have a2 : (lamHi * (x₀ * f)) ^ 2 ≤ 1 := pow_le_one₀ (by positivity) hx
+    have a3 := mul_le_mul_of_nonneg_right a1 (sq_nonneg (x₀ * f))
+    exact mul_le_of_le_one_right (by positivity) (a3.trans (by rw [← mul_pow]; exact a2))
   have q3 : (e₀ ^ 2)⁻¹ * (1 / 2) * ((2 * C * ε * t) ^ 2 * ((125 ^ κ * 3 : ℕ) : ℝ) * S * X) = 6 * C ^ 2 * S * X := by
     rw [Nat.cast_mul, f3]; push_cast
     linear_combination (6 * C ^ 2 * S * X * t ^ 2 * f ^ 3) * hE + (6 * C ^ 2 * S * X) * htf3
@@ -2197,7 +2200,7 @@ end entries
 
 /-! ## the floor -/
 
-theorem floorQ (hh : h < N) {e₀ x₀ ε cf : ℝ} (he : 0 < e₀) (hε : 0 < ε) (hε2 : ε ^ 2 = e₀ ^ 2 * (1 / 5 : ℝ) ^ (N - (h + 1))) (hx0 : 0 ≤ x₀) (hx : x₀ * 5 ^ (N - (h + 1)) ≤ 1 / 20000) (hcf : 0 < cf)
+theorem floorQ [LamR] (hh : h < N) {e₀ x₀ ε cf : ℝ} (he : 0 < e₀) (hε : 0 < ε) (hε2 : ε ^ 2 = e₀ ^ 2 * (1 / 5 : ℝ) ^ (N - (h + 1))) (hx0 : 0 ≤ x₀) (hx : lamHi * (x₀ * 5 ^ (N - (h + 1))) ≤ 1 / 20000) (hcf : 0 < cf)
     (hcf2 : ∀ (n : ℕ) [NeZero n] (A : Bo (5 * n) → ℂ), qbar A = 0 → (∀ b ∈ treeB n, A b = 0) → cf * ∑ b, ‖A b‖ ^ 2 ≤ ∑ q, ‖cur A q‖ ^ 2) (hD : ∀ x, D x = dZ (n := side M h) ε x) (y : Lb (side M h) → ℝ)
     (hQ : Qb N (h + 1) (fun b => Lα b fun u => (y u : ℂ)) = fun b => dsB (n := side M h) ε (fun u => (y u : ℂ)) b)
     (htop : h + 1 = N → ∀ x : Si (side M N), L x (fun u => (y u : ℂ)) = dsZ (n := side M h) ε (fun u => (y u : ℂ)) (prj N (h + 1) x)) :
@@ -2212,11 +2215,15 @@ theorem floorQ (hh : h < N) {e₀ x₀ ε cf : ℝ} (he : 0 < e₀) (hε : 0 < �
   have hEi : 0 < (e₀ ^ 2)⁻¹ := by positivity
   have hE : (e₀ ^ 2)⁻¹ * ε ^ 2 = t := by rw [hε2, ← mul_assoc, inv_mul_cancel₀ (by positivity), one_mul]
   -- the scalar part
-  have a1 := floorS hh x₀ hx0 hx (fun x => L x Y) (fun x => D x Y) (fun hN => by
+  have hr0 : 0 ≤ Real.sqrt (8 * lamR) := Real.sqrt_nonneg _
+  have hr1 : Real.sqrt (8 * lamR) ≤ lamHi := Real.sqrt_le_iff.2 ⟨lamHi_pos.le, le_lamHi.trans (by nlinarith [one_le_lamHi])⟩
+  have hr2 : (Real.sqrt (8 * lamR) * x₀) ^ 2 / 4 = 2 * lamR * x₀ ^ 2 := by rw [mul_pow, Real.sq_sqrt (by positivity)]; ring
+  have a1 := floorS hh (Real.sqrt (8 * lamR) * x₀) (mul_nonneg hr0 hx0) (by rw [mul_assoc]; exact (mul_le_mul_of_nonneg_right hr1 (by positivity)).trans hx) (fun x => L x Y) (fun x => D x Y) (fun hN => by
     subst hN
     rw [Mn_self]
     funext x
     rw [htop rfl x, prj_self, hD]; rfl)
+  rw [hr2] at a1
   -- the gauge part
   have a2 := EnG.cur_Qb_sum (fun b => Lα b Y) κ (h + 1) rfl hh
   rw [hQ] at a2
@@ -2340,7 +2347,7 @@ end VaP
 
 open VaP AlP in
 /-- **the vacuum form.** -/
-theorem vacForm : VacForm := by
+theorem vacForm [LamR] : VacForm := by
   intro δ Mc g k _ _ hg _ f1 f3 ho
   obtain ⟨cf, hcf, hcf2⟩ := curvFloor.2
   have hCm := k.Cm_le
@@ -2359,7 +2366,7 @@ theorem vacForm : VacForm := by
   have hx00 : p.x₀ * 5 ^ (N - (h + 1)) ≤ min k.c₂ (1 / 20000) :=
     le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by norm_num) (by omega)) hp.x_nonneg) hp.x_le
   have hx : p.x₀ * 5 ^ (N - (h + 1)) ≤ k.c₂ := hx00.trans (min_le_left _ _)
-  have hx' : p.x₀ * 5 ^ (N - (h + 1)) ≤ 1 / 20000 := hx00.trans (min_le_right _ _)
+  have hx' : lamHi * (p.x₀ * 5 ^ (N - (h + 1))) ≤ 1 / 20000 := by have := k.lam_le₂ hx; linarith
   have he := hp.e_pos
   have hε := ep_pos p h he
   have hε2 := ep_sq p h

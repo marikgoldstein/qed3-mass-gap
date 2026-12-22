@@ -34,6 +34,7 @@ noncomputable section
 
 open NewLeanP5 (cd dT)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC} {gM cs : ℝ}
 
 /-- near a held site of the subfamily the held sites of the family are those of the subfamily. -/
@@ -165,6 +166,7 @@ noncomputable section
 
 open NewLeanP5 (cd dT)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC} {gM : ℝ}
 
 /-- the constants of the base that are used here. -/
@@ -248,6 +250,7 @@ noncomputable section
 
 open NewLeanP5 (cd dT A0Var)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) {k : MinC} {gM : ℝ}
 
 /-- the sign of a real number as a phase. -/
@@ -438,6 +441,7 @@ noncomputable section
 
 open NewLeanP5 (cd dT A0Var own)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC} {gM : ℝ}
 
 /-- the numbers of the unit lattice that are used. `D₀` : the deviation of the scalars that satisfy OKz, `Bb` : the size of all data in units of `E₀`. -/
@@ -600,6 +604,7 @@ noncomputable section
 
 open NewLeanP5 (cd dT A0Var own)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC} {gM : ℝ} {δ₀ K PL Bb : ℝ}
 
 theorem arg_le (θ : ℝ) : |Complex.arg ((Circle.exp θ : Circle) : ℂ)| ≤ |θ| := by
@@ -756,6 +761,7 @@ noncomputable section
 
 open NewLeanP5 (cd dT A0Var own)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC} {gM : ℝ} {δ₀ K PL Bb cR : ℝ}
 
 /-- the numbers of the claim. -/
@@ -967,6 +973,7 @@ noncomputable section
 
 open NewLeanP5 (cd dT A0Var own)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ}
 
 theorem LL_one_le (hP : P.Good A K cR 1) : P.LL 1 ≤ P.LL 0 + 1 := by
@@ -1130,7 +1137,7 @@ end
 end StF
 
 /-- **L14 (start).** -/
-theorem startF : StartF := by
+theorem startF [LamR] : StartF := by
   intro δ Mc gM k hδ hMc hgM hgM1 hF1 hF3 hHol
   obtain ⟨cH, CH, ν₀, -, -, -, -, γ₁, hγ₁, G1⟩ := C3P.st_all δ Mc gM k hδ hMc hgM hgM1 hF1 hF3 hHol
   refine ⟨γ₁, hγ₁, fun A hA hAδ hAM hAg hAk hAγ => ?_⟩

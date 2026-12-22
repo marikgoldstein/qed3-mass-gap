@@ -23,7 +23,7 @@ variable {M N : ℕ} [NeZero M]
 /-! ## holomorphic dependence of the minimiser -/
 
 /-- **The minimiser depends holomorphically on its data**: if the data of a family of solutions with bounds `c₀/2` are holomorphic on an open set, so are the solutions. -/
-def MinHol (δ Mc : ℝ) (k : MinC) : Prop := ∀ (M N h : ℕ) [NeZero M], 2 * k.M₁ ∣ M → h ≤ N → ∀ (K : GKer M N δ Mc) (x₀ : ℝ), 0 ≤ x₀ → x₀ * 5 ^ (N - h) ≤ k.c₂ →
+def MinHol [LamR] (δ Mc : ℝ) (k : MinC) : Prop := ∀ (M N h : ℕ) [NeZero M], 2 * k.M₁ ∣ M → h ≤ N → ∀ (K : GKer M N δ Mc) (x₀ : ℝ), 0 ≤ x₀ → x₀ * 5 ^ (N - h) ≤ k.c₂ →
   ∀ (n : ℕ) (U : Set (Fin n → ℂ)) (F : (Fin n → ℂ) → FF M N) (ζ ζ' : (Fin n → ℂ) → Sc M h) (a : (Fin n → ℂ) → Bf M h), IsOpen U →
     (∀ z ∈ U, Crit K h x₀ (F z) (ζ z) (ζ' z) (a z) ∧ FBd N h (SysPt _) (fun _ => F z) (k.c₀ / 2)) →
     (∀ y, DifferentiableOn ℂ (fun z => ζ z y) U ∧ DifferentiableOn ℂ (fun z => ζ' z y) U) → (∀ b, DifferentiableOn ℂ (fun z => a z b) U) →
@@ -32,33 +32,33 @@ def MinHol (δ Mc : ℝ) (k : MinC) : Prop := ∀ (M N h : ℕ) [NeZero M], 2 * 
 /-! ## the data of a configuration, the energy -/
 
 /-- the solution of the critical equations with given data, in the ball `c₀` (`0` if there is none). -/
-def solv {δ Mc : ℝ} (K : GKer M N δ Mc) (h : ℕ) (x₀ c₀ : ℝ) (ζ ζ' : Sc M h) (a : Bf M h) : FF M N :=
+def solv [LamR] {δ Mc : ℝ} (K : GKer M N δ Mc) (h : ℕ) (x₀ c₀ : ℝ) (ζ ζ' : Sc M h) (a : Bf M h) : FF M N :=
   if hh : ∃ F : FF M N, Crit K h x₀ F ζ ζ' a ∧ FBd N h (SysPt _) (fun _ => F) c₀ then Classical.choose hh else ⟨0, 0, 0⟩
 
-/-- the scalar data of the height `h` of a configuration, read off from the scalar equation: the composed mean of `ψ + (25^κ/a_κ) (-Δ_α ψ + (1/2)(ψ'ψ - x₀²)ψ)`. For `h = N` it is `ψ`. -/
-def dat (N h : ℕ) (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) : Sc M h :=
-  mea N h α fun x => ψ x + ((25 : ℝ) ^ (N - h) / pin (N - h) : ℝ) * (lapA α ψ x + 1 / 2 * (ψ' x * ψ x - (x₀ : ℂ) ^ 2) * ψ x)
-def FF.dat (F : FF M N) (h : ℕ) (x₀ : ℝ) : Sc M h := PaperLean.dat N h x₀ F.α F.ψ F.ψ'
-def FF.dat' (F : FF M N) (h : ℕ) (x₀ : ℝ) : Sc M h := PaperLean.dat N h x₀ (-F.α) F.ψ' F.ψ
+/-- the scalar data of the height `h` of a configuration, read off from the scalar equation: the composed mean of `ψ + (25^κ/a_κ) (-Δ_α ψ + 4 lamR (ψ'ψ - x₀²)ψ)`. For `h = N` it is `ψ`. -/
+def dat [LamR] (N h : ℕ) (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) : Sc M h :=
+  mea N h α fun x => ψ x + ((25 : ℝ) ^ (N - h) / pin (N - h) : ℝ) * (lapA α ψ x + 4 * lamR * (ψ' x * ψ x - (x₀ : ℂ) ^ 2) * ψ x)
+def FF.dat [LamR] (F : FF M N) (h : ℕ) (x₀ : ℝ) : Sc M h := PaperLean.dat N h x₀ F.α F.ψ F.ψ'
+def FF.dat' [LamR] (F : FF M N) (h : ℕ) (x₀ : ℝ) : Sc M h := PaperLean.dat N h x₀ (-F.α) F.ψ' F.ψ
 
 /-- the energy density at a fine site: kinetic energy and curvature energy of the bonds and plaquettes that start there, and the potential. -/
-def enD (x₀ : ℝ) (F : FF M N) (x : Si (side M N)) : ℂ :=
-  1 / 2 * ∑ μ : Fin 3, dif F.α F.ψ (x, μ) * dif (-F.α) F.ψ' (x, μ) + 1 / 8 * (F.ψ' x * F.ψ x - (x₀ : ℂ) ^ 2) ^ 2 + 1 / 2 * ∑ p ∈ univ.filter (fun p : Pl (side M N) => p.1 = x), cur F.α p ^ 2
+def enD [LamR] (x₀ : ℝ) (F : FF M N) (x : Si (side M N)) : ℂ :=
+  1 / 2 * ∑ μ : Fin 3, dif F.α F.ψ (x, μ) * dif (-F.α) F.ψ' (x, μ) + lamR * (F.ψ' x * F.ψ x - (x₀ : ℂ) ^ 2) ^ 2 + 1 / 2 * ∑ p ∈ univ.filter (fun p : Pl (side M N) => p.1 = x), cur F.α p ^ 2
 
 /-- the exponent of the kernel of the step from the height `i+1` to the height `i`, at the site `y`, for the data `ζ` of the height `i` and `ζ₁` of the height `i+1`. -/
 def kerE (N i : ℕ) (α : Bf M N) (ζ₁ ζ₁' : Sc M (i + 1)) (ζ ζ' : Sc M i) (y : Si (side M i)) : ℂ := (5 : ℂ) ^ (N - i) * (rsd N i α ζ₁ ζ y * rsd N i (-α) ζ₁' ζ' y)
 
 /-- **the local energy** of the height `h` at the cube `q` (times `e₀²`): the finest action over the fine sites under `q`, and the exponents of the kernels of all steps above the height `h` at the sites under `q`. -/
-def mE (h : ℕ) (x₀ : ℝ) (F : FF M N) (q : Si (side M h)) : ℂ :=
+def mE [LamR] (h : ℕ) (x₀ : ℝ) (F : FF M N) (q : Si (side M h)) : ℂ :=
   ∑ x ∈ univ.filter (fun x : Si (side M N) => prj N h x = q), enD x₀ F x +
     ∑ i ∈ Ico h N, ∑ y ∈ univ.filter (fun y : Si (side M i) => prj i h y = q), kerE N i F.α (F.dat (i + 1) x₀) (F.dat' (i + 1) x₀) (F.dat i x₀) (F.dat' i x₀) y
 
 /-- the energy of the height `h` is the energy of the height `h+1` and the exponent of one kernel. -/
-def EngRec : Prop := ∀ (M N h : ℕ) [NeZero M], h < N → ∀ (x₀ : ℝ) (F : FF M N) (q : Si (side M h)),
+def EngRec [LamR] : Prop := ∀ (M N h : ℕ) [NeZero M], h < N → ∀ (x₀ : ℝ) (F : FF M N) (q : Si (side M h)),
   mE h x₀ F q = ∑ t : Offs, mE (h + 1) x₀ F (pt (n := side M h) q t) + kerE N h F.α (F.dat (h + 1) x₀) (F.dat' (h + 1) x₀) (F.dat h x₀) (F.dat' h x₀) q
 
 /-- the data of a critical configuration are its data, at all finer heights too. -/
-def DatEq : Prop := ∀ (δ Mc : ℝ) (M N h : ℕ) [NeZero M], h ≤ N → ∀ (K : GKer M N δ Mc) (x₀ : ℝ) (F : FF M N) (ζ ζ' : Sc M h) (a : Bf M h), Crit K h x₀ F ζ ζ' a →
+def DatEq [LamR] : Prop := ∀ (δ Mc : ℝ) (M N h : ℕ) [NeZero M], h ≤ N → ∀ (K : GKer M N δ Mc) (x₀ : ℝ) (F : FF M N) (ζ ζ' : Sc M h) (a : Bf M h), Crit K h x₀ F ζ ζ' a →
   F.dat h x₀ = ζ ∧ F.dat' h x₀ = ζ' ∧ ∀ i, h ≤ i → i ≤ N → Crit K i x₀ F (F.dat i x₀) (F.dat' i x₀) (Qb N i F.α)
 
 /-! ## the coordinates of the fluctuations of one step -/
@@ -116,12 +116,12 @@ variable (p : Par M N)
 def Par.ep (h : ℕ) : ℝ := p.e₀ * (Real.sqrt 5)⁻¹ ^ (N - (h + 1))
 
 /-- the critical configuration of the height `h+1` whose data are those of `F`, displaced by the labels `y`. -/
-def Par.dsp (h : ℕ) (F : FF M N) (y : Lb (side M h) → ℂ) : FF M N :=
+def Par.dsp [LamR] (h : ℕ) (F : FF M N) (y : Lb (side M h) → ℂ) : FF M N :=
   solv p.K (h + 1) p.x₀ p.c₀ (fun x => F.dat (h + 1) p.x₀ x + dsZ (n := side M h) (p.ep h) y x) (fun x => F.dat' (h + 1) p.x₀ x + dsZ' (n := side M h) (p.ep h) y x)
     (fun b => Qb N (h + 1) F.α b + dsB (n := side M h) (p.ep h) y b)
 
 /-- the exponent of the step at the displacement `y` around `F`, for interactions `W` of the height `h+1`: energy, kernel of the step, interactions. -/
-def Par.actS (h : ℕ) (W : Si (side M (h + 1)) → FF M N → ℂ) (F : FF M N) (y : Lb (side M h) → ℂ) : ℂ :=
+def Par.actS [LamR] (h : ℕ) (W : Si (side M (h + 1)) → FF M N → ℂ) (F : FF M N) (y : Lb (side M h) → ℂ) : ℂ :=
   ((p.e₀ ^ 2)⁻¹ : ℝ) * (∑ q, mE (h + 1) p.x₀ (p.dsp h F y) q + ∑ q, kerE N h F.α ((p.dsp h F y).dat (h + 1) p.x₀) ((p.dsp h F y).dat' (h + 1) p.x₀) (F.dat h p.x₀) (F.dat' h p.x₀) q) + ∑ q, W q (p.dsp h F y)
 
 /-- the window of a site: the scalar displacement and the free bonds that start there. -/
@@ -129,7 +129,7 @@ def Par.win (h : ℕ) (x : Si (side M (h + 1))) (y : Lb (side M h) → ℝ) : �
   p.chi h (Real.sqrt (y (Sum.inl (x, 0)) ^ 2 + y (Sum.inl (x, 1)) ^ 2)) * ∏ b : frB (side M h), if b.1.1 = x then p.chi h |y (Sum.inr b)| else 1
 
 /-- the integrand of the step around `F`, normalised at `y = 0`. -/
-def Par.wgF (h : ℕ) (W : Si (side M (h + 1)) → FF M N → ℂ) (F : FF M N) (y : Lb (side M h) → ℝ) : ℂ :=
+def Par.wgF [LamR] (h : ℕ) (W : Si (side M (h + 1)) → FF M N → ℂ) (F : FF M N) (y : Lb (side M h) → ℝ) : ℂ :=
   ((∏ x, p.win h x y : ℝ) : ℂ) * Complex.exp (-(p.actS h W F (fun u => (y u : ℂ)) - p.actS h W F 0))
 
 /-- the density of an integrand at a cube, by the mass formula (`SDat.dens` as a function of the integrand). -/

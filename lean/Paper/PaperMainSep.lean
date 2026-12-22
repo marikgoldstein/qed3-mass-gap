@@ -19,16 +19,16 @@ set_option autoImplicit false
 namespace PaperLean
 
 /-- **the lattice bound**: the fourth cumulant of the averaged curvature of a unit plaquette is at least `E₀² / Ct`, uniformly in the lattice spacing and the torus. -/
-theorem kapX0V : KapX0V :=
+theorem kapX0V [LamR] : KapX0V :=
   NGloc.kapX0V_of expEx (NGloc.cmpOf NGloc.schwarzLog NGloc.bulkW intSumU locThm convT formH thmCThm priceC)
     (NGloc.coreOf NGana.l3T NGana.l5T NGloc.hEntT formH convT NGloc.boxTail NGloc.boxIBP) NGloc.l7T NGloc.coupleT
 
 /-- **the main theorem**: the continuum limit exists, is reflection positive, has a mass gap, is not empty, and its truncated four-point function is
 positive at some four separated places. -/
-theorem mainThmSep (hS : LitScalar) (hG : LitGauge) : R6.GoalInt := R6.goalInt_of_kapV kapX0V hS hG
+theorem mainThmSep [LamR] (hS : LitScalar) (hG : LitGauge) : R6.GoalInt := R6.goalInt_of_kapV kapX0V hS hG
 
 /-- it contains `GoalNG`. -/
-theorem goalNG_of_goalInt (h : R6.GoalInt) : GoalNG :=
+theorem goalNG_of_goalInt [LamR] (h : R6.GoalInt) : GoalNG :=
   R6.goalWith_mono (Q := fun _ Z => R6.Kur Z ∧ R6.SepKur Z) (Q' := fun _ => NonGauss) (fun _ _ h => R6.nonGauss_of_kur h.1) h
 
 end PaperLean

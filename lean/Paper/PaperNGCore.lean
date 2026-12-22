@@ -17,7 +17,7 @@ E, F. `fam_avg` : for a family without components near `z` the density is, in th
    by at most `exp(-l²/2)` times a power of `l`); so nonnegative inner integrals give a nonnegative average. `sum_all` : the sum over the families; the others cost `l¹⁷ ν*(bad)`.
 N. the numbers (`Num`), in powers of `s = exp(-l/10)`, so that `E₀ = s¹⁰`, `E₀² √E₀ = s²⁵`.
 G, I, J, K. the vectors `v_z`, `y` cut to the inner half of the ball; the data of `inner_core` at a plaquette (`Hy`, `Hy.dat`, `Hy.tail`); `box_core`.
-L. the assembly. `Ct` is taken above `150/δ₀²`, then `l` above a function of `Ct`.
+L. the assembly. `Ct` is taken above `150/(lamLo δ₀²)`, then `l` above a function of `Ct`.
 `HEntT` is used for the rows of the form and for the change of the form by the weights; `Even M` is not used.
 -/
 
@@ -2304,8 +2304,8 @@ namespace NGcr
 /-! ## L. the assembly -/
 
 /-- a lemma of the form `TPre` for `Ct` large (after `δ₀`) and `l` large (after `Ct`). -/
-theorem raise2 {C C' : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h : TPre C)
-    (L : ℝ → ℝ) (hC : ∀ (A : RBase) (K cR Ct a b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g), 1 ≤ Ct → 1 / Ct ≤ P.p.xh 0 ^ 2 / 150 → 0 < P.p.eh 0 → L Ct ≤ P.LL 0 →
+theorem raise2 [LamR] {C C' : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h : TPre C)
+    (L : ℝ → ℝ) (hC : ∀ (A : RBase) (K cR Ct a b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g), 1 ≤ Ct → 1 / Ct ≤ lamLo * P.p.xh 0 ^ 2 / 150 → 0 < P.p.eh 0 → L Ct ≤ P.LL 0 →
       C A K cR Ct a b P → C' A K cR Ct a b P) : TPre C' := by
   intro δ Mc gM k hδ hMc h0 h1 F1 F3 hol
   obtain ⟨γ₁, a1, H₁⟩ := h δ Mc gM k hδ hMc h0 h1 F1 F3 hol
@@ -2317,9 +2317,9 @@ theorem raise2 {C C' : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [N
   obtain ⟨η₁, a4, H₁⟩ := H₁ cR hc hc'
   refine ⟨η₁, a4, fun δ₀ hd hd' => ?_⟩
   obtain ⟨C₁, a5, H₁⟩ := H₁ δ₀ hd hd'
-  refine ⟨max C₁ (150 / δ₀ ^ 2), a5.trans (le_max_left _ _), fun Ct hCt a b ha hb => ?_⟩
+  refine ⟨max C₁ (150 / (lamLo * δ₀ ^ 2)), a5.trans (le_max_left _ _), fun Ct hCt a b ha hb => ?_⟩
   have hCt1 : C₁ ≤ Ct := (le_max_left _ _).trans hCt
-  have hCt2 : 150 / δ₀ ^ 2 ≤ Ct := (le_max_right _ _).trans hCt
+  have hCt2 : 150 / (lamLo * δ₀ ^ 2) ≤ Ct := (le_max_right _ _).trans hCt
   obtain ⟨l₁, H₁⟩ := H₁ Ct hCt1 a b ha hb
   refine ⟨max l₁ (L Ct), fun M κ _ g P hP hx hl => hC A K cR Ct a b P (a5.trans hCt1) ?_ ?_ ((le_max_right _ _).trans hl) (H₁ M κ g P hP hx ((le_max_left _ _).trans hl))⟩
   · have h9 : 0 < Ct := by linarith [a5.trans hCt1]
@@ -2344,13 +2344,13 @@ theorem eh_rpow (he : 0 < P.p.eh 0) (n : ℕ) : P.p.eh 0 ^ ((n : ℝ) / 10) = sl
   congr 1; ring
 
 /-- the vector `v_z` : the equation, the decay. -/
-theorem vz_eq (hs : P.HsF.IsSymm) {μ : ℝ} (hμ : 0 < μ) (hf : ∀ y : A0Var M → ℝ, μ * (y ⬝ᵥ y) ≤ y ⬝ᵥ (P.HsF *ᵥ y)) (z : Si M) : P.HsF *ᵥ NGloc.vz P z = NGloc.cz z := by
+theorem vz_eq [LamR] (hs : P.HsF.IsSymm) {μ : ℝ} (hμ : 0 < μ) (hf : ∀ y : A0Var M → ℝ, μ * (y ⬝ᵥ y) ≤ y ⬝ᵥ (P.HsF *ᵥ y)) (z : Si M) : P.HsF *ᵥ NGloc.vz P z = NGloc.cz z := by
   have hpd := posDef_of_floor hμ hs hf
   have hdet : IsUnit P.HsF.det := (Matrix.isUnit_iff_isUnit_det _).1 hpd.isUnit
   unfold NGloc.vz
   rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
 
-theorem vz_dec {Ct : ℝ} (hCt : 1 ≤ Ct) (hd : ∀ u v, |P.HsF⁻¹ u v| ≤ Ct * Real.exp (-(1 / Ct) * (dVar u v : ℝ))) (z : Si M) (u : A0Var M) :
+theorem vz_dec [LamR] {Ct : ℝ} (hCt : 1 ≤ Ct) (hd : ∀ u v, |P.HsF⁻¹ u v| ≤ Ct * Real.exp (-(1 / Ct) * (dVar u v : ℝ))) (z : Si M) (u : A0Var M) :
     |NGloc.vz P z u| ≤ 12 * Ct * Real.exp (-((dT (own u) z : ℕ) : ℝ) / Ct) := by
   have hCt0 : 0 < Ct := by linarith
   have e1 : NGloc.vz P z u = NGloc.cz z ⬝ᵥ fun w => P.HsF⁻¹ u w := dotProduct_comm _ _
@@ -2381,7 +2381,7 @@ theorem vz_dec {Ct : ℝ} (hCt : 1 ≤ Ct) (hd : ∀ u v, |P.HsF⁻¹ u v| ≤ C
   exact (bsub (bsub (badd (h1 (Sum.inr (z, _)) e0) (h1 (Sum.inr (z + ev M _, _)) (MiP.dT_ev1 z _))) (h1 (Sum.inr (z + ev M _, _)) (MiP.dT_ev1 z _))) (h1 (Sum.inr (z, _)) e0)).trans (le_of_eq (by ring))
 
 /-- 24 times `Q4`. -/
-theorem Q4_eq (z : Si M) (y : A0Var M → ℝ) : 24 * NGloc.Q4 P z y =
+theorem Q4_eq [LamR] (z : Si M) (y : A0Var M → ℝ) : 24 * NGloc.Q4 P z y =
     Q24 P.HsF y (iteratedFDeriv ℝ 3 (NGloc.Eu P) 0 ![NGloc.vz P z, NGloc.vz P z, y]) (iteratedFDeriv ℝ 4 (NGloc.Eu P) 0 ![NGloc.vz P z, NGloc.vz P z, NGloc.vz P z, NGloc.vz P z]) := by
   unfold NGloc.Q4 Q24 lf
   rw [dotProduct_comm (P.HsF *ᵥ y) y]
@@ -2390,7 +2390,7 @@ theorem Q4_eq (z : Si M) (y : A0Var M → ℝ) : 24 * NGloc.Q4 P z y =
 end Fin
 
 /-- **`CoreOf`: the core inequality.** -/
-theorem coreOf_aux : NGloc.CoreOf := by
+theorem coreOf_aux [LamR] : NGloc.CoreOf := by
   intro hL3 hL5 hHe hFo hCo hT hI
   obtain ⟨C, hC, hbox⟩ := box_core hI hT
   obtain ⟨Ln, hLn⟩ := num_ex
@@ -2506,7 +2506,7 @@ end NGcr
 namespace NGloc
 
 /-- **`CoreOf`.** -/
-theorem coreOf : CoreOf := NGcr.coreOf_aux
+theorem coreOf [LamR] : CoreOf := NGcr.coreOf_aux
 
 end NGloc
 

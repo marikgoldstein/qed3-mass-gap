@@ -929,6 +929,7 @@ open NewLeanP5 (dT)
 open CoP (CrF oneW tg mix_NB mix_diff ex_fam uq)
 
 section
+variable [LamR]
 variable {M N i : ℕ} [NeZero M] {δ Mc g x₀ : ℝ} {k : MinC}
 
 /-- **the comparison with a weight**: the data differ by `κ' exp(g · distance)`, the distance from the point `y₀`; a function of the configuration near `y₀` differs by the order of `κ'`. -/
@@ -1044,7 +1045,7 @@ theorem cst_sol {β ρ x₀ : ℝ} (hβ : 0 ≤ β) (hρ : 0 ≤ ρ) (hx : 0 ≤
     have := mul_le_mul a2 h3 hr (a1.trans a2)
     linarith
 
-/-- the size of the potential force at a site that satisfies its condition. -/
+/-- the size of the potential force, without the factor `4 lamR`, at a site that satisfies its condition. -/
 theorem force_le {e X t U : ℝ} (he : 0 < e) (hX : 0 ≤ X) (hX1 : X ≤ 1) (ht : 1 ≤ t) (hU : 0 ≤ U) (H : if Real.sqrt e ≤ X then X * |U / e - X / e| ≤ t else Real.sqrt e * (U / e) ≤ t) (hs : Real.sqrt e * t ≤ 1) :
     |(U ^ 2 - X ^ 2) * U| ≤ 6 * (e * t) * (1 + Real.sqrt e * t ^ 2) := by
   have h1 : 0 < Real.sqrt e := Real.sqrt_pos.2 he
@@ -1153,19 +1154,24 @@ theorem bt_bd (hh : h ≤ N) : 0 ≤ FlP.bt N h ∧ FlP.bt N h ≤ 25 ^ (N - h) 
     refine ⟨div_nonneg (by positivity) (by linarith), div_le_self (by positivity) (by linarith)⟩
 
 /-- **the constant configuration** with the scalar datum `ζ₀`: its data of the next finer height differ from `ζ₀` by the potential force. -/
-theorem cst_cfg (K : GKer M N δ Mc) (hh : h < N) (hx0 : 0 ≤ x₀) (hx : x₀ * 5 ^ (N - h) ≤ 1) (ζ₀ : ℂ) : ∃ G : FF M N, Crit K h x₀ G (fun _ => ζ₀) (fun _ => (starRingEnd ℂ) ζ₀) 0 ∧ G.α = 0 ∧
+theorem cst_cfg [LamR] (K : GKer M N δ Mc) (hh : h < N) (hx0 : 0 ≤ x₀) (hx : lamHi * (x₀ * 5 ^ (N - h)) ≤ 1) (ζ₀ : ℂ) : ∃ G : FF M N, Crit K h x₀ G (fun _ => ζ₀) (fun _ => (starRingEnd ℂ) ζ₀) 0 ∧ G.α = 0 ∧
     (∀ cD : ℝ, 0 ≤ cD → ‖ζ₀‖ ≤ cD * (1 / 5 : ℝ) ^ (N - h) → x₀ ≤ cD * (1 / 5 : ℝ) ^ (N - h) → FBd N h (SysPt _) (fun _ => G) cD) ∧
-    ∀ x, ‖G.dat (h + 1) x₀ x - ζ₀‖ ≤ 25 ^ (N - h) * |(‖ζ₀‖ ^ 2 - x₀ ^ 2) * ‖ζ₀‖| := by
+    ∀ x, ‖G.dat (h + 1) x₀ x - ζ₀‖ ≤ lamHi * (25 ^ (N - h) * |(‖ζ₀‖ ^ 2 - x₀ ^ 2) * ‖ζ₀‖|) := by
   obtain ⟨b1, b2⟩ := bt_bd (N := N) hh.le
   obtain ⟨b3, b4⟩ := bt_bd (N := N) (h := h + 1) hh
   have b5 : (25 : ℝ) ^ (N - (h + 1)) ≤ 25 ^ (N - h) := pow_le_pow_right₀ (by norm_num) (by omega)
   have h25 : (25 : ℝ) ^ (N - h) = (5 ^ (N - h)) ^ 2 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
-  have hβx : FlP.bt N h / 2 * x₀ ^ 2 ≤ 1 / 2 := by
+  have hβx : 4 * lamR * FlP.bt N h * x₀ ^ 2 ≤ 1 / 2 := by
     have h1 : FlP.bt N h * x₀ ^ 2 ≤ 25 ^ (N - h) * x₀ ^ 2 := mul_le_mul_of_nonneg_right b2 (sq_nonneg _)
     have h2 : (25 : ℝ) ^ (N - h) * x₀ ^ 2 = (x₀ * 5 ^ (N - h)) ^ 2 := by rw [h25]; ring
-    have h3 : (x₀ * 5 ^ (N - h)) ^ 2 ≤ 1 := pow_le_one₀ (by positivity) hx
+    have h3 : 8 * lamR * (x₀ * 5 ^ (N - h)) ^ 2 ≤ 1 := by
+      have a1 : 8 * lamR ≤ lamHi ^ 2 := le_lamHi.trans (by nlinarith [one_le_lamHi])
+      have a2 : (lamHi * (x₀ * 5 ^ (N - h))) ^ 2 ≤ 1 := pow_le_one₀ (by positivity) hx
+      rw [mul_pow] at a2
+      exact (mul_le_mul_of_nonneg_right a1 (sq_nonneg _)).trans a2
+    have h4 := mul_le_mul_of_nonneg_left (h1.trans h2.le) (by positivity : (0 : ℝ) ≤ 4 * lamR)
     linarith
-  obtain ⟨r, r0, r1, r2, r3⟩ := cst_sol (div_nonneg b1 (by norm_num : (0 : ℝ) ≤ 2)) (norm_nonneg ζ₀) hx0 hβx
+  obtain ⟨r, r0, r1, r2, r3⟩ := cst_sol (mul_nonneg (by positivity : (0 : ℝ) ≤ 4 * lamR) b1) (norm_nonneg ζ₀) hx0 hβx
   -- the phase
   obtain ⟨c, hc1, hc2⟩ : ∃ c : ℂ, ‖c‖ = 1 ∧ ζ₀ = c * (‖ζ₀‖ : ℂ) := ⟨Complex.exp (Complex.arg ζ₀ * Complex.I), Complex.norm_exp_ofReal_mul_I _, by rw [mul_comm]; exact (Complex.norm_mul_exp_arg_mul_I ζ₀).symm⟩
   have hc3 : c * (starRingEnd ℂ) c = 1 := by rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hc1]; norm_num
@@ -1184,18 +1190,20 @@ theorem cst_cfg (K : GKer M N δ Mc) (hh : h < N) (hx0 : 0 ≤ x₀) (hx : x₀ 
   · have e3 : (CeP.phF c ((starRingEnd ℂ) c) (FlP.Fc M N r)).dat (h + 1) x₀ x = c * FlP.dc N (h + 1) x₀ r := by
       rw [← (FlP.dat_const (M := M) (N := N) (h := h + 1) hh x₀ (r : ℂ) x).1]
       exact CeP.dat_c hc3 _ _ _ x
-    have e4 : c * FlP.dc N (h + 1) x₀ (r : ℂ) - ζ₀ = c * (((FlP.bt N (h + 1) - FlP.bt N h) / 2 * ((r ^ 2 - x₀ ^ 2) * r) : ℝ) : ℂ) := by
+    have e4 : c * FlP.dc N (h + 1) x₀ (r : ℂ) - ζ₀ = c * ((4 * lamR * (FlP.bt N (h + 1) - FlP.bt N h) * ((r ^ 2 - x₀ ^ 2) * r) : ℝ) : ℂ) := by
       conv_lhs => rw [hc2, ← hdc]
       unfold FlP.dc; push_cast; ring
     rw [e3, e4, norm_mul, hc1, one_mul, Complex.norm_real, Real.norm_eq_abs, abs_mul]
-    have h3 : |(FlP.bt N (h + 1) - FlP.bt N h) / 2| ≤ 25 ^ (N - h) / 2 := by
-      rw [abs_div, abs_two]
-      refine div_le_div_of_nonneg_right ?_ (by norm_num)
-      rw [abs_le]; constructor <;> linarith
-    calc _ ≤ 25 ^ (N - h) / 2 * (2 * |(‖ζ₀‖ ^ 2 - x₀ ^ 2) * ‖ζ₀‖|) := mul_le_mul h3 r3 (abs_nonneg _) (by positivity)
+    have h3 : |4 * lamR * (FlP.bt N (h + 1) - FlP.bt N h)| ≤ lamHi * 25 ^ (N - h) / 2 := by
+      have a1 : |FlP.bt N (h + 1) - FlP.bt N h| ≤ 25 ^ (N - h) := by rw [abs_le]; constructor <;> linarith
+      rw [abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 4 * lamR)]
+      have a2 := mul_le_mul_of_nonneg_left a1 (by positivity : (0 : ℝ) ≤ 4 * lamR)
+      have a3 := mul_le_mul_of_nonneg_right le_lamHi (by positivity : (0 : ℝ) ≤ 25 ^ (N - h))
+      linarith
+    calc _ ≤ lamHi * 25 ^ (N - h) / 2 * (2 * |(‖ζ₀‖ ^ 2 - x₀ ^ 2) * ‖ζ₀‖|) := mul_le_mul h3 r3 (abs_nonneg _) (by positivity)
       _ = _ := by ring
 
-theorem crF_of {K : GKer M N δ Mc} (hh : h ≤ N) {F : FF M N} {ζ ζ' : Sc M h} {a : Bf M h} (H : Crit K h x₀ F ζ ζ' a) : CrF K h x₀ F ∧ F.dat h x₀ = ζ ∧ F.dat' h x₀ = ζ' ∧ Qb N h F.α = a := by
+theorem crF_of [LamR] {K : GKer M N δ Mc} (hh : h ≤ N) {F : FF M N} {ζ ζ' : Sc M h} {a : Bf M h} (H : Crit K h x₀ F ζ ζ' a) : CrF K h x₀ F ∧ F.dat h x₀ = ζ ∧ F.dat' h x₀ = ζ' ∧ Qb N h F.α = a := by
   obtain ⟨e1, e2, -⟩ := datEq δ Mc M N h hh K x₀ F _ _ _ H
   refine ⟨?_, e1, e2, H.avg⟩
   unfold CrF
@@ -1264,11 +1272,12 @@ theorem cen_num {e e' t X s c₇ c₂ cw g : ℝ} (he' : 0 < e') (hE : e = Real.
 
 
 /-- two configurations are close near `y₀`: a function of the configuration with the bound `B` for all families of critical configurations differs by the fraction `ρ` of `B`. -/
-def Cls {M N : ℕ} [NeZero M] {δ Mc : ℝ} (K : GKer M N δ Mc) (h : ℕ) (x₀ g c : ℝ) (y₀ : Si (side M h)) (G₁ G₂ : FF M N) (ρ : ℝ) : Prop :=
+def Cls [LamR] {M N : ℕ} [NeZero M] {δ Mc : ℝ} (K : GKer M N δ Mc) (h : ℕ) (x₀ g c : ℝ) (y₀ : Si (side M h)) (G₁ G₂ : FF M N) (ρ : ℝ) : Prop :=
   ∀ (Φ : FF M N → ℂ) (B : ℝ) (x : Si (side M N)) (r : ℕ), dT (prj N h x) y₀ ≤ r →
     (∀ s' : Sys (Si (side M N)), SysH N h g s' → ∀ G : s'.Om → FF M N, (∀ ω, CrF K h x₀ (G ω)) → FBd N h s' G c → s'.NB x (fun ω => Φ (G ω)) B) → ‖Φ G₁ - Φ G₂‖ ≤ 2 * B * ρ * 3 ^ (r + 1)
 
 section
+variable [LamR]
 variable {M N h : ℕ} [NeZero M] {δ Mc x₀ g : ℝ} {k : MinC}
 
 /-- distances of fine points and of their sites. -/
@@ -1300,7 +1309,7 @@ theorem dist_u (hh : h ≤ N) (x xs : Si (side M N)) : (dT (prj N h x) (prj N h 
 theorem cls_of (hF1 : MinF1 δ Mc g k) (hg : 0 < g) (hg1 : g ≤ 1) (hM : 2 * k.M₁ ∣ M) (hh : h < N) (K : GKer M N δ Mc) (hx0 : 0 ≤ x₀) (hx : x₀ * 5 ^ (N - h) ≤ k.c₂) (hx3 : x₀ * 5 ^ (N - h) ≤ k.c₂ / 3) (y₀ : Si (side M h))
     (z : Sc M h) (a : Bf M h) {Ω : ℝ} (hΩ : 0 < Ω) (hΩ2 : 200 / g ^ 2 * Ω ≤ k.c₂ / 3) (hz : ∀ x, ‖z x‖ ≤ k.c₂ / 3 * (1 / 5 : ℝ) ^ (N - h)) (ha : ∀ b, ‖a b‖ ≤ k.c₂ / 3 * (1 / 5 : ℝ) ^ (N - h))
     (hz1 : ∀ x, ‖z x - z y₀‖ ≤ 30 * (dT x y₀ : ℝ) ^ 2 * Ω * (1 / 5 : ℝ) ^ (N - h)) (ha1 : ∀ b, ‖a b‖ ≤ 2 * ((dT b.1 y₀ : ℝ) + 1) * Ω * (1 / 5 : ℝ) ^ (N - h)) :
-    ∃ G₂ : FF M N, G₂.α = 0 ∧ (∀ x, ‖G₂.dat (h + 1) x₀ x - z y₀‖ ≤ 25 ^ (N - h) * |(‖z y₀‖ ^ 2 - x₀ ^ 2) * ‖z y₀‖|) ∧
+    ∃ G₂ : FF M N, G₂.α = 0 ∧ (∀ x, ‖G₂.dat (h + 1) x₀ x - z y₀‖ ≤ lamHi * (25 ^ (N - h) * |(‖z y₀‖ ^ 2 - x₀ ^ 2) * ‖z y₀‖|)) ∧
       Cls K h x₀ g (k.Cm * k.c₂) y₀ (solv K h x₀ k.c₀ z (CeP.cj z) a) G₂ (200 / g ^ 2 * Ω / (k.c₂ / 3)) := by
   have hu : 0 < (1 / 5 : ℝ) ^ (N - h) := by positivity
   have hu5 : (1 / 5 : ℝ) ^ (N - h) * 5 ^ (N - h) = 1 := by rw [← mul_pow]; norm_num
@@ -1311,7 +1320,7 @@ theorem cls_of (hF1 : MinF1 δ Mc g k) (hg : 0 < g) (hg1 : g ≤ 1) (hM : 2 * k.
   simp only at s1 s2
   set G₁ := solv K h x₀ k.c₀ z (CeP.cj z) a with hG₁
   obtain ⟨c1, c1a, c1b, c1c⟩ := crF_of hh.le s1
-  obtain ⟨G₂, g1, g2, g3, g4⟩ := cst_cfg K hh hx0 (hx.trans hc21) (z y₀)
+  obtain ⟨G₂, g1, g2, g3, g4⟩ := cst_cfg K hh hx0 (by have := k.lam_le₂ hx; linarith) (z y₀)
   obtain ⟨c2, c2a, c2b, c2c⟩ := crF_of hh.le g1
   have hx2 : x₀ ≤ k.c₂ / 3 * (1 / 5 : ℝ) ^ (N - h) := by
     have : x₀ = x₀ * 5 ^ (N - h) * (1 / 5 : ℝ) ^ (N - h) := by rw [mul_assoc, mul_comm (5 ^ (N - h)), hu5, mul_one]
@@ -1389,7 +1398,7 @@ section
 variable {M N h : ℕ} [NeZero M] {δ Mc x₀ g : ℝ}
 
 /-- the scalar label. -/
-theorem cls_dat {K : GKer M N δ Mc} (hg : 0 < g) (hg1 : g ≤ 1) (hh : h < N) {Cd c : ℝ} (hc : 0 ≤ c) (hc1 : c ≤ 1 / 25) (hCd : 0 ≤ Cd)
+theorem cls_dat [LamR] {K : GKer M N δ Mc} (hg : 0 < g) (hg1 : g ≤ 1) (hh : h < N) {Cd c : ℝ} (hc : 0 ≤ c) (hc1 : c ≤ 1 / 25) (hCd : 0 ≤ Cd)
     (HCd : ∀ s : Sys (Si (side M N)), SysH N h g s → ∀ F : s.Om → FF M N, (∀ ω, CrF K h x₀ (F ω)) → FBd N h s F c → ∀ x : Si (side M N), s.NB x (fun ω => (F ω).dat (h + 1) x₀ (prj N (h + 1) x)) (Cd * c * (1 / 5 : ℝ) ^ (N - h)))
     {y₀ : Si (side M h)} {G₁ G₂ : FF M N} {ρ : ℝ} (hρ : 0 ≤ ρ) (H : Cls K h x₀ g c y₀ G₁ G₂ ρ) (h2 : G₂.α = 0) (x : Si (side M (h + 1))) (hx : bl (n := side M h) x = y₀) :
     ‖Complex.exp (Complex.I * phs N h G₁.α x) * G₁.dat (h + 1) x₀ x - G₂.dat (h + 1) x₀ x‖ ≤ 54 * Cd * ρ * (1 / 5 : ℝ) ^ (N - h) := by
@@ -1410,7 +1419,7 @@ theorem cls_dat {K : GKer M N δ Mc} (hg : 0 < g) (hg1 : g ≤ 1) (hh : h < N) {
   exact h6.trans (le_of_eq (by ring))
 
 /-- the angles. -/
-theorem cls_ang {K : GKer M N δ Mc} (hg : 0 < g) (hg1 : g ≤ 1) (hh : h < N) {Cd c : ℝ} (hc : 0 ≤ c) (hc1 : c ≤ 1 / 25) (hCd : 1 ≤ Cd)
+theorem cls_ang [LamR] {K : GKer M N δ Mc} (hg : 0 < g) (hg1 : g ≤ 1) (hh : h < N) {Cd c : ℝ} (hc : 0 ≤ c) (hc1 : c ≤ 1 / 25) (hCd : 1 ≤ Cd)
     (HCd : ∀ s : Sys (Si (side M N)), SysH N h g s → ∀ F : s.Om → FF M N, (∀ ω, CrF K h x₀ (F ω)) → FBd N h s F c → ∀ (x : Si (side M N)) μ, s.NB x (fun ω => Qb N (h + 1) (F ω).α (prj N (h + 1) x, μ)) (Cd * c * (1 / 5 : ℝ) ^ (N - h)))
     {y₀ : Si (side M h)} {G₁ G₂ : FF M N} {ρ : ℝ} (hρ : 0 ≤ ρ) (H : Cls K h x₀ g c y₀ G₁ G₂ ρ) (h2 : G₂.α = 0) (b : Bo (side M (h + 1))) (hb : bl (n := side M h) b.1 = y₀) :
     |axA N h G₁.α b| ≤ 50 * Cd * ρ := by
@@ -1459,7 +1468,7 @@ theorem cls_ang {K : GKer M N δ Mc} (hg : 0 < g) (hg1 : g ≤ 1) (hh : h < N) {
 end
 
 /-- **the common estimate.** If the conditions of the lattice of height `h` hold with the threshold `t` in the ball of radius `s` around `y₀`, then the data are regular there and over the block of `y₀` the centre is nearly constant. -/
-theorem cen {δ Mc g : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0 < g) (hg1 : g ≤ 1) (hF1 : MinF1 δ Mc g k) : ∃ C : ℝ, 1 ≤ C ∧ ∀ (M N h s : ℕ) [NeZero M], h < N → ∀ (p : Par M N) (c₇ t : ℝ), p.CenOK δ Mc k h s c₇ → 1 ≤ t →
+theorem cen [LamR] {δ Mc g : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0 < g) (hg1 : g ≤ 1) (hF1 : MinF1 δ Mc g k) : ∃ C : ℝ, 1 ≤ C ∧ ∀ (M N h s : ℕ) [NeZero M], h < N → ∀ (p : Par M N) (c₇ t : ℝ), p.CenOK δ Mc k h s c₇ → 1 ≤ t →
     ((s : ℝ) + 1) * Real.sqrt (p.eh (h + 1)) * t ≤ g / 40 * c₇ → p.xh h ≤ g / 40 * c₇ → ∀ (y : Yy (side M h)) (y₀ : Si (side M h)),
     (∀ x, dT x y₀ ≤ s → p.cndX h t y x) → (∀ b : Bo (side M h), dT b.1 y₀ ≤ s → dT (b.1 + ev _ b.2) y₀ ≤ s → cndB t y b) →
     (∀ q : Pl (side M h), (∀ i j : Fin 2, dT (q.1 + (i : ℕ) • ev _ q.2.1.1 + (j : ℕ) • ev _ q.2.1.2) y₀ ≤ s) → cndP (p.eh h) t y q) →
@@ -1470,7 +1479,7 @@ theorem cen {δ Mc g : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0 <
   have hc21 : k.c₂ ≤ 1 := k.c₂_le.trans k.c₀_le
   have hCd0 : 0 ≤ Cd := zero_le_one.trans hCd
   have hCf : 0 ≤ Cd * (200 / g ^ 2) / k.c₂ := by positivity
-  refine ⟨1000 * (Cd * (200 / g ^ 2) / k.c₂) + 20, by linarith, ?_⟩
+  refine ⟨1000 * (Cd * (200 / g ^ 2) / k.c₂) + 20 * lamHi, by linarith [one_le_lamHi], ?_⟩
   intro M N h s _ hh p c₇ t hp ht h1 h2 y y₀ hX hB hP
   obtain ⟨hδ', hMc', hc₀, he, hx, hx', hM, hs, hn, hc, hc'⟩ := hp
   subst hδ'; subst hMc'
@@ -1515,8 +1524,8 @@ theorem cen {δ Mc g : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0 <
   constructor
   · intro x hxb
     have h5 := cls_dat hg hg1 hh hcs0 hcs hCd0 (fun s' hs' F hF hFb x => (HCd M N h hh.le p.K p.x₀ hx hx' s' hs' F _ hcs0 hcsc hF hFb (h + 1) (by omega) hh x 0).1) hρ g5 g2 x hxb
-    have h6 : ‖G₂.dat (h + 1) p.x₀ x - p.fz h s y y₀ y₀‖ ≤ 6 * (p.eh h * t) * (1 + Real.sqrt (p.eh h) * t ^ 2) * (1 / 5 : ℝ) ^ (N - h) := by
-      refine (g4 x).trans ?_
+    have h6 : ‖G₂.dat (h + 1) p.x₀ x - p.fz h s y y₀ y₀‖ ≤ lamHi * (6 * (p.eh h * t) * (1 + Real.sqrt (p.eh h) * t ^ 2) * (1 / 5 : ℝ) ^ (N - h)) := by
+      refine (g4 x).trans (mul_le_mul_of_nonneg_left ?_ lamHi_pos.le)
       have h7 := force_le (U := p.eh h * ‖y.1 y₀‖) heh hXn n3 ht (mul_nonneg heh.le (norm_nonneg _)) (by
         have h8 := hX y₀ hy0
         have h9 : p.eh h * ‖y.1 y₀‖ / p.eh h = ‖y.1 y₀‖ := mul_div_cancel_left₀ _ heh.ne'
@@ -1547,21 +1556,25 @@ theorem cen {δ Mc g : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0 <
     have h12 : Real.sqrt (p.eh h) * t ^ 2 ≤ 3 / 2 * A := by rw [hA, ← mul_assoc]; exact mul_le_mul_of_nonneg_right h11 (sq_nonneg _)
     set Q := Cd * (200 / g ^ 2) / k.c₂ with hQ
     have h13 : 54 * Cd * ρ * (1 / 5 : ℝ) ^ (N - h) = 162 * Q * t * (p.eh h * (1 / 5 : ℝ) ^ (N - h)) := by rw [mul_assoc 54, hρe]; ring
-    have h14 : 6 * (p.eh h * t) * (1 + Real.sqrt (p.eh h) * t ^ 2) * (1 / 5 : ℝ) ^ (N - h) = 6 * t * (1 + Real.sqrt (p.eh h) * t ^ 2) * (p.eh h * (1 / 5 : ℝ) ^ (N - h)) := by ring
+    have h14 : lamHi * (6 * (p.eh h * t) * (1 + Real.sqrt (p.eh h) * t ^ 2) * (1 / 5 : ℝ) ^ (N - h)) = lamHi * (6 * t * (1 + Real.sqrt (p.eh h) * t ^ 2)) * (p.eh h * (1 / 5 : ℝ) ^ (N - h)) := by ring
     rw [h13, h14, ← add_mul, h10]
     have hQt := mul_nonneg hCf ht0.le
-    have h15 : 162 * Q * t + 6 * t * (1 + Real.sqrt (p.eh h) * t ^ 2) ≤ (1000 * Q + 20) * t * (1 + A) := by
+    have h15 : 162 * Q * t + lamHi * (6 * t * (1 + Real.sqrt (p.eh h) * t ^ 2)) ≤ (1000 * Q + 20 * lamHi) * t * (1 + A) := by
       have h16 : 6 * t * (1 + Real.sqrt (p.eh h) * t ^ 2) ≤ 6 * t * (1 + 3 / 2 * A) := mul_le_mul_of_nonneg_left (by linarith) (by linarith)
       have h17 := mul_nonneg hQt hA0
       have h18 := mul_nonneg ht0.le hA0
-      have e3 : (1000 * Q + 20) * t * (1 + A) = 1000 * (Q * t) + 20 * t + 1000 * (Q * t * A) + 20 * (t * A) := by ring
+      have e3 : (1000 * Q + 20 * lamHi) * t * (1 + A) = 1000 * (Q * t) + 20 * (lamHi * t) + 1000 * (Q * t * A) + 20 * (lamHi * (t * A)) := by ring
       have e4 : 6 * t * (1 + 3 / 2 * A) = 6 * t + 9 * (t * A) := by ring
-      rw [e3]; rw [e4] at h16; linarith
+      have h22 := mul_nonneg lamHi_pos.le ht0.le
+      have h23 := mul_nonneg lamHi_pos.le h18
+      rw [e3]; rw [e4] at h16
+      have h24 := mul_le_mul_of_nonneg_left h16 lamHi_pos.le
+      linarith
     have h19 : (Real.sqrt 5)⁻¹ * p.ep h ≤ p.ep h := mul_le_of_le_one_left heu.le (inv_le_one_of_one_le₀ (by linarith [s5_ge]))
     have h20 : 0 ≤ (Real.sqrt 5)⁻¹ * p.ep h := mul_nonneg (inv_nonneg.2 s5_pos.le) heu.le
-    have h21 : 0 ≤ (1000 * Q + 20) * t * (1 + A) := mul_nonneg (mul_nonneg (by linarith) ht0.le) (by linarith)
-    calc _ ≤ (1000 * Q + 20) * t * (1 + A) * ((Real.sqrt 5)⁻¹ * p.ep h) := mul_le_mul_of_nonneg_right h15 h20
-      _ ≤ (1000 * Q + 20) * t * (1 + A) * p.ep h := mul_le_mul_of_nonneg_left h19 h21
+    have h21 : 0 ≤ (1000 * Q + 20 * lamHi) * t * (1 + A) := mul_nonneg (mul_nonneg (by linarith [lamHi_pos]) ht0.le) (by linarith)
+    calc _ ≤ (1000 * Q + 20 * lamHi) * t * (1 + A) * ((Real.sqrt 5)⁻¹ * p.ep h) := mul_le_mul_of_nonneg_right h15 h20
+      _ ≤ (1000 * Q + 20 * lamHi) * t * (1 + A) * p.ep h := mul_le_mul_of_nonneg_left h19 h21
       _ = _ := by ring
   · intro b hbb
     have key := cls_ang hg hg1 hh hcs0 hcs hCd (fun s' hs' F hF hFb x μ => (HCd M N h hh.le p.K p.x₀ hx hx' s' hs' F _ hcs0 hcsc hF hFb (h + 1) (by omega) hh x μ).2.2) hρ g5 g2
@@ -1583,7 +1596,7 @@ theorem cen {δ Mc g : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0 <
     have h9 := mul_nonneg hCf h8.le
     calc 100 * (3 * Q * (p.eh h * t)) ≤ 100 * (3 * Q * (9 / 4 * (p.eh (h + 1) * t))) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h7 (by linarith)) (by norm_num)
       _ = 675 * (Q * (p.eh (h + 1) * t)) := by ring
-      _ ≤ _ := by linarith
+      _ ≤ _ := by have h10 := mul_nonneg lamHi_pos.le h8.le; linarith
 
 end
 
@@ -1659,7 +1672,7 @@ end
 end WiP
 
 /-- **Cutoffs imply windows.** -/
-theorem cutWin : CutWin := by
+theorem cutWin [LamR] : CutWin := by
   intro δ Mc g k hδ hMc hg hg1 hF1
   obtain ⟨C, hC, HC⟩ := WiP.cen hδ hMc hg hg1 hF1
   refine ⟨200000000000 * C, g / 200000, by linarith, by positivity, ?_⟩

@@ -34,7 +34,7 @@ structure Nm (P : RPar g) (K : ℝ) : Prop where
   r : g.r = P.rh 1
   f : g.ρf = 2
 
-theorem nm_ok {P : RPar g} {A : RBase} {K cR η : ℝ} (H : P.Good A K cR η) (h0 : 0 < η) (h1 : η ≤ 1) (hK : 100 ≤ K) (hN : 1 ≤ g.N) : Nm P K := by
+theorem nm_ok [LamR] {P : RPar g} {A : RBase} {K cR η : ℝ} (H : P.Good A K cR η) (h0 : 0 < η) (h1 : η ≤ 1) (hK : 100 ≤ K) (hN : 1 ≤ g.N) : Nm P K := by
   have H1 := H.mono h0 h1
   have hL1 : ∀ h, h ≤ g.N → 1 ≤ P.LL h := fun h hh => GeP.LL_ge H1 hh
   have hbig : ∀ h, 100 ≤ P.rh h := by
@@ -78,7 +78,7 @@ theorem LL_le {i j : ℕ} (h : i ≤ j) : P.LL i ≤ P.LL j := by
   | step _ ih => exact ih.trans (H.Lm _)
 
 /-- the volume of the ball at the height `h`. -/
-theorem vol_h {h : ℕ} (hh : h < g.N) : (((2 * Rd P h + 1) ^ 3 : ℕ) : ℝ) ≤ (258 * K * P.LL (h + 1)) ^ 3 := by
+theorem vol_h [LamR] {h : ℕ} (hh : h < g.N) : (((2 * Rd P h + 1) ^ 3 : ℕ) : ℝ) ≤ (258 * K * P.LL (h + 1)) ^ 3 := by
   have h1 := H.up h hh
   have h2 : (100 : ℝ) ≤ P.rh (h + 1) := by exact_mod_cast H.rn.big (h + 1)
   have h3 := H.L1 (h + 1) hh
@@ -101,13 +101,13 @@ theorem vol_1 (a : ℕ) (R : ℕ) (hR : 2 * R + 1 ≤ a * P.rh 1) : (((2 * R + 1
 
 /-! ### data of a step -/
 
-theorem S_nr (b : Fin g.N) (t : StD g b) {h : ℕ} (hh : h ≤ (b : ℕ)) : ∃ c : Si (side M h), up M h c = up M ((b : ℕ) + 1) (tSit g b t) ∧ Nr (Rd P h) (fT (dS b t) (g.N - h) h) {c} := by
+theorem S_nr [LamR] (b : Fin g.N) (t : StD g b) {h : ℕ} (hh : h ≤ (b : ℕ)) : ∃ c : Si (side M h), up M h c = up M ((b : ℕ) + 1) (tSit g b t) ∧ Nr (Rd P h) (fT (dS b t) (g.N - h) h) {c} := by
   have h1 := fT_nr H.rn b t (tSit g b t) (bth_nr H.rn b.2 t) ((b : ℕ) - h) (by omega)
   have e : (b : ℕ) - ((b : ℕ) - h) = h := by omega
   rw [e] at h1
   exact h1
 
-theorem S_cN (b : Fin g.N) (t : StD g b) (h : ℕ) (hh : h ≤ g.N) : cN (dS b t) h ≤ if h ≤ (b : ℕ) then (258 * K * P.LL ((b : ℕ) + 1)) ^ 3 else 0 := by
+theorem S_cN [LamR] (b : Fin g.N) (t : StD g b) (h : ℕ) (hh : h ≤ g.N) : cN (dS b t) h ≤ if h ≤ (b : ℕ) then (258 * K * P.LL ((b : ℕ) + 1)) ^ 3 else 0 := by
   unfold cN
   split_ifs with h1
   · obtain ⟨c, _, h2⟩ := S_nr H b t h1
@@ -122,13 +122,13 @@ theorem S_cN (b : Fin g.N) (t : StD g b) (h : ℕ) (hh : h ≤ g.N) : cN (dS b t
     exact pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_left h4 (by positivity)) 3
   · rw [fT_above b t _ h (by omega), card_empty, Nat.cast_zero]
 
-theorem S_foot (b : Fin g.N) (t : StD g b) (j : ℕ) : Nr (Rd P 0 + g.ρw + j) (enl (footD g (dS b t)) j) {up M ((b : ℕ) + 1) (tSit g b t)} := by
+theorem S_foot [LamR] (b : Fin g.N) (t : StD g b) (j : ℕ) : Nr (Rd P 0 + g.ρw + j) (enl (footD g (dS b t)) j) {up M ((b : ℕ) + 1) (tSit g b t)} := by
   obtain ⟨c, h1, h2⟩ := S_nr H b t (Nat.zero_le _)
   have h3 : (c : Si M) = up M ((b : ℕ) + 1) (tSit g b t) := h1
   rw [footD_step, ← h3]
   exact Nr_enl (Nr_enl h2 _) _
 
-theorem S_card (b : Fin g.N) (t : StD g b) : ((footD g (dS b t)).card : ℝ) ≤ (258 * K * P.LL 1) ^ 3 := by
+theorem S_card [LamR] (b : Fin g.N) (t : StD g b) : ((footD g (dS b t)).card : ℝ) ≤ (258 * K * P.LL 1) ^ 3 := by
   have h1 := S_foot H b t 0
   have h2 : footD g (dS b t) ⊆ enl (footD g (dS b t)) 0 := SbP.sub_enl _ _
   have h3 := (card_le_card h2).trans (Nr_card h1)
@@ -138,7 +138,7 @@ theorem S_card (b : Fin g.N) (t : StD g b) : ((footD g (dS b t)).card : ℝ) ≤
   norm_num
 
 /-- the cost of a datum of a step. -/
-theorem S_cst (b : Fin g.N) (t : StD g b) : cst P (dS b t) ≤ 258 * (258 * K) ^ 3 * P.LL ((b : ℕ) + 1) ^ 11 := by
+theorem S_cst [LamR] (b : Fin g.N) (t : StD g b) : cst P (dS b t) ≤ 258 * (258 * K) ^ 3 * P.LL ((b : ℕ) + 1) ^ 11 := by
   have hb := b.2
   set L := P.LL ((b : ℕ) + 1) with hL
   have hK := H.Kb
@@ -214,7 +214,7 @@ theorem L_nr (u : A0Var M) (j : ℕ) : Nr (2 + g.ρw + j) (enl (footD g (dL g u)
   have h2 := Nr_enl (Nr_enl (Nr_enl h1 2) g.ρw) j
   exact Nr_mono h2 (Subset.refl _) (by omega)
 
-theorem L_card (u : A0Var M) : ((footD g (dL g u)).card : ℝ) ≤ (258 * K * P.LL 1) ^ 3 := by
+theorem L_card [LamR] (u : A0Var M) : ((footD g (dL g u)).card : ℝ) ≤ (258 * K * P.LL 1) ^ 3 := by
   have h1 := L_nr H u 0
   have h2 : footD g (dL g u) ⊆ enl (footD g (dL g u)) 0 := SbP.sub_enl _ _
   have h3 := (card_le_card h2).trans (Nr_card h1)
@@ -224,7 +224,7 @@ theorem L_card (u : A0Var M) : ((footD g (dL g u)).card : ℝ) ≤ (258 * K * P.
   norm_num
 
 /-- the cost of a failed label. -/
-theorem L_cst (u : A0Var M) : cst P (dL g u) ≤ 5 * (516 * K) ^ 3 * P.LL 0 ^ 4 := by
+theorem L_cst [LamR] (u : A0Var M) : cst P (dL g u) ≤ 5 * (516 * K) ^ 3 * P.LL 0 ^ 4 := by
   have h0 : ∀ h, cN (dL g u) h = 0 := fun h => by unfold cN; rw [fT_lab, card_empty, Nat.cast_zero]
   have h01 := H.L1 0 (Nat.zero_le _)
   have h11 := H.L1 1 H.N1
@@ -242,13 +242,13 @@ theorem L_cst (u : A0Var M) : cst P (dL g u) ≤ 5 * (516 * K) ^ 3 * P.LL 0 ^ 4 
 /-- the cubes that a box meets. -/
 def Tb' (g : Geom M κ) (i : Fin 2) : Finset (Si M) := (g.bx i g.N).image (up M g.N)
 
-theorem B_nr (i : Fin 2) {h : ℕ} (hh : h ≤ g.N) : Nr (Rd P h) (fT (dB g i) (g.N - h) h) (univ.filter fun y : Si (side M h) => up M h y ∈ Tb' g i) := by
+theorem B_nr [LamR] (i : Fin 2) {h : ℕ} (hh : h ≤ g.N) : Nr (Rd P h) (fT (dB g i) (g.N - h) h) (univ.filter fun y : Si (side M h) => up M h y ∈ Tb' g i) := by
   have h1 := fT_nr_box H.rn i (Tb' g i) (fun x hx => mem_image_of_mem _ hx) (g.N - h) (by omega)
   have e : g.N - (g.N - h) = h := by omega
   rw [e] at h1
   exact h1
 
-theorem B_top (i : Fin 2) (h : ℕ) (hh : h = g.N) : ((fT (dB g i) (g.N - h) h).card : ℕ) ≤ 125 ^ h * (Tb' g i).card := by
+theorem B_top [LamR] (i : Fin 2) (h : ℕ) (hh : h = g.N) : ((fT (dB g i) (g.N - h) h).card : ℕ) ≤ 125 ^ h * (Tb' g i).card := by
   subst hh
   rw [← card_up (Tb' g i) g.N]
   refine card_le_card fun x hx => mem_flt.2 ⟨mem_univ _, ?_⟩
@@ -256,7 +256,7 @@ theorem B_top (i : Fin 2) (h : ℕ) (hh : h = g.N) : ((fT (dB g i) (g.N - h) h).
   rw [h1] at hx
   exact mem_image_of_mem _ hx
 
-theorem B_cN (i : Fin 2) {v : ℕ} (hv : (Tb' g i).card ≤ v) (h : ℕ) (hh : h ≤ g.N) : cN (dB g i) h ≤ v * 125 ^ h * (258 * K * P.LL g.N) ^ 3 := by
+theorem B_cN [LamR] (i : Fin 2) {v : ℕ} (hv : (Tb' g i).card ≤ v) (h : ℕ) (hh : h ≤ g.N) : cN (dB g i) h ≤ v * 125 ^ h * (258 * K * P.LL g.N) ^ 3 := by
   have hK := H.Kb
   have hLN := H.L1 g.N le_rfl
   unfold cN
@@ -277,7 +277,7 @@ theorem B_cN (i : Fin 2) {v : ℕ} (hv : (Tb' g i).card ≤ v) (h : ℕ) (hh : h
       _ = v * 125 ^ h * 1 := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left h6 (by positivity)
 
-theorem B_foot (i : Fin 2) (j : ℕ) : Nr (Rd P 0 + g.ρw + j) (enl (footD g (dB g i)) j) (Tb' g i) := by
+theorem B_foot [LamR] (i : Fin 2) (j : ℕ) : Nr (Rd P 0 + g.ρw + j) (enl (footD g (dB g i)) j) (Tb' g i) := by
   have h1 := B_nr H i (Nat.zero_le _)
   rw [footD_box]
   refine Nr_enl (Nr_enl ?_ _) _
@@ -285,7 +285,7 @@ theorem B_foot (i : Fin 2) (j : ℕ) : Nr (Rd P 0 + g.ρw + j) (enl (footD g (dB
   obtain ⟨z, hz, h2⟩ := h1 x hx
   exact ⟨z, (mem_flt.1 hz).2, h2⟩
 
-theorem B_card (i : Fin 2) {v : ℕ} (hv : (Tb' g i).card ≤ v) (j a : ℕ) (hj : 2 * (Rd P 0 + g.ρw + j) + 1 ≤ a * P.rh 1) : ((enl (footD g (dB g i)) j).card : ℝ) ≤ v * (2 * a * K * P.LL 1) ^ 3 := by
+theorem B_card [LamR] (i : Fin 2) {v : ℕ} (hv : (Tb' g i).card ≤ v) (j a : ℕ) (hj : 2 * (Rd P 0 + g.ρw + j) + 1 ≤ a * P.rh 1) : ((enl (footD g (dB g i)) j).card : ℝ) ≤ v * (2 * a * K * P.LL 1) ^ 3 := by
   have h3 := Nr_card (B_foot H i j)
   have h4 := vol_1 H a (Rd P 0 + g.ρw + j) hj
   have h5 : ((Tb' g i).card : ℝ) ≤ v := by exact_mod_cast hv
@@ -293,7 +293,7 @@ theorem B_card (i : Fin 2) {v : ℕ} (hv : (Tb' g i).card ≤ v) (j a : ℕ) (hj
     _ ≤ _ := mul_le_mul h5 h4 (Nat.cast_nonneg _) (Nat.cast_nonneg _)
 
 /-- the cost of a box. -/
-theorem B_cst (i : Fin 2) {v : ℕ} (hv : (Tb' g i).card ≤ v) : cst P (dB g i) ≤ 10 * (258 * K) ^ 3 * (v * 125 ^ g.N * P.LL g.N ^ 11) := by
+theorem B_cst [LamR] (i : Fin 2) {v : ℕ} (hv : (Tb' g i).card ≤ v) : cst P (dB g i) ≤ 10 * (258 * K) ^ 3 * (v * 125 ^ g.N * P.LL g.N ^ 11) := by
   have hK := H.Kb
   set L := P.LL g.N with hL
   have hL0 : P.LL 0 ≤ L := LL_le H (Nat.zero_le _)

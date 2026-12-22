@@ -341,7 +341,7 @@ theorem mean_eq (m m' : ℕ) (e : m = m') [NeZero m] [NeZero m'] (c : HiggsIF.Co
   funext ω
   exact hA ω
 
-theorem tm_eq (δ₀ l dm : ℝ) (hδ : 0 < δ₀) (n M : ℕ) [NeZero M] (A : HiggsIF.Cfg ℤ → ℂ) (H : (Pl (5 * side M n) → ℝ) → ℂ)
+theorem tm_eq [LamR] (δ₀ l dm : ℝ) (hδ : 0 < δ₀) (n M : ℕ) [NeZero M] (A : HiggsIF.Cfg ℤ → ℂ) (H : (Pl (5 * side M n) → ℝ) → ℂ)
     (hH : Measurable H) (hb : ∃ C : ℝ, ∀ G, ‖H G‖ ≤ C) (hA : ∀ ω : HiggsIF.Cfg (ZMod (5 * side M n)), A (HiggsIF.per (5 * side M n) ω) = H ω.1) :
     ShipMain.torusMean δ₀ hδ l (n + 1) M dm A = int0 (n := 5 * side M n) (NewLeanP5.cf δ₀ l hδ (n + 1) dm).γ (NewLeanP5.cf δ₀ l hδ (n + 1) dm).lam (NewLeanP5.cf δ₀ l hδ (n + 1) dm).ρ0 dm H /
       int0 (n := 5 * side M n) (NewLeanP5.cf δ₀ l hδ (n + 1) dm).γ (NewLeanP5.cf δ₀ l hδ (n + 1) dm).lam (NewLeanP5.cf δ₀ l hδ (n + 1) dm).ρ0 dm (fun _ => 1) :=
@@ -462,7 +462,7 @@ end ObP
 
 open ObP in
 /-- **The observables** (statement of the module `PaperTopG`). -/
-theorem obsLaw : ObsLaw := by
+theorem obsLaw [LamR] : ObsLaw := by
   intro F hF hC hT n
   obtain ⟨P, hP, hR⟩ := fin_read hC hT
   obtain ⟨D, hD⟩ := bd_ex P

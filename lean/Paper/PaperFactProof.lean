@@ -226,7 +226,7 @@ section step
 variable {σ σ' : Fam g} {w w' : Wd M} {y y' : Yy (side M h)} {l l' : Lb (side M h) → ℝ} {HH : Finset (Si (side M (h + 1)))}
 
 /-- **one step**: the configurations of a step agree on a union `HH` of held blocks if the held labels agree there and the coarse configurations agree on the blocks. -/
-theorem cn_agd (hb : ∀ x x' : Si (side M (h + 1)), bl (n := side M h) x = bl (n := side M h) x' → (x ∈ HH ↔ x' ∈ HH)) (h1 : HH ⊆ HO σ h) (h2 : HH ⊆ HO σ' h) (hw : ∀ x ∈ HH, (w h).1 x = (w' h).1 x)
+theorem cn_agd [LamR] (hb : ∀ x x' : Si (side M (h + 1)), bl (n := side M h) x = bl (n := side M h) x' → (x ∈ HH ↔ x' ∈ HH)) (h1 : HH ⊆ HO σ h) (h2 : HH ⊆ HO σ' h) (hw : ∀ x ∈ HH, (w h).1 x = (w' h).1 x)
     (hw' : ∀ b : frB (side M h), b.1.1 ∈ HH → (w h).2 b = (w' h).2 b) (hy : Agd (HH.image (bl (n := side M h))) y y') : Agd HH (P.cn h σ y w l) (P.cn h σ' y' w' l') := by
   refine ⟨fun x hx => ?_, fun b hb1 hb2 => ?_⟩
   · exact (if_pos (h1 hx)).trans ((hw x hx).trans (if_pos (h2 hx)).symm)
@@ -247,24 +247,24 @@ theorem cn_agd (hb : ∀ x x' : Si (side M (h + 1)), bl (n := side M h) x = bl (
       · rw [dif_neg hf, dif_neg hf]
 
 /-- the averages of the scalar fields over a held block. -/
-theorem avz_agd {y₁ : Si (side M h)} (h1 : ∀ t : Offs, (P.cn h σ y w l).1 (pt (n := side M h) y₁ t) = (P.cn h σ' y' w' l').1 (pt (n := side M h) y₁ t)) :
+theorem avz_agd [LamR] {y₁ : Si (side M h)} (h1 : ∀ t : Offs, (P.cn h σ y w l).1 (pt (n := side M h) y₁ t) = (P.cn h σ' y' w' l').1 (pt (n := side M h) y₁ t)) :
     avz (n := side M h) (cl (P.cn h σ y w l).2) (P.cn h σ y w l).1 y₁ = avz (n := side M h) (cl (P.cn h σ' y' w' l').2) (P.cn h σ' y' w' l').1 y₁ := by
   refine (avz_fib (n := side M h) (P.cn h σ y w l).1 y.2 (lnk (TyR.raw P h σ y w l)) y₁).trans (Eq.trans ?_ (avz_fib (n := side M h) (P.cn h σ' y' w' l').1 y'.2 (lnk (TyR.raw P h σ' y' w' l')) y₁).symm)
   exact congrArg _ (sum_congr rfl fun t _ => h1 t)
 
 /-- **the exponent of the kernel** reads one block and the coarse site. -/
-theorem kerX_agd {y₁ : Si (side M h)} (h0 : y.1 y₁ = y'.1 y₁) (h1 : ∀ t : Offs, (P.cn h σ y w l).1 (pt (n := side M h) y₁ t) = (P.cn h σ' y' w' l').1 (pt (n := side M h) y₁ t)) :
+theorem kerX_agd [LamR] {y₁ : Si (side M h)} (h0 : y.1 y₁ = y'.1 y₁) (h1 : ∀ t : Offs, (P.cn h σ y w l).1 (pt (n := side M h) y₁ t) = (P.cn h σ' y' w' l').1 (pt (n := side M h) y₁ t)) :
     kerX (n := side M h) y (P.cn h σ y w l) y₁ = kerX (n := side M h) y' (P.cn h σ' y' w' l') y₁ := by
   unfold kerX
   rw [h0, avz_agd h1]
 
 variable (P h) in
 /-- what the centre reads: the configuration in the ball of radius `s h`. -/
-def Rd : Prop := ∀ (y y' : Yy (side M h)) (y₀ : Si (side M h)), (∀ x, dT x y₀ ≤ P.s h → y.1 x = y'.1 x) → (∀ b : Bo (side M h), dT b.1 y₀ ≤ P.s h → dT (b.1 + ev _ b.2) y₀ ≤ P.s h → y.2 b = y'.2 b) →
+def Rd [LamR] : Prop := ∀ (y y' : Yy (side M h)) (y₀ : Si (side M h)), (∀ x, dT x y₀ ≤ P.s h → y.1 x = y'.1 x) → (∀ b : Bo (side M h), dT b.1 y₀ ≤ P.s h → dT (b.1 + ev _ b.2) y₀ ≤ P.s h → y.2 b = y'.2 b) →
     (P.p.Rgl h (P.s h) P.c₇ y y₀ ↔ P.p.Rgl h (P.s h) P.c₇ y' y₀) ∧ (∀ x, bl (n := side M h) x = y₀ → P.p.zc h (P.s h) P.c₇ y x = P.p.zc h (P.s h) P.c₇ y' x) ∧ ∀ b : frB (side M h), bl b.1.1 = y₀ → P.p.tc h (P.s h) P.c₇ y b = P.p.tc h (P.s h) P.c₇ y' b
 
 /-- **the window of a held site**: it reads the held labels and what the centre reads. -/
-theorem winL_agd (hR : Rd P h) (t : ℝ) {x : Si (side M (h + 1))} (h1 : x ∈ HO σ h) (h2 : x ∈ HO σ' h) (hw : (w h).1 x = (w' h).1 x) (hw' : ∀ b : frB (side M h), b.1.1 = x → (w h).2 b = (w' h).2 b)
+theorem winL_agd [LamR] (hR : Rd P h) (t : ℝ) {x : Si (side M (h + 1))} (h1 : x ∈ HO σ h) (h2 : x ∈ HO σ' h) (hw : (w h).1 x = (w' h).1 x) (hw' : ∀ b : frB (side M h), b.1.1 = x → (w h).2 b = (w' h).2 b)
     {S : Finset (Si (side M h))} (hS : ∀ z, dT z (bl (n := side M h) x) ≤ P.s h → z ∈ S) (hy : Agd S y y') : P.winL h t (P.cn h σ y w l) y x = P.winL h t (P.cn h σ' y' w' l') y' x := by
   obtain ⟨r1, r2, r3⟩ := hR y y' (bl (n := side M h) x) (fun z hz => hy.1 z (hS z hz)) fun b hb1 hb2 => hy.2 b (hS _ hb1) (hS _ hb2)
   have a1 : (axY (n := side M h) (P.cn h σ y w l)).1 x = (axY (n := side M h) (P.cn h σ' y' w' l')).1 x := by
@@ -322,7 +322,7 @@ theorem cdc_agd {i : ℕ} {S : Finset (Si (side M i))} {Y Y' : Yy (side M i)} (H
     rw [plaqU_agd H h1 h2 h3 h4]
 
 /-- **the cutoff of an element** whose sites are held. -/
-theorem chiS_agd {σ σ' : Fam g} {w w' : Wd M} {y y' : Yy (side M h)} {l l' : Lb (side M h) → ℝ} {HH : Finset (Si (side M (h + 1)))} (H : Agd HH (P.cn h σ y w l) (P.cn h σ' y' w' l')) (hy : Agd (HH.image (bl (n := side M h))) y y')
+theorem chiS_agd [LamR] {σ σ' : Fam g} {w w' : Wd M} {y y' : Yy (side M h)} {l l' : Lb (side M h) → ℝ} {HH : Finset (Si (side M (h + 1)))} (H : Agd HH (P.cn h σ y w l) (P.cn h σ' y' w' l')) (hy : Agd (HH.image (bl (n := side M h))) y y')
     {e : El (side M h)} (he : ste e ⊆ HH) : P.chiS h (P.cn h σ y w l) y.1 e = P.chiS h (P.cn h σ' y' w' l') y'.1 e := by
   have key : P.p.cnd h (P.pk (h + 1)) (P.cn h σ y w l) y.1 e ↔ P.p.cnd h (P.pk (h + 1)) (P.cn h σ' y' w' l') y'.1 e := by
     rcases e with x | y₁ | b | q
@@ -458,20 +458,20 @@ theorem glu_snd (hσ : IsFam g σ) (hh : h < g.N) (c : ↥σ) {b : frB (side M h
 theorem HO1_sub (hσ : IsFam g σ) (hh : h < g.N) (c : ↥σ) : HO {c.1} h ⊆ HO σ h := fun x hx => by
   rw [GeP.HO_union hσ hh]; exact mem_biUnion.2 ⟨c.1, c.2, hx⟩
 
-theorem fld_step (hσ : IsFam g σ) (hh : h < g.N) (c : ↥σ) (H : Agd (RR {c.1} h) (P.fldV σ (glu n σ w) y v h) (P.fldC n c.1 y (w c) h)) : Agd (HO {c.1} h) (P.fldV σ (glu n σ w) y v (h + 1)) (P.fldC n c.1 y (w c) (h + 1)) := by
+theorem fld_step [LamR] (hσ : IsFam g σ) (hh : h < g.N) (c : ↥σ) (H : Agd (RR {c.1} h) (P.fldV σ (glu n σ w) y v h) (P.fldC n c.1 y (w c) h)) : Agd (HO {c.1} h) (P.fldV σ (glu n σ w) y v (h + 1)) (P.fldC n c.1 y (w c) (h + 1)) := by
   refine cn_agd (GeP.HO_blk {c.1} h) (HO1_sub hσ hh c) (Subset.refl _) (fun x hx => glu_fst hσ hh c hx) (fun b hb => glu_snd hσ hh c hb) ?_
   rw [← UnR.RR_lt _ hh]
   exact H
 
 /-- **the fields of a family agree with those of a component** at its held sites and at the bonds between them. -/
-theorem fld_RR (hσ : IsFam g σ) (c : ↥σ) : ∀ h, h ≤ g.N → Agd (RR {c.1} h) (P.fldV σ (glu n σ w) y v h) (P.fldC n c.1 y (w c) h)
+theorem fld_RR [LamR] (hσ : IsFam g σ) (c : ↥σ) : ∀ h, h ≤ g.N → Agd (RR {c.1} h) (P.fldV σ (glu n σ w) y v h) (P.fldC n c.1 y (w c) h)
   | 0, _ => Agd.rfl'
   | h + 1, hh => (fld_step hσ (show h < g.N by omega) c (fld_RR hσ c h (by omega))).mono (UnR.RR_sub_HO _ h)
 
-theorem fld_HO (hσ : IsFam g σ) (hh : h < g.N) (c : ↥σ) : Agd (HO {c.1} h) (P.fldV σ (glu n σ w) y v (h + 1)) (P.fldC n c.1 y (w c) (h + 1)) := fld_step hσ hh c (fld_RR hσ c h hh.le)
+theorem fld_HO [LamR] (hσ : IsFam g σ) (hh : h < g.N) (c : ↥σ) : Agd (HO {c.1} h) (P.fldV σ (glu n σ w) y v (h + 1)) (P.fldC n c.1 y (w c) (h + 1)) := fld_step hσ hh c (fld_RR hσ c h hh.le)
 
 /-- the configurations agree where the centre at a held site reads them. -/
-theorem fld_ball (hσ : IsFam g σ) (hh : h < g.N) (hp : ∀ h, h < g.N → PavM (g.p h) (P.rh (h + 1))) (hs : ∀ i, i + 1 < g.N → P.s (i + 1) ≤ P.rh (i + 1)) (c : ↥σ) {x : Si (side M (h + 1))} (hx : x ∈ HO {c.1} h) :
+theorem fld_ball [LamR] (hσ : IsFam g σ) (hh : h < g.N) (hp : ∀ h, h < g.N → PavM (g.p h) (P.rh (h + 1))) (hs : ∀ i, i + 1 < g.N → P.s (i + 1) ≤ P.rh (i + 1)) (c : ↥σ) {x : Si (side M (h + 1))} (hx : x ∈ HO {c.1} h) :
     ∃ S : Finset (Si (side M h)), (∀ z, dT z (bl (n := side M h) x) ≤ P.s h → z ∈ S) ∧ Agd S (P.fldV σ (glu n σ w) y v h) (P.fldC n c.1 y (w c) h) := by
   cases h with
   | zero => exact ⟨univ, fun _ _ => mem_univ _, Agd.rfl'⟩
@@ -494,7 +494,7 @@ theorem ind_prod {ι : Type} [Fintype ι] {A : Prop} {B : ι → Prop} {_ : Deci
     exact (prod_eq_zero (mem_univ i) (if_neg hi)).symm
 
 /-- the windows of the cubes outside the removed set are the windows of the live sites. -/
-theorem win_live (K : ℝ) (Y : Yy (side M (h + 1))) (Y' : Yy (side M h)) (chi : El (side M h) → ℝ) (W' : Finset (El (side M h)) → ℝ) (V : Finset (El (side M h))) :
+theorem win_live [LamR] (K : ℝ) (Y : Yy (side M (h + 1))) (Y' : Yy (side M h)) (chi : El (side M h) → ℝ) (W' : Finset (El (side M h)) → ℝ) (V : Finset (El (side M h))) :
     ∏ q ∈ univ \ ((g.p h).geo (RR σ (h + 1))).rem' ((Str.joinF σ).t h).1 ((Str.joinF σ).t h).2.1 ((Str.joinF σ).t h).2.2, (P.numS K h chi Y Y' W').w V q = P.wnS K h (HO σ h) Y Y' := by
   unfold RPar.wnS
   rw [← prod_fiberwise_of_maps_to (g := (g.p h).pav) (t := univ \ ((g.p h).geo (RR σ (h + 1))).rem' ((Str.joinF σ).t h).1 ((Str.joinF σ).t h).2.1 ((Str.joinF σ).t h).2.2)
@@ -507,7 +507,7 @@ theorem win_live (K : ℝ) (Y : Yy (side M (h + 1))) (Y' : Yy (side M h)) (chi :
   refine ⟨fun e => ⟨mem_sdiff.2 ⟨mem_univ _, fun h' => (mem_sdiff.1 hq).2 (e.2 ▸ (GeP.mem_HO σ h x).1 h')⟩, e.2⟩, fun e => ⟨mem_univ _, e.2⟩⟩
 
 /-- the conditions left by the step before are the conditions left on the components. -/
-theorem left_iff (hσ : IsFam g σ) (hh : h + 1 < g.N) (t : ℝ) :
+theorem left_iff [LamR] (hσ : IsFam g σ) (hh : h + 1 < g.N) (t : ℝ) :
     (∀ e : EC (side M (h + 1)), Disjoint (crn e) (Dps (Str.joinF σ) (h + 1)) → (¬ Disjoint (crn e) (RR σ (h + 1)) ∨ toE (n := side M h) e ∈ ((Str.joinF σ).t h).1) → P.cdc (h + 1) t (P.fldV σ (glu n σ w) y v (h + 1)) e) ↔
       ∀ c : ↥σ, ∀ e : EC (side M (h + 1)), Disjoint (crn e) (Dps c.1 (h + 1)) → (¬ Disjoint (crn e) (RR (g := g) {c.1} (h + 1)) ∨ toE (n := side M h) e ∈ (c.1.t h).1) → P.cdc (h + 1) t (P.fldC n c.1 y (w c) (h + 1)) e := by
   have hh' : h < g.N := by omega
@@ -559,7 +559,7 @@ theorem left_iff (hσ : IsFam g σ) (hh : h + 1 < g.N) (t : ℝ) :
     exact (cdc_agd (fld_HO hσ hh' c) t he).2 (H c e ((dis c e he).1 h1) hc)
 
 /-- **the factor of a joint structure at one step** (Theta alone), for any cutoffs `chi`, `chic` and any factors `W'` that agree. -/
-theorem Theta_step (hσ : IsFam g σ) (hh : h < g.N) (hR : Rd P h) (hp : ∀ h, h < g.N → PavM (g.p h) (P.rh (h + 1))) (hs : ∀ i, i + 1 < g.N → P.s (i + 1) ≤ P.rh (i + 1)) (K : ℝ)
+theorem Theta_step [LamR] (hσ : IsFam g σ) (hh : h < g.N) (hR : Rd P h) (hp : ∀ h, h < g.N → PavM (g.p h) (P.rh (h + 1))) (hs : ∀ i, i + 1 < g.N → P.s (i + 1) ≤ P.rh (i + 1)) (K : ℝ)
     {chi : El (side M h) → ℝ} {chic : ↥σ → El (side M h) → ℝ} {W' : Finset (El (side M h)) → ℝ} {Wc : ↥σ → Finset (El (side M h)) → ℝ} (hchi : ∀ (c : ↥σ) e, ste e ⊆ HO {c.1} h → chi e = chic c e) (hW : W' ((Str.joinF σ).t h).1 = ∏ c : ↥σ, Wc c (c.1.t h).1) :
     ((g.p h).geo (RR σ (h + 1))).Theta (P.numS K h chi (P.fldV σ (glu n σ w) y v (h + 1)) (P.fldV σ (glu n σ w) y v h) W') ((Str.joinF σ).t h) =
       (∏ c : ↥σ, ((g.p h).geo (RR (g := g) {c.1} (h + 1))).Theta (P.numC n c.1 y (w c) K h (chic c) (Wc c)) (c.1.t h)) * P.wnS K h (HO σ h) (P.fldV σ (glu n σ w) y v (h + 1)) (P.fldV σ (glu n σ w) y v h) := by
@@ -582,7 +582,7 @@ theorem Theta_step (hσ : IsFam g σ) (hh : h < g.N) (hR : Rd P h) (hp : ∀ h, 
     exact if_neg hq
 
 /-- **the first clause of `FactS`.** -/
-theorem thS_fam (hσ : IsFam g σ) (hh : h + 1 < g.N) (hR : Rd P h) (hp : ∀ h, h < g.N → PavM (g.p h) (P.rh (h + 1))) (hs : ∀ i, i + 1 < g.N → P.s (i + 1) ≤ P.rh (i + 1)) (K : ℝ) :
+theorem thS_fam [LamR] (hσ : IsFam g σ) (hh : h + 1 < g.N) (hR : Rd P h) (hp : ∀ h, h < g.N → PavM (g.p h) (P.rh (h + 1))) (hs : ∀ i, i + 1 < g.N → P.s (i + 1) ≤ P.rh (i + 1)) (K : ℝ) :
     P.thS K h (RRs (Str.joinF σ) (h + 1)) (Dps (Str.joinF σ) (h + 1)) ((Str.joinF σ).t h) (P.fldV σ (glu n σ w) y v (h + 1)) (P.fldV σ (glu n σ w) y v h) =
       (∏ c : ↥σ, P.tC n c.1 y (w c) K h) * P.wnS K h (HO σ h) (P.fldV σ (glu n σ w) y v (h + 1)) (P.fldV σ (glu n σ w) y v h) := by
   have hh' : h < g.N := by omega
@@ -598,7 +598,7 @@ theorem thS_fam (hσ : IsFam g σ) (hh : h + 1 < g.N) (hR : Rd P h) (hp : ∀ h,
   congr
 
 /-- **the second clause of `FactS`**: the kernels at the removed coarse sites. -/
-theorem kC_fam (hσ : IsFam g σ) (hh : h < g.N) :
+theorem kC_fam [LamR] (hσ : IsFam g σ) (hh : h < g.N) :
     ∏ y₁ ∈ RR σ h, (Real.pi⁻¹ * Real.exp (-kerX (n := side M h) (P.fldV σ (glu n σ w) y v h) (P.fldV σ (glu n σ w) y v (h + 1)) y₁)) = ∏ c : ↥σ, P.kC n c.1 y (w c) h := by
   unfold RPar.kC
   refine prod_fam (univ : Finset ↥σ) (fun y₁ => by rw [GeP.RR_union hσ hh.le]; exact sub_fam) (fun c _ c' _ hn y₁ h1 h2 => RR_disj hσ hh c.2 c'.2 (fun e => hn (Subtype.ext e)) h1 h2) fun c _ y₁ h1 => ?_
@@ -630,7 +630,7 @@ variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h n : ℕ} {σ : 
 
 /-! ## the constants -/
 
-theorem LL_succ {A : RBase} {K cR : ℝ} (hP : P.Good A K cR 1) (i : ℕ) : P.LL (i + 1) ≤ P.LL i + 1 := by
+theorem LL_succ [LamR] {A : RBase} {K cR : ℝ} (hP : P.Good A K cR 1) (i : ℕ) : P.LL (i + 1) ≤ P.LL i + 1 := by
   rw [GeP.LL_eq hP, GeP.LL_eq hP]
   have h1 := GeP.log_sqrt5
   have h2 : 0 ≤ Real.log (Real.sqrt 5) := Real.log_nonneg (Real.one_le_sqrt.2 (by norm_num))
@@ -638,7 +638,7 @@ theorem LL_succ {A : RBase} {K cR : ℝ} (hP : P.Good A K cR 1) (i : ℕ) : P.LL
   nlinarith
 
 /-- the balls of the centres are smaller than the cubes of the height below. -/
-theorem s_le_rh {A : RBase} {K cR : ℝ} (hK : 1 ≤ K) (hP : P.Good A K cR 1) (i : ℕ) (hi : i + 1 < g.N) : P.s (i + 1) ≤ P.rh (i + 1) := by
+theorem s_le_rh [LamR] {A : RBase} {K cR : ℝ} (hK : 1 ≤ K) (hP : P.Good A K cR 1) (i : ℕ) (hi : i + 1 < g.N) : P.s (i + 1) ≤ P.rh (i + 1) := by
   have h1 := hP.rh_up (i + 1 + 1) (by omega) (by omega)
   have h2 := hP.rh_low (i + 1) (by omega) (by omega)
   have h3 := LL_succ hP (i + 1)
@@ -651,7 +651,7 @@ theorem s_le_rh {A : RBase} {K cR : ℝ} (hK : 1 ≤ K) (hP : P.Good A K cR 1) (
 end FsP
 
 /-- **the factor of a joint structure at a step** is the product of the factors of its components, times the windows of the live sites. -/
-theorem factS : FactS := by
+theorem factS [LamR] : FactS := by
   intro δ Mc gM k hδ hMc h0 h1 F1 F3 hol
   obtain ⟨Cc, _, HC⟩ := cenLaw δ Mc gM k hδ hMc h0 h1 F1 hol
   refine ⟨1, 1, 1, one_pos, le_rfl, le_rfl, one_pos, 1, one_pos, fun A hA e1 e2 _ e4 _ κ₁ ε _ _ => ⟨1, 100, le_rfl, by norm_num, fun K hK => ?_⟩⟩
@@ -785,7 +785,7 @@ theorem small_cdc {Pw t : ℝ} (he : 0 < P.p.eh 0) (h1 : 1 ≤ Pw) (h2 : 4 * Pw 
 end FsP
 
 /-- **the conditions left on the unit lattice** are those of the components. -/
-theorem factU : FactU := by
+theorem factU [LamR] : FactU := by
   refine GeP.rlem_of _ ?_
   intro A K cR M κ _ g P hK hP n hN Pw h1 h2 h3 h4 σ hσ x hx _ hs
   have he : 0 < P.p.eh 0 := ScP.eh_pos hP 0

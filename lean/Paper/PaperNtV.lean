@@ -15,7 +15,7 @@ namespace PaperLean
 noncomputable section
 
 /-- **the goal from the uniform estimates** (the frame of `R2.infinite_mass`, with one rate). -/
-theorem goalNT_of (hC : SrcCont) (hD : SrcDeriv) (hL : LimNT) (hLow : SrcLow) (δbar : ℝ) (h0 : 0 < δbar) (h1 : δbar ≤ (10 : ℝ) ^ (-399 : ℤ)) (H : UniformNT δbar) : GoalNT := by
+theorem goalNT_of [LamR] (hC : SrcCont) (hD : SrcDeriv) (hL : LimNT) (hLow : SrcLow) (δbar : ℝ) (h0 : 0 < δbar) (h1 : δbar ≤ (10 : ℝ) ^ (-399 : ℤ)) (H : UniformNT δbar) : GoalNT := by
   classical
   -- one function `δm` for every pair `δ₀, ℓ`
   have g1 : ∀ δ₀ : ℝ, ∃ (j : ℕ) (m C₁ ℓmin : ℝ), ∀ hδ : 0 < δ₀, δ₀ ≤ δbar → 0 < j ∧ Even j ∧ 0 < m ∧ ∀ ℓ : ℝ, ℓmin ≤ ℓ →
@@ -74,7 +74,7 @@ theorem goalNT_of (hC : SrcCont) (hD : SrcDeriv) (hL : LimNT) (hLow : SrcLow) (�
     ⟨fc Z hZ, (gap_of_fineClustering interface_proved P4 hc δ₀ ℓ hδ hle hℓ).2 Z hZ, hL hC hD δ₀ hδ ℓ (j δ₀) hj0 hj2 (δm δ₀ ℓ) 1 (R2.Zl δ₀ ℓ (j δ₀) (δm δ₀ ℓ)) (fun N _ => fa N) ψ ε₀ c₃ s1 s2 s3 s4 Z hZ⟩⟩
 
 /-- **the main theorem with a limit that is not empty**, from the two printed inputs and `SrcLow`. -/
-theorem mainNT_of (hLow : SrcLow) (hS : LitScalar) (hG : LitGauge) : GoalNT := by
+theorem mainNT_of [LamR] (hLow : SrcLow) (hS : LitScalar) (hG : LitGauge) : GoalNT := by
   obtain ⟨δbar, h0, h1, H⟩ := uniformNT hS hG flowHF goodEx obsLaw expEx locThm intThm convT formH thmCThm priceC
     (unitTilt (unitBulk gasBulk) abstOK boundsMono freeLabel) boundsMono intSumU rowH mdlMean avgShift avgForm (avgLow mdlMean)
   exact goalNT_of srcCont srcDeriv limNT hLow δbar h0 h1 H

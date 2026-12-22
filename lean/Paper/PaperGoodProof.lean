@@ -193,7 +193,7 @@ theorem connS_mono {M : ℕ} [NeZero M] {r r' : ℕ} (h : r ≤ r') {S : Finset 
 def Lf (l : ℝ) (N i : ℕ) : ℝ := -Real.log (Higgs3dCurv.ef l N * Real.sqrt 5 ^ (N - i))
 def Pf (K l : ℝ) (N h : ℕ) : ℝ := K ^ 2 * Lf l N (h + 1) ^ 8
 
-def parF (A : RBase) (K l δ₀ : ℝ) {M N : ℕ} [NeZero M] (G : GKer M N A.δ A.Mc) : Par M N where
+def parF [LamR] (A : RBase) (K l δ₀ : ℝ) {M N : ℕ} [NeZero M] (G : GKer M N A.δ A.Mc) : Par M N where
   δ := A.δ
   Mc := A.Mc
   K := G
@@ -202,7 +202,7 @@ def parF (A : RBase) (K l δ₀ : ℝ) {M N : ℕ} [NeZero M] (G : GKer M N A.δ
   x₀ := δ₀ / 5 ^ N
   chi := fun h r => if |r| ≤ Pf K l N h then 1 else 0
 
-theorem flow_ex (A : RBase) (hFA : FlowA A) {K δ₀ : ℝ} (hK : 1 ≤ K) (hδ : 0 < δ₀) (hδ' : δ₀ ≤ A.cD) : ∃ l₀ : ℝ, ∀ l : ℝ, l₀ ≤ l → ∀ (M N : ℕ) [NeZero M] (G : GKer M N A.δ A.Mc), 2 * A.k.M₁ ∣ M →
+theorem flow_ex [LamR] (A : RBase) (hFA : FlowA A) {K δ₀ : ℝ} (hK : 1 ≤ K) (hδ : 0 < δ₀) (hδ' : δ₀ ≤ A.cD) : ∃ l₀ : ℝ, ∀ l : ℝ, l₀ ≤ l → ∀ (M N : ℕ) [NeZero M] (G : GKer M N A.δ A.Mc), 2 * A.k.M₁ ∣ M →
     ∃ μ : ℝ, |μ| ≤ A.CW ∧ ∀ h, h ≤ N → Loc (parF A K l δ₀ G) A.γ A.cD h ((parF A K l δ₀ G).WW μ h) A.CW ∧ ‖(parF A K l δ₀ G).mm μ h‖ ≤ A.CW * 25 ^ (N - h) := by
   obtain ⟨ε₁, Pm, hε, hPm, H⟩ := hFA
   obtain ⟨l₁, hl₁⟩ := small_of (27 / 125 * K ^ 6) ε₁ 1 24 hε one_pos
@@ -264,7 +264,7 @@ theorem geoF_bx {M N r : ℕ} [NeZero M] (hr : 1 ≤ r) (p : ∀ h, Paving M h r
   show (if e : N = N then e ▸ bx i else ∅) = bx i
   simp
 
-def rparF (A : RBase) (K cR l δ₀ μ : ℝ) {M N r : ℕ} [NeZero M] (hr : 1 ≤ r) (p : ∀ h, Paving M h r) (bx : Fin 2 → Finset (Si (side M N))) (hbx : ∀ i, (bx i).Nonempty ∧ ConnS 1 ((bx i).image (up M N)))
+def rparF [LamR] (A : RBase) (K cR l δ₀ μ : ℝ) {M N r : ℕ} [NeZero M] (hr : 1 ≤ r) (p : ∀ h, Paving M h r) (bx : Fin 2 → Finset (Si (side M N))) (hbx : ∀ i, (bx i).Nonempty ∧ ConnS 1 ((bx i).image (up M N)))
     (G : GKer M N A.δ A.Mc) : RPar (geoF hr p bx hbx) where
   p := parF A K l δ₀ G
   s := fun h => rhN K l (h + 1) / 10 - 6
@@ -276,7 +276,7 @@ def rparF (A : RBase) (K cR l δ₀ μ : ℝ) {M N r : ℕ} [NeZero M] (hr : 1 �
 end GoP
 
 /-- **Good parameters exist.** -/
-theorem goodEx : GoodEx := by
+theorem goodEx [LamR] : GoodEx := by
   intro A hOK hGK hFA K cR η hK hcR hη δ₀ hδ hδη hδc
   obtain ⟨l₁, H₁⟩ := GoP.flow_ex A hFA hK hδ hδc
   obtain ⟨l₂, H₂⟩ := GoP.small_of 1 η (1 / 4) 100 hη (by norm_num)

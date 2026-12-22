@@ -20,7 +20,7 @@ section Win
 
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ}
 
-theorem Theta_win {K : ℝ} (chi : El (side M h) → ℝ) (Y : Yy (side M (h + 1))) (Y' : Yy (side M h)) (W' : Finset (El (side M h)) → ℝ) (Rm : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)) (ht : ((g.p h).geo Rm).IsStr t)
+theorem Theta_win [LamR] {K : ℝ} (chi : El (side M h) → ℝ) (Y : Yy (side M (h + 1))) (Y' : Yy (side M h)) (W' : Finset (El (side M h)) → ℝ) (Rm : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)) (ht : ((g.p h).geo Rm).IsStr t)
     (h0 : ((g.p h).geo Rm).Theta (P.numS K h chi Y Y' W') t ≠ 0) : P.wnS K h (hold (g.p h) Rm t) Y Y' = 1 := by
   have h1 := ((Geo.edge _ _ ((g.p h).geo Rm) (P.numS K h chi Y Y' W') t ht).1 h0).2
   refine prod_eq_one fun x hx => ?_
@@ -33,20 +33,20 @@ theorem Theta_win {K : ℝ} (chi : El (side M h) → ℝ) (Y : Yy (side M (h + 1
   · exact h5 rfl
   · exact h4 rfl
 
-theorem thS_win {K : ℝ} (Rm Dp : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)) (Y : Yy (side M (h + 1))) (Y' : Yy (side M h)) (h0 : P.thS K h Rm Dp t Y Y' ≠ 0) : P.wnS K h (hold (g.p h) Rm t) Y Y' = 1 := by
+theorem thS_win [LamR] {K : ℝ} (Rm Dp : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)) (Y : Yy (side M (h + 1))) (Y' : Yy (side M h)) (h0 : P.thS K h Rm Dp t Y Y' ≠ 0) : P.wnS K h (hold (g.p h) Rm t) Y Y' = 1 := by
   unfold RPar.thS at h0
   split_ifs at h0 with h1 h2
   · rw [mul_one] at h0; exact Theta_win _ Y Y' _ Rm t h1 h0
   · rw [mul_zero] at h0; exact absurd rfl h0
   · exact absurd rfl h0
 
-theorem thZ_win {K : ℝ} (Rm : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)) (Y : Yy (5 * side M h)) (m : Cl (5 * side M h)) (Y' : Yy (side M h)) (h0 : P.thZ K h Rm t Y m Y' ≠ 0) : P.wnS K h (hold (g.p h) Rm t) Y Y' = 1 := by
+theorem thZ_win [LamR] {K : ℝ} (Rm : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)) (Y : Yy (5 * side M h)) (m : Cl (5 * side M h)) (Y' : Yy (side M h)) (h0 : P.thZ K h Rm t Y m Y' ≠ 0) : P.wnS K h (hold (g.p h) Rm t) Y Y' = 1 := by
   unfold RPar.thZ at h0
   split_ifs at h0 with h1
   · exact Theta_win _ Y Y' _ Rm t h1 h0
   · exact absurd rfl h0
 
-theorem thS_le {K : ℝ} (hK : 1 ≤ K) (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1)) (Rm Dp : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)) (Y : Yy (side M (h + 1))) (Y' : Yy (side M h)) : |P.thS K h Rm Dp t Y Y'| ≤ 1 := by
+theorem thS_le [LamR] {K : ℝ} (hK : 1 ≤ K) (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1)) (Rm Dp : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)) (Y : Yy (side M (h + 1))) (Y' : Yy (side M h)) : |P.thS K h Rm Dp t Y Y'| ≤ 1 := by
   unfold RPar.thS
   split_ifs with h1 h2
   · rw [mul_one]
@@ -56,7 +56,7 @@ theorem thS_le {K : ℝ} (hK : 1 ≤ K) (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.
   · rw [mul_zero, abs_zero]; exact zero_le_one
   · rw [abs_zero]; exact zero_le_one
 
-theorem thZ_le {K : ℝ} (hK : 1 ≤ K) (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1)) (Rm : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)) (Y : Yy (5 * side M h)) (m : Cl (5 * side M h)) (Y' : Yy (side M h)) : |P.thZ K h Rm t Y m Y'| ≤ 1 := by
+theorem thZ_le [LamR] {K : ℝ} (hK : 1 ≤ K) (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1)) (Rm : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)) (Y : Yy (5 * side M h)) (m : Cl (5 * side M h)) (Y' : Yy (side M h)) : |P.thZ K h Rm t Y m Y'| ≤ 1 := by
   unfold RPar.thZ
   split_ifs with h1
   · refine ScP.Theta_le _ _ (fun e => ?_) (fun V q => ScP.num_ws hK hp he _ Y Y' _ V q) (fun V => ?_) t h1
@@ -73,23 +73,23 @@ section Spec
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) (K : ℝ) (n : ℕ) (s : Str g.p) (Xb : (Pl (5 * side M n) → ℝ) → ℂ)
 
 /-- the weight of the model with the observable. -/
-def gZ (Z : Yy (5 * side M n)) (m : Cl (5 * side M n)) : ℂ := (wgt0 (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Z (curvC P.p.e₀ Z.2 m.1) : ℂ) * Xb (curvC P.p.e₀ Z.2 m.1)
-def tTop (Z : Yy (5 * side M n)) (y : Yy (side M n)) : ℂ := ∑' m, gZ P n Xb Z m * ((P.thZ K n (RRs s (n + 1)) (s.t n) Z m y : ℝ) : ℂ)
-def TTop (Z : Yy (5 * side M n)) (y : Yy (side M n)) : ℝ≥0∞ := ∑' m, ‖gZ P n Xb Z m * ((P.thZ K n (RRs s (n + 1)) (s.t n) Z m y : ℝ) : ℂ)‖ₑ
+def gZ [LamR] (Z : Yy (5 * side M n)) (m : Cl (5 * side M n)) : ℂ := (wgt0 (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Z (curvC P.p.e₀ Z.2 m.1) : ℂ) * Xb (curvC P.p.e₀ Z.2 m.1)
+def tTop [LamR] (Z : Yy (5 * side M n)) (y : Yy (side M n)) : ℂ := ∑' m, gZ P n Xb Z m * ((P.thZ K n (RRs s (n + 1)) (s.t n) Z m y : ℝ) : ℂ)
+def TTop [LamR] (Z : Yy (5 * side M n)) (y : Yy (side M n)) : ℝ≥0∞ := ∑' m, ‖gZ P n Xb Z m * ((P.thZ K n (RRs s (n + 1)) (s.t n) Z m y : ℝ) : ℂ)‖ₑ
 
 /-- the factors of all steps. -/
-def th (i : ℕ) : Yy (5 * side M i) → Yy (side M i) → ℂ := if h : i = n then h ▸ tTop P K n s Xb else if i < n then fun Z y => ((P.thS K i (RRs s (i + 1)) (Dps s (i + 1)) (s.t i) Z y : ℝ) : ℂ) else fun _ _ => 0
-def Th (i : ℕ) : Yy (5 * side M i) → Yy (side M i) → ℝ≥0∞ := if h : i = n then h ▸ TTop P K n s Xb else if i < n then fun Z y => ‖((P.thS K i (RRs s (i + 1)) (Dps s (i + 1)) (s.t i) Z y : ℝ) : ℂ)‖ₑ else fun _ _ => 0
+def th [LamR] (i : ℕ) : Yy (5 * side M i) → Yy (side M i) → ℂ := if h : i = n then h ▸ tTop P K n s Xb else if i < n then fun Z y => ((P.thS K i (RRs s (i + 1)) (Dps s (i + 1)) (s.t i) Z y : ℝ) : ℂ) else fun _ _ => 0
+def Th [LamR] (i : ℕ) : Yy (5 * side M i) → Yy (side M i) → ℝ≥0∞ := if h : i = n then h ▸ TTop P K n s Xb else if i < n then fun Z y => ‖((P.thS K i (RRs s (i + 1)) (Dps s (i + 1)) (s.t i) Z y : ℝ) : ℂ)‖ₑ else fun _ _ => 0
 
-theorem th_n : th P K n s Xb n = tTop P K n s Xb := by unfold th; rw [dif_pos rfl]
-theorem Th_n : Th P K n s Xb n = TTop P K n s Xb := by unfold Th; rw [dif_pos rfl]
-theorem th_lt {i : ℕ} (hi : i < n) : th P K n s Xb i = fun Z y => ((P.thS K i (RRs s (i + 1)) (Dps s (i + 1)) (s.t i) Z y : ℝ) : ℂ) := by unfold th; rw [dif_neg (by omega), if_pos hi]; rfl
-theorem Th_lt {i : ℕ} (hi : i < n) : Th P K n s Xb i = fun Z y => ‖((P.thS K i (RRs s (i + 1)) (Dps s (i + 1)) (s.t i) Z y : ℝ) : ℂ)‖ₑ := by unfold Th; rw [dif_neg (by omega), if_pos hi]; rfl
-theorem th_gt {i : ℕ} (hi : n < i) : th P K n s Xb i = fun _ _ => 0 := by unfold th; rw [dif_neg (by omega), if_neg (by omega)]
-theorem Th_gt {i : ℕ} (hi : n < i) : Th P K n s Xb i = fun _ _ => 0 := by unfold Th; rw [dif_neg (by omega), if_neg (by omega)]
+theorem th_n [LamR] : th P K n s Xb n = tTop P K n s Xb := by unfold th; rw [dif_pos rfl]
+theorem Th_n [LamR] : Th P K n s Xb n = TTop P K n s Xb := by unfold Th; rw [dif_pos rfl]
+theorem th_lt [LamR] {i : ℕ} (hi : i < n) : th P K n s Xb i = fun Z y => ((P.thS K i (RRs s (i + 1)) (Dps s (i + 1)) (s.t i) Z y : ℝ) : ℂ) := by unfold th; rw [dif_neg (by omega), if_pos hi]; rfl
+theorem Th_lt [LamR] {i : ℕ} (hi : i < n) : Th P K n s Xb i = fun Z y => ‖((P.thS K i (RRs s (i + 1)) (Dps s (i + 1)) (s.t i) Z y : ℝ) : ℂ)‖ₑ := by unfold Th; rw [dif_neg (by omega), if_pos hi]; rfl
+theorem th_gt [LamR] {i : ℕ} (hi : n < i) : th P K n s Xb i = fun _ _ => 0 := by unfold th; rw [dif_neg (by omega), if_neg (by omega)]
+theorem Th_gt [LamR] {i : ℕ} (hi : n < i) : Th P K n s Xb i = fun _ _ => 0 := by unfold Th; rw [dif_neg (by omega), if_neg (by omega)]
 
 /-- **the chain is the density of the structure.** -/
-theorem Fd_eq : Fd (th P K n s Xb) (n + 1) 0 = P.dnsS K s n (P.fstS K s n Xb) := by
+theorem Fd_eq [LamR] : Fd (th P K n s Xb) (n + 1) 0 = P.dnsS K s n (P.fstS K s n Xb) := by
   have h0 : (Fd (th P K n s Xb) 1 n : Yy (side M n) → ℂ) = P.fstS K s n Xb := by
     funext y
     show ∫ Y : Yy (5 * side M n), (1 : ℂ) * (th P K n s Xb n (eff y Y) y * (kr (eff y Y) y : ℂ)) ∂(volY (5 * side M n)) = _
@@ -124,21 +124,21 @@ theorem Fd_eq : Fd (th P K n s Xb) (n + 1) 0 = P.dnsS K s n (P.fstS K s n Xb) :=
 
 variable {P K n s Xb}
 
-theorem ms_gZ (hX : Measurable Xb) (m : Cl (5 * side M n)) : Measurable fun Z : Yy (5 * side M n) => gZ P n Xb Z m := by
-  have h1 := StP.meas_wgt0 (n := 5 * side M n) P.p.e₀ (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) m.1
+theorem ms_gZ [LamR] (hX : Measurable Xb) (m : Cl (5 * side M n)) : Measurable fun Z : Yy (5 * side M n) => gZ P n Xb Z m := by
+  have h1 := StP.meas_wgt0 (n := 5 * side M n) P.p.e₀ (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) m.1
   have h2 := hX.comp (StP.meas_curvC (n := 5 * side M n) P.p.e₀ m.1)
   exact (Complex.measurable_ofReal.comp h1).mul h2
 
-theorem en_thS {i : ℕ} (hK : 1 ≤ K) (hp : 0 ≤ P.pk (i + 1)) (he : 0 ≤ P.p.eh (i + 1)) (Rm Dp : Finset (Si (side M (i + 1)))) (t : Trip (g.p i)) (Y : Yy (side M (i + 1))) (Y' : Yy (side M i)) : ‖((P.thS K i Rm Dp t Y Y' : ℝ) : ℂ)‖ₑ ≤ 1 := by
+theorem en_thS [LamR] {i : ℕ} (hK : 1 ≤ K) (hp : 0 ≤ P.pk (i + 1)) (he : 0 ≤ P.p.eh (i + 1)) (Rm Dp : Finset (Si (side M (i + 1)))) (t : Trip (g.p i)) (Y : Yy (side M (i + 1))) (Y' : Yy (side M i)) : ‖((P.thS K i Rm Dp t Y Y' : ℝ) : ℂ)‖ₑ ≤ 1 := by
   rw [← ofReal_norm, Complex.norm_real, Real.norm_eq_abs, ← ENNReal.ofReal_one]
   exact ENNReal.ofReal_le_ofReal (thS_le hK hp he Rm Dp t Y Y')
 
-theorem en_thZ (hK : 1 ≤ K) (hp : 0 ≤ P.pk (n + 1)) (he : 0 ≤ P.p.eh (n + 1)) (Rm : Finset (Si (side M (n + 1)))) (t : Trip (g.p n)) (Y : Yy (5 * side M n)) (m : Cl (5 * side M n)) (Y' : Yy (side M n)) : ‖((P.thZ K n Rm t Y m Y' : ℝ) : ℂ)‖ₑ ≤ 1 := by
+theorem en_thZ [LamR] (hK : 1 ≤ K) (hp : 0 ≤ P.pk (n + 1)) (he : 0 ≤ P.p.eh (n + 1)) (Rm : Finset (Si (side M (n + 1)))) (t : Trip (g.p n)) (Y : Yy (5 * side M n)) (m : Cl (5 * side M n)) (Y' : Yy (side M n)) : ‖((P.thZ K n Rm t Y m Y' : ℝ) : ℂ)‖ₑ ≤ 1 := by
   rw [← ofReal_norm, Complex.norm_real, Real.norm_eq_abs, ← ENNReal.ofReal_one]
   exact ENNReal.ofReal_le_ofReal (thZ_le hK hp he Rm t Y m Y')
 
 /-- the properties of the factors that the chain needs. -/
-theorem th_ok (hN : g.N = n + 1) (L : ∀ h, h < g.N → ScP.Law P h) (hK : 1 ≤ K) (hp : ∀ h, h < g.N → 0 ≤ P.pk (h + 1)) (he : ∀ i, 0 ≤ P.p.eh i) (hX : Measurable Xb)
+theorem th_ok [LamR] (hN : g.N = n + 1) (L : ∀ h, h < g.N → ScP.Law P h) (hK : 1 ≤ K) (hp : ∀ h, h < g.N → 0 ≤ P.pk (h + 1)) (he : ∀ i, 0 ≤ P.p.eh i) (hX : Measurable Xb)
     (σ : (Si (5 * side M n) → Circle) → Yy (5 * side M n) → Cl (5 * side M n) ≃ Cl (5 * side M n)) (hσ : ∀ lam Y m, curvC P.p.e₀ (guC lam Y.2) (σ lam Y m).1 = curvC P.p.e₀ Y.2 m.1) :
     (∀ i, Measurable fun p : Yy (5 * side M i) × Yy (side M i) => th P K n s Xb i p.1 p.2) ∧ (∀ i, Measurable fun p : Yy (5 * side M i) × Yy (side M i) => Th P K n s Xb i p.1 p.2) ∧
     (∀ i Z y, ‖th P K n s Xb i Z y‖ₑ ≤ Th P K n s Xb i Z y) ∧
@@ -151,7 +151,7 @@ theorem th_ok (hN : g.N = n + 1) (L : ∀ h, h < g.N → ScP.Law P h) (hK : 1 �
   have fZ : FacZ σ (P.thZ K n (RRs s (n + 1)) (s.t n)) := ScP.thZ_fac (L n hnN) hK (hp n hnN) (he _) σ hσ _ _
   have hgi : ∀ (lam : Si (5 * side M n) → Circle) Z m, gZ P n Xb (gY lam Z) (σ lam Z m) = gZ P n Xb Z m := by
     intro lam Z m
-    have h4 : wgt0 (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (gY lam Z) (curvC P.p.e₀ Z.2 m.1) = wgt0 (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Z (curvC P.p.e₀ Z.2 m.1) := StP.wgt0_gY _ _ _ lam Z _
+    have h4 : wgt0 (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (gY lam Z) (curvC P.p.e₀ Z.2 m.1) = wgt0 (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Z (curvC P.p.e₀ Z.2 m.1) := StP.wgt0_gY _ _ _ lam Z _
     show (wgt0 _ _ _ (gY lam Z) (curvC P.p.e₀ (guC lam Z.2) (σ lam Z m).1) : ℂ) * Xb (curvC P.p.e₀ (guC lam Z.2) (σ lam Z m).1) = _
     rw [hσ lam Z m, h4]
     rfl
@@ -215,7 +215,7 @@ theorem th_ok (hN : g.N = n + 1) (L : ∀ h, h < g.N → ScP.Law P h) (hK : 1 �
     exact mul_le_of_le_one_right' (en_thZ hK (hp n hnN) (he _) _ _ Z m y)
 
 /-- the weight is integrable and invariant. -/
-theorem F0_ok (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀) (hX : Measurable Xb) {CB : ℝ} (hXb : ∀ F, ‖Xb F‖ ≤ CB)
+theorem F0_ok [LamR] (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀) (hX : Measurable Xb) {CB : ℝ} (hXb : ∀ F, ‖Xb F‖ ≤ CB)
     (σ : (Si (5 * side M n) → Circle) → Yy (5 * side M n) → Cl (5 * side M n) ≃ Cl (5 * side M n)) (hσ : ∀ lam Y m, curvC P.p.e₀ (guC lam Y.2) (σ lam Y m).1 = curvC P.p.e₀ Y.2 m.1) :
     (Measurable fun Z : Yy (5 * side M n) => ∑' m, ‖gZ P n Xb Z m‖ₑ) ∧ (GInv fun Z : Yy (5 * side M n) => ∑' m, ‖gZ P n Xb Z m‖ₑ) ∧ ∫⁻ Z, ∑' m, ‖gZ P n Xb Z m‖ₑ ∂(volY (5 * side M n)) ≠ ⊤ := by
   have hCB : 0 ≤ CB := (norm_nonneg _).trans (hXb 0)
@@ -223,7 +223,7 @@ theorem F0_ok (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀) (hX : Measurable Xb) {CB :
   · show ∑' m, ‖gZ P n Xb (gY lam Z) m‖ₑ = ∑' m, ‖gZ P n Xb Z m‖ₑ
     rw [← (σ lam Z).tsum_eq]
     refine tsum_congr fun m => ?_
-    have h4 : wgt0 (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (gY lam Z) (curvC P.p.e₀ Z.2 m.1) = wgt0 (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Z (curvC P.p.e₀ Z.2 m.1) := StP.wgt0_gY _ _ _ lam Z _
+    have h4 : wgt0 (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (gY lam Z) (curvC P.p.e₀ Z.2 m.1) = wgt0 (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Z (curvC P.p.e₀ Z.2 m.1) := StP.wgt0_gY _ _ _ lam Z _
     have h5 : gZ P n Xb (gY lam Z) (σ lam Z m) = gZ P n Xb Z m := by
       show (wgt0 _ _ _ (gY lam Z) (curvC P.p.e₀ (guC lam Z.2) (σ lam Z m).1) : ℂ) * Xb (curvC P.p.e₀ (guC lam Z.2) (σ lam Z m).1) = _
       rw [hσ lam Z m, h4]

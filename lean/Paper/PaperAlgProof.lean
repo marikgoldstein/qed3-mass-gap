@@ -739,7 +739,7 @@ theorem res_next {h : ℕ} (hh : h + 1 < N) (α : Bf M N) (ψ : Sc M N) (ζ : Sc
       ((pin (N - h) * (1 / 25 : ℝ) ^ (N - h) : ℝ) : ℂ) * (Complex.exp (-Complex.I * th N h α x) * (ζ (prj N h x) - mea N h α ψ (prj N h x))) := by
   rw [zdn_sub (by omega), ← cofC hh, th_lt (h := h) (by omega), mul_add, Complex.exp_add]; ring
 
-theorem eqS_next {h : ℕ} (hh : h + 1 < N) (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (ζ : Sc M h) (x : Si (side M N)) :
+theorem eqS_next [LamR] {h : ℕ} (hh : h + 1 < N) (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (ζ : Sc M h) (x : Si (side M N)) :
     eqS (h + 1) x₀ α ψ ψ' (zdn N h α ψ ζ) x = eqS h x₀ α ψ ψ' ζ x := by
   have h1 := res_next hh α ψ ζ x
   unfold eqS
@@ -794,7 +794,7 @@ end AlP
 
 open AlP in
 /-- **F2.** -/
-theorem minF2 : MinF2 := by
+theorem minF2 [LamR] : MinF2 := by
   intro δ Mc M N h _ hh K x₀ F ζ ζ' a hC
   refine ⟨rfl, ?_, ?_, ?_⟩
   · intro hN x
@@ -820,7 +820,7 @@ variable {M N : ℕ} [NeZero M] {δ Mc : ℝ}
 /-! ## the conservation of the current and the variational equation -/
 
 /-- the difference of the two scalar equations is the divergence of the kinetic part plus the source. -/
-theorem eqS_diff {h : ℕ} (hh : h ≤ N) (x₀ : ℝ) (F : FF M N) (ζ ζ' : Sc M h) (x : Si (side M N)) :
+theorem eqS_diff [LamR] {h : ℕ} (hh : h ≤ N) (x₀ : ℝ) (F : FF M N) (ζ ζ' : Sc M h) (x : Si (side M N)) :
     eqS h x₀ F.α F.ψ F.ψ' ζ x * F.ψ' x - eqS h x₀ (-F.α) F.ψ' F.ψ ζ' x * F.ψ x =
       dvg (kk F) x + ((pin (N - h) * (1 / 25 : ℝ) ^ (N - h) : ℝ) : ℂ) * GG h F ζ ζ' x := by
   have h1 : lapA F.α F.ψ x * F.ψ' x - lapA (-F.α) F.ψ' x * F.ψ x = dvg (kk F) x := by
@@ -833,7 +833,7 @@ theorem eqS_diff {h : ℕ} (hh : h ≤ N) (x₀ : ℝ) (F : FF M N) (ζ ζ' : Sc
   rw [th_neg hh, neg_mul_neg]
   ring
 
-theorem conserve {h : ℕ} (hh : h ≤ N) (K : GKer M N δ Mc) (x₀ : ℝ) (F : FF M N) (ζ ζ' : Sc M h) (a : Bf M h) (hC : Crit K h x₀ F ζ ζ' a) (l : Sc M N) (hl : Mn N h l = 0) :
+theorem conserve [LamR] {h : ℕ} (hh : h ≤ N) (K : GKer M N δ Mc) (x₀ : ℝ) (F : FF M N) (ζ ζ' : Sc M h) (a : Bf M h) (hC : Crit K h x₀ F ζ ζ' a) (l : Sc M N) (hl : Mn N h l = 0) :
     ∑ b, curJ h F ζ ζ' b * gr l b = 0 := by
   rcases hh.eq_or_lt with h1 | h1
   · subst h1
@@ -857,7 +857,7 @@ end AlP
 
 open AlP in
 /-- **the variational equation.** -/
-theorem minWeak : MinWeak := by
+theorem minWeak [LamR] : MinWeak := by
   intro δ Mc M N h _ hh K x₀ F ζ ζ' a hC
   have hα : F.α = K.HH h a - K.DD h (curJ h F ζ ζ') := funext hC.lnd
   have key : ∀ β, Qb N h β = 0 → prL F.α β + Jp (curJ h F ζ ζ') β = 0 := by

@@ -224,7 +224,7 @@ theorem cnd_gY (t : ℝ) (lam : Si (5 * side M h) → Circle) (mu : Si (side M h
   · exact cndP_gY (n := 5 * side M h) _ t lam Y q
 
 /-- the labels relative to the centre under such a pair, if the centre is covariant. -/
-theorem labLe_gY {s : ℕ} {c₇ : ℝ} (t : ℝ) (lam : Si (5 * side M h) → Circle) (mu : Si (side M h) → Circle) (hl : ∀ y, lam (corner y) = mu y)
+theorem labLe_gY [LamR] {s : ℕ} {c₇ : ℝ} (t : ℝ) (lam : Si (5 * side M h) → Circle) (mu : Si (side M h) → Circle) (hl : ∀ y, lam (corner y) = mu y)
     (Y : Yy (5 * side M h)) (Y' Y'' : Yy (side M h)) (hz : ∀ x, P.p.zc h s c₇ Y'' x = (mu (bl (n := side M h) x) : ℂ) * P.p.zc h s c₇ Y' x) (ht : ∀ b, P.p.tc h s c₇ Y'' b = P.p.tc h s c₇ Y' b) (x : Si (side M (h + 1))) :
     P.p.labLe h s c₇ t (gY (m := 5 * side M h) lam Y) Y'' x ↔ P.p.labLe h s c₇ t Y Y' x := by
   unfold Par.labLe
@@ -237,7 +237,7 @@ theorem labLe_gY {s : ℕ} {c₇ : ℝ} (t : ℝ) (lam : Si (5 * side M h) → C
     show (mu (bl x) : ℂ) * (axY (n := side M h) Y).1 x - _ = _; ring
   rw [h3, norm_mul, Circle.norm_coe, one_mul]
 
-theorem ms_labLe {s : ℕ} {c₇ : ℝ} (hz : ∀ x, Measurable fun y => P.p.zc h s c₇ y x) (ht : ∀ b, Measurable fun y => P.p.tc h s c₇ y b) (t : ℝ) (x : Si (side M (h + 1))) :
+theorem ms_labLe [LamR] {s : ℕ} {c₇ : ℝ} (hz : ∀ x, Measurable fun y => P.p.zc h s c₇ y x) (ht : ∀ b, Measurable fun y => P.p.tc h s c₇ y b) (t : ℝ) (x : Si (side M (h + 1))) :
     Measurable fun p : Yy (5 * side M h) × Yy (side M h) => P.p.labLe h s c₇ t p.1 p.2 x := by
   have hf : Measurable (Prod.fst : Yy (5 * side M h) × Yy (side M h) → Yy (5 * side M h)) := measurable_fst
   have hs : Measurable (Prod.snd : Yy (5 * side M h) × Yy (side M h) → Yy (side M h)) := measurable_snd
@@ -250,7 +250,7 @@ theorem ms_labLe {s : ℕ} {c₇ : ℝ} (hz : ∀ x, Measurable fun y => P.p.zc 
     have h2 := (ht b).comp hs
     exact measurableSet_setOf.1 (measurableSet_le (h1.sub h2).abs measurable_const)
 
-theorem labLe_mono {s : ℕ} {c₇ t t' : ℝ} (htt : t ≤ t') (he : 0 ≤ P.p.eh (h + 1)) {Y : Yy (side M (h + 1))} {Y' : Yy (side M h)} {x : Si (side M (h + 1))} (H : P.p.labLe h s c₇ t Y Y' x) : P.p.labLe h s c₇ t' Y Y' x :=
+theorem labLe_mono [LamR] {s : ℕ} {c₇ t t' : ℝ} (htt : t ≤ t') (he : 0 ≤ P.p.eh (h + 1)) {Y : Yy (side M (h + 1))} {Y' : Yy (side M h)} {x : Si (side M (h + 1))} (H : P.p.labLe h s c₇ t Y Y' x) : P.p.labLe h s c₇ t' Y Y' x :=
   ⟨H.1.trans htt, fun b hb => (H.2 b hb).trans (mul_le_mul_of_nonneg_left htt he)⟩
 
 theorem cdc_mono (i : ℕ) {t t' : ℝ} (htt : t ≤ t') {Y : Yy (side M i)} {e : EC (side M i)} (H : P.cdc i t Y e) : P.cdc i t' Y e := by
@@ -343,7 +343,7 @@ section Step
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) (h : ℕ)
 
 /-- the laws of the centre at the height `h` in the form that is used here. -/
-structure Law : Prop where
+structure Law [LamR] : Prop where
   rgl : ∀ (lam : Si (side M h) → Circle) (y : Yy (side M h)) y₀, P.p.Rgl h (P.s h) P.c₇ (gY lam y) y₀ ↔ P.p.Rgl h (P.s h) P.c₇ y y₀
   zc : ∀ (lam : Si (side M h) → Circle) (y : Yy (side M h)) x, P.p.zc h (P.s h) P.c₇ (gY lam y) x = (lam (bl (n := side M h) x) : ℂ) * P.p.zc h (P.s h) P.c₇ y x
   tc : ∀ (lam : Si (side M h) → Circle) (y : Yy (side M h)) b, P.p.tc h (P.s h) P.c₇ (gY lam y) b = P.p.tc h (P.s h) P.c₇ y b
@@ -353,20 +353,20 @@ structure Law : Prop where
 
 variable {P h}
 
-theorem winL_gY (L : Law P h) (t : ℝ) (lam : Si (5 * side M h) → Circle) (mu : Si (side M h) → Circle) (hl : ∀ y, lam (corner y) = mu y) (Y : Yy (5 * side M h)) (Y' : Yy (side M h)) (x : Si (side M (h + 1))) :
+theorem winL_gY [LamR] (L : Law P h) (t : ℝ) (lam : Si (5 * side M h) → Circle) (mu : Si (side M h) → Circle) (hl : ∀ y, lam (corner y) = mu y) (Y : Yy (5 * side M h)) (Y' : Yy (side M h)) (x : Si (side M (h + 1))) :
     P.winL h t (gY (m := 5 * side M h) lam Y) (gY mu Y') x = P.winL h t Y Y' x := by
   unfold RPar.winL
   simp only [L.rgl, labLe_gY P h t lam mu hl Y Y' (gY mu Y') (L.zc mu Y') (L.tc mu Y') x]
 
-theorem ms_winL (L : Law P h) (t : ℝ) (x : Si (side M (h + 1))) : Measurable fun p : Yy (5 * side M h) × Yy (side M h) => P.winL h t p.1 p.2 x := by
+theorem ms_winL [LamR] (L : Law P h) (t : ℝ) (x : Si (side M (h + 1))) : Measurable fun p : Yy (5 * side M h) × Yy (side M h) => P.winL h t p.1 p.2 x := by
   unfold RPar.winL
   refine Measurable.ite ?_ measurable_const measurable_const
   exact ((L.mr _).preimage measurable_snd).inter (measurableSet_setOf.2 (ms_labLe P h L.mz L.mt t x))
 
-theorem winL_01 (t : ℝ) (Y : Yy (side M (h + 1))) (Y' : Yy (side M h)) (x : Si (side M (h + 1))) : 0 ≤ P.winL h t Y Y' x ∧ P.winL h t Y Y' x ≤ 1 := by
+theorem winL_01 [LamR] (t : ℝ) (Y : Yy (side M (h + 1))) (Y' : Yy (side M h)) (x : Si (side M (h + 1))) : 0 ≤ P.winL h t Y Y' x ∧ P.winL h t Y Y' x ≤ 1 := by
   unfold RPar.winL; split_ifs <;> norm_num
 
-theorem winL_mono {t t' : ℝ} (htt : t ≤ t') (he : 0 ≤ P.p.eh (h + 1)) (Y : Yy (side M (h + 1))) (Y' : Yy (side M h)) (x : Si (side M (h + 1))) : P.winL h t Y Y' x ≤ P.winL h t' Y Y' x := by
+theorem winL_mono [LamR] {t t' : ℝ} (htt : t ≤ t') (he : 0 ≤ P.p.eh (h + 1)) (Y : Yy (side M (h + 1))) (Y' : Yy (side M h)) (x : Si (side M (h + 1))) : P.winL h t Y Y' x ≤ P.winL h t' Y Y' x := by
   unfold RPar.winL
   split_ifs with h1 h2 h2
   · exact le_rfl
@@ -375,7 +375,7 @@ theorem winL_mono {t t' : ℝ} (htt : t ≤ t') (he : 0 ≤ P.p.eh (h + 1)) (Y :
   · exact le_rfl
 
 /-- the numbers `w`, `s` lie between 0 and 1. -/
-theorem num_ws {K : ℝ} (hK : 1 ≤ K) (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1)) (chi : El (side M h) → ℝ) (Y : Yy (side M (h + 1))) (Y' : Yy (side M h)) (W' : Finset (El (side M h)) → ℝ) (V : Finset (El (side M h))) (q : (g.p h).Q) :
+theorem num_ws [LamR] {K : ℝ} (hK : 1 ≤ K) (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1)) (chi : El (side M h) → ℝ) (Y : Yy (side M (h + 1))) (Y' : Yy (side M h)) (W' : Finset (El (side M h)) → ℝ) (V : Finset (El (side M h))) (q : (g.p h).Q) :
     0 ≤ (P.numS K h chi Y Y' W').s V q ∧ (P.numS K h chi Y Y' W').s V q ≤ (P.numS K h chi Y Y' W').w V q ∧ (P.numS K h chi Y Y' W').w V q ≤ 1 := by
   refine ⟨prod_nonneg fun x _ => (winL_01 _ _ _ _).1, ?_, ?_⟩
   · refine Finset.prod_le_prod₀ (fun x _ => (winL_01 _ _ _ _).1) fun x _ => winL_mono ?_ he Y Y' x
@@ -399,7 +399,7 @@ theorem ms_chiS (e : El (side M h)) : Measurable fun p : Yy (5 * side M h) × Yy
   exact Measurable.ite (ms_cnd P h _ e) measurable_const measurable_const
 
 /-- the numbers of a step under a pair of gauge functions. -/
-theorem numS_gY (L : Law P h) (K : ℝ) (chi : El (side M h) → ℝ) (W' : Finset (El (side M h)) → ℝ) (lam : Si (5 * side M h) → Circle) (mu : Si (side M h) → Circle) (hl : ∀ y, lam (corner y) = mu y) (Y : Yy (5 * side M h)) (Y' : Yy (side M h)) :
+theorem numS_gY [LamR] (L : Law P h) (K : ℝ) (chi : El (side M h) → ℝ) (W' : Finset (El (side M h)) → ℝ) (lam : Si (5 * side M h) → Circle) (mu : Si (side M h) → Circle) (hl : ∀ y, lam (corner y) = mu y) (Y : Yy (5 * side M h)) (Y' : Yy (side M h)) :
     P.numS K h chi (gY (m := 5 * side M h) lam Y) (gY mu Y') W' = P.numS K h chi Y Y' W' := by
   have hE : ∀ a b : Geo.Num (El (side M h)) (g.p h).Q, a.chi = b.chi → a.w = b.w → a.s = b.s → a.W' = b.W' → a = b := by
     rintro ⟨a1, a2, a3, a4⟩ ⟨b1, b2, b3, b4⟩ h1 h2 h3 h4
@@ -407,7 +407,7 @@ theorem numS_gY (L : Law P h) (K : ℝ) (chi : El (side M h) → ℝ) (W' : Fins
   exact hE _ _ rfl (funext fun _ => funext fun _ => prod_congr rfl fun x _ => winL_gY L _ lam mu hl Y Y' x) (funext fun _ => funext fun _ => prod_congr rfl fun x _ => winL_gY L _ lam mu hl Y Y' x) rfl
 
 /-- the factor of a structure under a pair of gauge functions. -/
-theorem thS_gY (L : Law P h) (K : ℝ) (Rm Dp : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)) (lam : Si (5 * side M h) → Circle) (mu : Si (side M h) → Circle) (hl : ∀ y, lam (corner y) = mu y) (Y : Yy (5 * side M h)) (Y' : Yy (side M h)) :
+theorem thS_gY [LamR] (L : Law P h) (K : ℝ) (Rm Dp : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)) (lam : Si (5 * side M h) → Circle) (mu : Si (side M h) → Circle) (hl : ∀ y, lam (corner y) = mu y) (Y : Yy (5 * side M h)) (Y' : Yy (side M h)) :
     P.thS K h Rm Dp t (gY (m := 5 * side M h) lam Y) (gY mu Y') = P.thS K h Rm Dp t Y Y' := by
   unfold RPar.thS
   rw [chiS_gY lam mu hl Y Y', numS_gY L K _ _ lam mu hl Y Y']
@@ -422,7 +422,7 @@ theorem gY_one {m : ℕ} (Y : Yy m) : gY (fun _ => 1) Y = Y := by
     rw [inv_one, mul_one, one_mul]
 
 /-- **T2: the factors are admissible.** -/
-theorem thS_fac (L : Law P h) {K : ℝ} (hK : 1 ≤ K) (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1)) (Rm Dp : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)) : Fac (n := side M h) (P.thS K h Rm Dp t) where
+theorem thS_fac [LamR] (L : Law P h) {K : ℝ} (hK : 1 ≤ K) (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1)) (Rm Dp : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)) : Fac (n := side M h) (P.thS K h Rm Dp t) where
   meas := by
     unfold RPar.thS
     by_cases ht : ((g.p h).geo Rm).IsStr t
@@ -551,13 +551,13 @@ theorem lz_gY (lam : Si (5 * side M h) → Circle) (Y : Yy (5 * side M h)) (m m'
   show curvC (n := 5 * side M h) P.p.e₀ (guC lam Y.2) m' q = Complex.arg (plaqU (cl (m := 5 * side M h) (guC lam Y.2)) q) / P.p.e₀ ↔ curvC (n := 5 * side M h) P.p.e₀ Y.2 m q = Complex.arg (plaqU (cl (m := 5 * side M h) Y.2) q) / P.p.e₀
   rw [hm, plaq_gu]
 
-theorem thZ_gY (L : Law P h) (K : ℝ) (Rm : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)) (lam : Si (5 * side M h) → Circle) (mu : Si (side M h) → Circle) (hl : ∀ y, lam (corner y) = mu y) (Y : Yy (5 * side M h)) (Y' : Yy (side M h))
+theorem thZ_gY [LamR] (L : Law P h) (K : ℝ) (Rm : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)) (lam : Si (5 * side M h) → Circle) (mu : Si (side M h) → Circle) (hl : ∀ y, lam (corner y) = mu y) (Y : Yy (5 * side M h)) (Y' : Yy (side M h))
     (m m' : Cl (5 * side M h)) (hm : curvC P.p.e₀ (guC lam Y.2) m'.1 = curvC P.p.e₀ Y.2 m.1) : P.thZ K h Rm t (gY (m := 5 * side M h) lam Y) m' (gY mu Y') = P.thZ K h Rm t Y m Y' := by
   unfold RPar.thZ
   rw [chiZ_gY lam mu hl Y Y' m.1 m'.1 hm, numS_gY L K _ _ lam mu hl Y Y']
   simp only [lz_gY lam Y m.1 m'.1 hm]
 
-theorem thZ_fac (L : Law P h) {K : ℝ} (hK : 1 ≤ K) (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1)) (σ : (Si (5 * side M h) → Circle) → Yy (5 * side M h) → Cl (5 * side M h) ≃ Cl (5 * side M h))
+theorem thZ_fac [LamR] (L : Law P h) {K : ℝ} (hK : 1 ≤ K) (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1)) (σ : (Si (5 * side M h) → Circle) → Yy (5 * side M h) → Cl (5 * side M h) ≃ Cl (5 * side M h))
     (hσ : ∀ lam Y m, curvC P.p.e₀ (guC lam Y.2) (σ lam Y m).1 = curvC P.p.e₀ Y.2 m.1) (Rm : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)) : FacZ σ (P.thZ K h Rm t) where
   meas := fun m => by
     unfold RPar.thZ
@@ -640,7 +640,7 @@ theorem near_hyp {s ρ : ℕ} (hP : PavM (g.p h) ρ) (hs : 5 * (s + 2) + 4 ≤ �
     refine key x' (by omega) (mem_union_right _ (mem_biUnion.2 ⟨e, hV, mem_image_of_mem _ hx'⟩))
 
 /-- the conclusion of `CutWin` at the height `h`. -/
-def Cut (P : RPar g) (h : ℕ) (Cw : ℝ) : Prop := ∀ (Y : Yy (side M (h + 1))) (ψ : Si (side M h) → ℂ) (y₀ : Si (side M h)),
+def Cut [LamR] (P : RPar g) (h : ℕ) (Cw : ℝ) : Prop := ∀ (Y : Yy (side M (h + 1))) (ψ : Si (side M h) → ℂ) (y₀ : Si (side M h)),
   (∀ e : El (side M h), (∃ x ∈ ste e, ∃ r : Offs, NewLeanP5.dT x (pt y₀ r) ≤ 5 * (P.s h + 2)) → P.p.cnd h (P.pk (h + 1)) Y ψ e) →
     let Y' : Yy (side M h) := (ψ, avuC (n := side M h) Y.2)
     P.p.Rgl h (P.s h) P.c₇ Y' y₀ ∧ (∀ x, bl (n := side M h) x = y₀ → P.p.labLe h (P.s h) P.c₇ (Cw * P.pk (h + 1)) Y Y' x) ∧
@@ -648,7 +648,7 @@ def Cut (P : RPar g) (h : ℕ) (Cw : ℝ) : Prop := ∀ (Y : Yy (side M (h + 1))
     ∀ q : Pl (side M h), (∀ i j : Fin 2, NewLeanP5.dT (q.1 + (i : ℕ) • ev _ q.2.1.1 + (j : ℕ) • ev _ q.2.1.2) y₀ ≤ 1) → cndP (P.p.eh h) (Cw * P.pk (h + 1)) Y' q
 
 /-- **the windows are 1** where the cutoffs of the not violated elements do not vanish. -/
-theorem winOne {Cw K : ℝ} (hc : Cut P h Cw) (hP : PavM (g.p h) (P.rh (h + 1))) (hs : 5 * (P.s h + 2) + 4 ≤ P.rh (h + 1)) (hK : Cw ≤ K) (hK1 : 1 ≤ K) (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1))
+theorem winOne [LamR] {Cw K : ℝ} (hc : Cut P h Cw) (hP : PavM (g.p h) (P.rh (h + 1))) (hs : 5 * (P.s h + 2) + 4 ≤ P.rh (h + 1)) (hK : Cw ≤ K) (hK1 : 1 ≤ K) (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1))
     (Rm : Finset (Si (side M (h + 1)))) (Y : Yy (side M (h + 1))) (ψ : Si (side M h) → ℂ) (chi : El (side M h) → ℝ) (hchi : ∀ e, chi e ≠ 0 → P.p.cnd h (P.pk (h + 1)) Y ψ e) (W0 : Finset (El (side M h)) → ℝ)
     (hW0 : ∀ V ⊆ ((g.p h).geo Rm).EE, ∏ e ∈ ((g.p h).geo Rm).EE \ V, chi e ≠ 0 → W0 V = 1) :
     (P.numS K h chi Y (ψ, avuC (n := side M h) Y.2) fun V => W0 V * P.omW K h (dpV (g := g) h Rm V) (ψ, avuC (n := side M h) Y.2)).WinOne ((g.p h).geo Rm) := by
@@ -723,7 +723,7 @@ theorem cnd_toE (t : ℝ) (Y : Yy (side M (h + 1))) (ψ : Si (side M h) → ℂ)
   rcases e with x | b | q <;> exact Iff.rfl
 
 /-- **T3: the sum over the structures of a step** is the window left by the step before. -/
-theorem sum_step {Cw K : ℝ} (hc : Cut P h Cw) (hP : PavM (g.p h) (P.rh (h + 1))) (hs : 5 * (P.s h + 2) + 4 ≤ P.rh (h + 1)) (hK : Cw ≤ K) (hK1 : 1 ≤ K) (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1)) (hpp : P.pk (h + 1) ≤ P.pk (h + 2))
+theorem sum_step [LamR] {Cw K : ℝ} (hc : Cut P h Cw) (hP : PavM (g.p h) (P.rh (h + 1))) (hs : 5 * (P.s h + 2) + 4 ≤ P.rh (h + 1)) (hK : Cw ≤ K) (hK1 : 1 ≤ K) (hp : 0 ≤ P.pk (h + 1)) (he : 0 ≤ P.p.eh (h + 1)) (hpp : P.pk (h + 1) ≤ P.pk (h + 2))
     (Rm Dp : Finset (Si (side M (h + 1)))) (Y : Yy (side M (h + 1))) (ψ : Si (side M h) → ℂ) :
     ∑ t : Trip (g.p h), P.thS K h Rm Dp t Y (ψ, avuC (n := side M h) Y.2) * P.omW K h (dpV (g := g) h Rm t.1) (ψ, avuC (n := side M h) Y.2) = P.omW K (h + 1) Dp Y := by
   have hchi : ∀ e, P.chiS h Y ψ e ≠ 0 → P.p.cnd h (P.pk (h + 1)) Y ψ e := by
@@ -760,7 +760,7 @@ theorem sum_step {Cw K : ℝ} (hc : Cut P h Cw) (hP : PavM (g.p h) (P.rh (h + 1)
   · exact H e hd (Or.inl h5)
 
 /-- **T3 for the first step**: the sum is 1. -/
-theorem sum_first {Cw K : ℝ} (hc : Cut P h Cw) (hP : PavM (g.p h) (P.rh (h + 1))) (hs : 5 * (P.s h + 2) + 4 ≤ P.rh (h + 1)) (hK : Cw ≤ K) (hK1 : 1 ≤ K) (hp : 0 ≤ P.pk (h + 1)) (he₀ : 0 < P.p.e₀) (hee : P.p.eh (h + 1) = P.p.e₀) (hpi : P.pk (h + 1) * P.p.e₀ < Real.pi)
+theorem sum_first [LamR] {Cw K : ℝ} (hc : Cut P h Cw) (hP : PavM (g.p h) (P.rh (h + 1))) (hs : 5 * (P.s h + 2) + 4 ≤ P.rh (h + 1)) (hK : Cw ≤ K) (hK1 : 1 ≤ K) (hp : 0 ≤ P.pk (h + 1)) (he₀ : 0 < P.p.e₀) (hee : P.p.eh (h + 1) = P.p.e₀) (hpi : P.pk (h + 1) * P.p.e₀ < Real.pi)
     (Rm : Finset (Si (side M (h + 1)))) (Y : Yy (5 * side M h)) (m : Cl (5 * side M h)) (ψ : Si (side M h) → ℂ) :
     ∑ t : Trip (g.p h), P.thZ K h Rm t Y m (ψ, avuC Y.2) * P.omW K h (dpV (g := g) h Rm t.1) (ψ, avuC Y.2) = 1 := by
   have hchi : ∀ e, P.chiZ h Y m.1 ψ e ≠ 0 → P.p.cnd h (P.pk (h + 1)) Y ψ e := by
@@ -801,6 +801,7 @@ end Sums
 
 section Const
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR η : ℝ}
 
 theorem eh_pos (H : P.Good A K cR η) (i : ℕ) : 0 < P.p.eh i := by have := H.e_pos; unfold Par.eh; positivity
@@ -871,7 +872,7 @@ end Const
 end ScP
 
 /-- **T1, T2, T3: the scheme of the steps.** -/
-theorem schLaw (hcut : CutWin) : SchLaw := by
+theorem schLaw [LamR] (hcut : CutWin) : SchLaw := by
   intro δ Mc gM k hδ hMc h0 h1 F1 F3 hol
   obtain ⟨Cc, _, HC⟩ := cenLaw δ Mc gM k hδ hMc h0 h1 F1 hol
   obtain ⟨Cw, cw, hCw, hcw, HW⟩ := hcut δ Mc gM k hδ hMc h0 h1 F1

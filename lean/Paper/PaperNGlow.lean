@@ -177,9 +177,9 @@ section Objects
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g)
 
 /-- the measure of the model with `N = n + 1` steps, and the normalised mean. -/
-abbrev mdR (n : ℕ) : Measure (Yy (side M (n + 1)) × Cl (side M (n + 1))) :=
-  mdl (side M (n + 1)) P.p.e₀ (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2)
-def meanMd (n : ℕ) (f : Yy (side M (n + 1)) × Cl (side M (n + 1)) → ℝ) : ℝ := (∫ q, f q ∂(mdR P n)) / (mdR P n).real Set.univ
+abbrev mdR [LamR] (n : ℕ) : Measure (Yy (side M (n + 1)) × Cl (side M (n + 1))) :=
+  mdl (side M (n + 1)) P.p.e₀ (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2)
+def meanMd [LamR] (n : ℕ) (f : Yy (side M (n + 1)) × Cl (side M (n + 1)) → ℝ) : ℝ := (∫ q, f q ∂(mdR P n)) / (mdR P n).real Set.univ
 
 /-- the angle of the unit plaquette `(z; 01)` over `E₀`, and the same cut off at `4 Pw`. -/
 def fz (z : Si M) (v : Bo (side M 0) → Circle) : ℝ := Complex.arg (plaqU (cl v) (z, HiggsIF.d01)) / P.p.eh 0
@@ -199,21 +199,21 @@ def rA : ℕ := ⌊P.LL 0 ^ 2⌋₊
 def rI : ℕ := ⌊P.LL 0 ^ 2 / 4⌋₊
 
 /-- the moments of `X₀`. -/
-def mX (n : ℕ) (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀) (k : ℕ) : ℝ :=
+def mX [LamR] (n : ℕ) (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀) (k : ℕ) : ℝ :=
   HiggsIF.torusExp (ZMod (side M (n + 1))) (SuP.cfP P he hx) (fun ω => (∑ p, wXP (n + 1) p * ω.1 p) ^ k)
 
 /-- the unit energy; the coefficients of the flux of `(z; 01)`; `v_z = Hs⁻¹ c_z`. -/
-def Eu (x : A0Var M → ℝ) : ℝ := ∑ q, P.en0 x q
+def Eu [LamR] (x : A0Var M → ℝ) : ℝ := ∑ q, P.en0 x q
 def cz (z : Si M) : A0Var M → ℝ := fun u => FlP.sum4 (Pi.single u 1) (z, HiggsIF.d01)
-def vz (z : Si M) : A0Var M → ℝ := P.HsF⁻¹ *ᵥ cz z
+def vz [LamR] (z : Si M) : A0Var M → ℝ := P.HsF⁻¹ *ᵥ cz z
 
 /-- **the coefficient of `t⁴` in `Eu (t v_z + t² y)`**. -/
-def Q4 (z : Si M) (y : A0Var M → ℝ) : ℝ :=
+def Q4 [LamR] (z : Si M) (y : A0Var M → ℝ) : ℝ :=
   1 / 2 * (y ⬝ᵥ (P.HsF *ᵥ y)) + 1 / 2 * iteratedFDeriv ℝ 3 (Eu P) 0 ![vz P z, vz P z, y] + 1 / 24 * iteratedFDeriv ℝ 4 (Eu P) 0 ![vz P z, vz P z, vz P z, vz P z]
 
 /-- **the smooth small function `Vs`**: the energy without its quadratic part, the interaction, the logarithm of the density of the radial label, summed
     over all cubes, at the critical configuration `crt0 x` of the labels `x`. -/
-def VsM (x : A0Var M → ℝ) : ℝ :=
+def VsM [LamR] (x : A0Var M → ℝ) : ℝ :=
   ∑ q : Si M, (P.en0 x q - P.Qq q x + (P.p.WW P.μ₀ 0 q (P.crt0 x)).re - Real.log (1 + x (Sum.inl q) / P.rho))
 
 /-- a label vector near `z` of size `E₀`. -/
@@ -242,7 +242,7 @@ def badS (z : Si M) : ∀ σ : Finset (P.cmp n sR hB).C, Pnt (P.cmp n sR hB) σ 
 def k6 (γ Ct : ℝ) : ℝ := if h : 0 ≤ 4 * Ct ∧ 0 < γ / 4000 then Classical.choose (section6E (C₀ := 4 * Ct) (c₀ := γ / 4000) (κ := 1) h.1 h.2 one_pos) else 1
 
 /-- the exponent of the model without observables. -/
-def IsE (A : RBase) (K Ct : ℝ) (L : Local (P.cmp n sR hB)) (E : Expo (P.cmp n sR hB)) : Prop :=
+def IsE [LamR] (A : RBase) (K Ct : ℝ) (L : Local (P.cmp n sR hB)) (E : Expo (P.cmp n sR hB)) : Prop :=
   IsExp P n A.γ K P.Pw (k6 A.γ Ct) Ct (fun _ _ => 1) L E
 
 /-- the values of the tilt parameter `q` that are used. -/
@@ -253,22 +253,22 @@ end Objects
 /-! ## 2. the statements at the points of the construction -/
 
 /-- **CmpT: the comparison and the rarity of components.** `Zb` : the cubes near which components are not rare. -/
-def CmpT : Prop := TPre fun A K _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ hB : GeomB g (40 * g.r), Even M → Real.exp (P.LL 0) ≤ (M : ℝ) →
+def CmpT [LamR] : Prop := TPre fun A K _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ hB : GeomB g (40 * g.r), Even M → Real.exp (P.LL 0) ≤ (M : ℝ) →
   ∀ (L : Local (P.cmp n (40 * g.r) hB)) (E : Expo (P.cmp n (40 * g.r) hB)), IsE P A K Ct L E → ∀ q, qOK q →
     ∃ Zb : Finset (Si M), 2 * (Zb.card : ℝ) ≤ (M : ℝ) ^ 3 ∧ (∀ z ∉ Zb, nuS P E q (badS P z) ≤ Real.exp (-(P.LL 0 ^ 2 / 16))) ∧
       -(P.p.eh 0 ^ 3 * (M : ℝ) ^ 3) ≤ ∑ z ∈ Zb, (nuS P E q (hS P q z) + 3 * q ^ 2) ∧
       ∑ z, nuS P E q (hS P q z) - P.p.eh 0 ^ 3 * (M : ℝ) ^ 3 ≤ ∑ z, meanMd P n fun x => hq P q z (avN (n + 1) x.1.2)
 
 /-- `CmpT` from the library and `BulkW` (Jensen in the model and in `ν*`; pigeonhole). -/
-def CmpOf : Prop := SchwarzLog → BulkW → IntSumU → LocHyp → ConvT → FormH → ThmC0 → PriceC → CmpT
+def CmpOf [LamR] : Prop := SchwarzLog → BulkW → IntSumU → LocHyp → ConvT → FormH → ThmC0 → PriceC → CmpT
 
 /-- the entries of the form decay (`ent` in PaperFormProof). -/
-def HEntT : Prop := TPre fun _ _ _ Ct _ _ => fun {_ _} _ {_} P => ∀ u v, |P.HsF u v| ≤ Ct * Real.exp (-(1 / Ct) * (dT (own u) (own v) : ℝ))
+def HEntT [LamR] : Prop := TPre fun _ _ _ Ct _ _ => fun {_ _} _ {_} P => ∀ u v, |P.HsF u v| ≤ Ct * Real.exp (-(1 / Ct) * (dT (own u) (own v) : ℝ))
 
 /-- **(e) L3.** For every family whose sets `𝒲` stay at distance more than `rA` from `z`, the exponent depends on the labels within `rI` of `z` as
     `x·Hs x/2 + VsM x`, up to `exp(-20 l)`. (Only `gR`, the ties, the form and the windows read labels off `𝒲(σ)`; ties and long residues are
     `≤ exp(-κ' (rA - rI))`; the hole-free functions agree with `en0`, `WW` up to `exp(-(γ/200) K l)`.) -/
-def L3T : Prop := TPre fun A K _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ hB : GeomB g (40 * g.r), Real.exp (P.LL 0) ≤ (M : ℝ) →
+def L3T [LamR] : Prop := TPre fun A K _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ hB : GeomB g (40 * g.r), Real.exp (P.LL 0) ≤ (M : ℝ) →
   ∀ (L : Local (P.cmp n (40 * g.r) hB)) (E : Expo (P.cmp n (40 * g.r) hB)), IsE P A K Ct L E → ∀ z : Si M,
     ∀ (σ : Finset (P.cmp n (40 * g.r) hB).C), (P.cmp n (40 * g.r) hB).Sep σ → Disjoint ((P.cmp n (40 * g.r) hB).WW σ) (Ball z (rA P)) →
       ∀ x x' w, (∀ u, |x u| ≤ P.Pw) → (∀ u, |x' u| ≤ P.Pw) → (∀ u, own u ∉ Ball z (rI P) → x u = x' u) → (∀ c ∈ σ, E.Phi c x (w c) ≠ 0) →
@@ -277,7 +277,7 @@ def L3T : Prop := TPre fun A K _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n +
 /-- **(f) L5.** `VsM` is smooth where the labels are below `2 Pw`; all its derivatives of order 1 to 4 are small; along `v_z`, `v_z`, `y` they are those of `Eu`
     at `0` up to the next order in `E₀`. (Cauchy along complex labels: `Fv`, `en_hol`, `Fv_fam`, `tay_main`, `Loc.hol`, `Loc.bd`; `D³Eu(0)(v,v,v) = 0` by charge
     conjugation, `v_z` has bond components only.) -/
-def L5T : Prop := TPre fun _ _ _ Ct _ _ => fun {M _} _ {_} P => Real.exp (P.LL 0) ≤ (M : ℝ) →
+def L5T [LamR] : Prop := TPre fun _ _ _ Ct _ _ => fun {M _} _ {_} P => Real.exp (P.LL 0) ≤ (M : ℝ) →
   ContDiffOn ℝ 5 (VsM P) {x | ∀ u, |x u| < 2 * P.Pw} ∧
   ∀ x, (∀ u, |x u| ≤ P.Pw) →
     (∀ (k : ℕ), 1 ≤ k → k ≤ 4 → ∀ a : Fin k → A0Var M → ℝ, |iteratedFDeriv ℝ k (VsM P) x a| ≤ P.p.eh 0 ^ (9 / 10 : ℝ) * ∏ i, ∑ u, |a i u|) ∧
@@ -287,18 +287,18 @@ def L5T : Prop := TPre fun _ _ _ Ct _ _ => fun {M _} _ {_} P => Real.exp (P.LL 0
       ∀ y, YSm P Ct z y → |iteratedFDeriv ℝ 3 (VsM P) x ![vz P z, vz P z, y] - iteratedFDeriv ℝ 3 (Eu P) 0 ![vz P z, vz P z, y]| ≤ P.p.eh 0 ^ (29 / 10 : ℝ)
 
 /-- **CoreT (L4 and L6).** Where components are rare, `ν*(h_z) + 3 q² ≥ -24 Q4(z, y)` up to `E₀² √E₀`, for every small `y` near `z`. -/
-def CoreT : Prop := TPre fun A K _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ hB : GeomB g (40 * g.r), Even M → Real.exp (P.LL 0) ≤ (M : ℝ) →
+def CoreT [LamR] : Prop := TPre fun A K _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ hB : GeomB g (40 * g.r), Even M → Real.exp (P.LL 0) ≤ (M : ℝ) →
   ∀ (L : Local (P.cmp n (40 * g.r) hB)) (E : Expo (P.cmp n (40 * g.r) hB)), IsE P A K Ct L E → ∀ q, qOK q → ∀ z : Si M,
     nuS P E q (badS P z) ≤ Real.exp (-(P.LL 0 ^ 2 / 16)) → ∀ y, YSm P Ct z y →
       -(24 * Q4 P z y) - P.p.eh 0 ^ 2 * Real.sqrt (P.p.eh 0) ≤ nuS P E q (hS P q z) + 3 * q ^ 2
 
 /-- `CoreT` from its pieces: `BoxTail` (weights `exp(-k₁ dist)`), `BoxIBP` along `v_z` and `y` cut to the inner ball, `core_alg`. -/
-def CoreOf : Prop := L3T → L5T → HEntT → FormH → ConvT → BoxTail → BoxIBP → CoreT
+def CoreOf [LamR] : Prop := L3T → L5T → HEntT → FormH → ConvT → BoxTail → BoxIBP → CoreT
 
 /-- **(g) L7'.** For every plaquette there is a small label vector `y` near it with `Q4 ≤ -E₀²/Ct`. (`y` : the second order part of the unit labels of the fine
     curve `A = t u`, `ρ = ρ₀ - t² κ η`, `u` the linear response to the flux of `z`, `η` a Lipschitz bump; the unit labels are the averages, so the kernel terms are
     0. Lower bound of `u`: `⟨c, v⟩ ≥ 4/Ct` by the ceiling of `Hs`, and Cauchy-Schwarz with the explicit weights of the flux.) -/
-def L7T : Prop := TPre fun _ _ _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → Even M → Real.exp (P.LL 0) ≤ (M : ℝ) →
+def L7T [LamR] : Prop := TPre fun _ _ _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → Even M → Real.exp (P.LL 0) ≤ (M : ℝ) →
   ∀ z : Si M, ∃ y, YSm P Ct z y ∧ Q4 P z y ≤ -(P.p.eh 0 ^ 2 / Ct)
 
 /-- **C1 with the 8th moment kept.** -/
@@ -307,17 +307,17 @@ def C1y : Prop := ∃ l₁ : ℝ, ∀ l : ℝ, l₁ ≤ l → ∀ (N M : ℕ) [N
     Real.exp (-(7 * l)) * (mdl (side M N) (Higgs3dCurv.ef l N) lam ρ0 dm).real Set.univ
 
 /-- **CoupleT (L8).** With `q = E X₀²`: `0 ≤ q ≤ 3`, and for EVERY plaquette the mean of `h_z` in the model is `E X₀⁴ - 6 q²` up to `E₀³`. -/
-def CoupleT : Prop := TPre fun _ _ _ _ _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → Even M → Real.exp (P.LL 0) ≤ (M : ℝ) →
+def CoupleT [LamR] : Prop := TPre fun _ _ _ _ _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → Even M → Real.exp (P.LL 0) ≤ (M : ℝ) →
   ∀ (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀), qOK (mX P n he hx 2) ∧
     ∀ z : Si M, meanMd P n (fun x => hq P (mX P n he hx 2) z (avN (n + 1) x.1.2)) ≤ mX P n he hx 4 - 6 * mX P n he hx 2 ^ 2 + P.p.eh 0 ^ 3
 
 /-- `CoupleT` from `C1y`, the facts `C2`, `C3` and the translations of `PaperNTs`, and the moments of the domination. -/
-def CoupleOf : Prop := C1y → AvgForm → MdlMean → AvgShift → CoupleT
+def CoupleOf [LamR] : Prop := C1y → AvgForm → MdlMean → AvgShift → CoupleT
 
 /-! ## 3. the assembly, PROVED -/
 
 /-- a lemma of the form `TPre` with `l₀` raised by a function of `Ct`, for `Ct ≥ 1`. -/
-theorem TPre.raise {C C' : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h : TPre C)
+theorem TPre.raise [LamR] {C C' : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h : TPre C)
     (L : ℝ → ℝ) (hC : ∀ (A : RBase) (K cR Ct a b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g), 1 ≤ Ct → L Ct ≤ P.LL 0 →
       C A K cR Ct a b P → C' A K cR Ct a b P) : TPre C' := by
   intro δ Mc gM k hδ hMc h0 h1 F1 F3 hol
@@ -376,7 +376,7 @@ theorem pigeon {ι : Type} [Fintype ι] (s : Finset ι) (f m : ι → ℝ) {a b 
   exact le_of_mul_le_mul_left k6 hT0
 
 /-- **the assembly.** -/
-theorem kapX0V_of (hE : ExpEx) (hC : CmpT) (hK : CoreT) (h7 : L7T) (h8 : CoupleT) : KapX0V := by
+theorem kapX0V_of [LamR] (hE : ExpEx) (hC : CmpT) (hK : CoreT) (h7 : L7T) (h8 : CoupleT) : KapX0V := by
   refine TPre.raise (((hE.and hC).and (hK.and h7)).and h8) (fun Ct => 2 * |Real.log (1 / Ct)|) ?_
   intro A K cR Ct a b M κ _ g P hCt hl hP n hn hB hM hMl he hx
   obtain ⟨⟨⟨hEP, hCP⟩, hKP, h7P⟩, h8P⟩ := hP

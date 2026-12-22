@@ -1,4 +1,5 @@
 import PaperStrc
+import PaperLam
 import PaperPoly
 
 /-!
@@ -125,8 +126,8 @@ def LitGauge : Prop := ∃ (M₁ : ℕ) (δ Mc : ℝ), 0 < M₁ ∧ 0 < δ ∧ 1
   α : Bf M N
 
 /-- the residual of the average, and the phases times the field that enter the current. -/
-def eqS (h : ℕ) (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (ζ : Sc M h) (x : Si (side M N)) : ℂ :=
-  lapA α ψ x + (pin (N - h) * (1 / 25 : ℝ) ^ (N - h) : ℝ) * (Complex.exp (-Complex.I * th N h α x) * (mea N h α ψ (prj N h x) - ζ (prj N h x))) + 1 / 2 * (ψ' x * ψ x - (x₀ : ℂ) ^ 2) * ψ x
+def eqS [LamR] (h : ℕ) (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (ζ : Sc M h) (x : Si (side M N)) : ℂ :=
+  lapA α ψ x + (pin (N - h) * (1 / 25 : ℝ) ^ (N - h) : ℝ) * (Complex.exp (-Complex.I * th N h α x) * (mea N h α ψ (prj N h x) - ζ (prj N h x))) + 4 * lamR * (ψ' x * ψ x - (x₀ : ℂ) ^ 2) * ψ x
 
 /-- the current: the derivative of the kinetic energy by the angles, and the derivative of the exponent of the composed kernel. -/
 def curJ (h : ℕ) (F : FF M N) (ζ ζ' : Sc M h) (e : Bo (side M N)) : ℂ :=
@@ -142,7 +143,7 @@ def GKer.DD (K : GKer M N δ Mc) (h : ℕ) (J : Bf M N) (b : Bo (side M N)) : �
   ∑ i ∈ Ioc h N, ((1 / 5 : ℝ) ^ (N - i) : ℝ) * K.HH i (fun e => ∑ e', (K.C i e e' : ℂ) * ∑ b', (K.H i b' e' : ℂ) * J b') b
 
 /-- **the critical equations of the height `h`**: the equations of the scalar field and of its partner for the data `ζ, ζ'`, and the angles in the Landau form with the data `a = Qb α`. For `h = N` the data are the fields. -/
-structure Crit (K : GKer M N δ Mc) (h : ℕ) (x₀ : ℝ) (F : FF M N) (ζ ζ' : Sc M h) (a : Bf M h) : Prop where
+structure Crit [LamR] (K : GKer M N δ Mc) (h : ℕ) (x₀ : ℝ) (F : FF M N) (ζ ζ' : Sc M h) (a : Bf M h) : Prop where
   avg : Qb N h F.α = a
   top : h = N → ∀ x, ζ (prj N h x) = F.ψ x ∧ ζ' (prj N h x) = F.ψ' x
   sca : h < N → ∀ x, eqS h x₀ F.α F.ψ F.ψ' ζ x = 0 ∧ eqS h x₀ (-F.α) F.ψ' F.ψ ζ' x = 0

@@ -62,24 +62,24 @@ def cfgF (σ : Finset (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : ∀ c, (P.cm
 /-! ## constants, the form -/
 
 /-- the constant of a coarse site that is not removed; the value of the functions at the vacuum. -/
-def RPar.Ch (h : ℕ) (q : Si (side M h)) : ℝ := Real.pi⁻¹ * (2 * Real.pi) ^ 249 * (P.p.eh (h + 1) / (2 * Real.pi)) ^ 248 * Real.exp (-P.vS h q)
+def RPar.Ch [LamR] (h : ℕ) (q : Si (side M h)) : ℝ := Real.pi⁻¹ * (2 * Real.pi) ^ 249 * (P.p.eh (h + 1) / (2 * Real.pi)) ^ 248 * Real.exp (-P.vS h q)
 def RPar.vac0 : Yy (side M 0) := conf (P.p.eh 0) P.rho (0 : A0Var M → ℝ)
-def RPar.v0 (q : Cube M) : ℝ := (P.Fh 0).mS ∅ P.vac0 (fun _ => 0) q + (P.Fh 0).WS ∅ P.vac0 (fun _ => 0) q
+def RPar.v0 [LamR] (q : Cube M) : ℝ := (P.Fh 0).mS ∅ P.vac0 (fun _ => 0) q + (P.Fh 0).WS ∅ P.vac0 (fun _ => 0) q
 
 /-- the critical configuration of the labels `x` on the whole torus, its energy at a cube, the second order part at the vacuum of the energy at a cube, the form. -/
-def RPar.crt0 (x : A0Var M → ℝ) : FF M g.N :=
+def RPar.crt0 [LamR] (x : A0Var M → ℝ) : FF M g.N :=
   solv P.p.K 0 P.p.x₀ P.p.c₀ (fun y => ((P.p.eps 0 * (P.rho + x (Sum.inl y)) : ℝ) : ℂ)) (fun y => ((P.p.eps 0 * (P.rho + x (Sum.inl y)) : ℝ) : ℂ)) (fun b => (((1 / 5 : ℝ) ^ g.N * (P.p.eh 0 * x (Sum.inr b)) : ℝ) : ℂ))
-def RPar.en0 (x : A0Var M → ℝ) (q : Cube M) : ℝ := (mE 0 P.p.x₀ (P.crt0 x) q).re / P.p.e₀ ^ 2
-def RPar.Qq (q : Cube M) (x : A0Var M → ℝ) : ℝ := 1 / 2 * ∑ u, ∑ v, dv2 (fun z => P.en0 z q) u v * (x u * x v)
-def RPar.HsF : Matrix (A0Var M) (A0Var M) ℝ := Matrix.of fun u v => ∑ q, dv2 (fun z => P.en0 z q) u v
+def RPar.en0 [LamR] (x : A0Var M → ℝ) (q : Cube M) : ℝ := (mE 0 P.p.x₀ (P.crt0 x) q).re / P.p.e₀ ^ 2
+def RPar.Qq [LamR] (q : Cube M) (x : A0Var M → ℝ) : ℝ := 1 / 2 * ∑ u, ∑ v, dv2 (fun z => P.en0 z q) u v * (x u * x v)
+def RPar.HsF [LamR] : Matrix (A0Var M) (A0Var M) ℝ := Matrix.of fun u v => ∑ q, dv2 (fun z => P.en0 z q) u v
 
 /-- the exponent of the empty structure at the vacuum. -/
-def RPar.q0F : ℝ := -Real.log (Real.exp (-P.μ₀ * P.p.x₀ ^ 2 * Fintype.card (Si (side M g.N))) * (∏ h ∈ range g.N, ∏ q, P.Ch h q) * J0 (P.p.eh 0) P.rho ^ Fintype.card (Cube M) * Real.exp (-∑ q, P.v0 q))
+def RPar.q0F [LamR] : ℝ := -Real.log (Real.exp (-P.μ₀ * P.p.x₀ ^ 2 * Fintype.card (Si (side M g.N))) * (∏ h ∈ range g.N, ∏ q, P.Ch h q) * J0 (P.p.eh 0) P.rho ^ Fintype.card (Cube M) * Real.exp (-∑ q, P.v0 q))
 
 /-! ## the region factor -/
 
 /-- **`Φ_c`**: the region factor of T5 at the configuration of the component alone, the cutoffs of the labels over `𝒲(c)` (the failed ones above `Pw`, the others below), the density of the removed labels, and the constants of the sites that are removed. -/
-def PhiF (K Pw : ℝ) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) (c : (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : (P.cmp n sR hB).Om c) : ℂ :=
+def PhiF [LamR] (K Pw : ℝ) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) (c : (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : (P.cmp n sR hB).Om c) : ℂ :=
   let z : A0Var M → ℝ := fun u => if h : u ∈ lab (c.1.RN g.N g.bx g.ρf) then w.2 ⟨u, h⟩ else if u ∈ lab (c.1.WW g) then x u else 0
   P.Rgc n c.1 (conf (P.p.eh 0) P.rho z) w.1 K X *
     (((∏ u ∈ c.1.fl, (1 - chU Pw z u)) * (∏ u ∈ lab (c.1.WW g) \ c.1.fl, chU Pw z u) * (∏ q ∈ c.1.RN g.N g.bx g.ρf, (1 + z (Sum.inl q) / P.rho)) *
@@ -88,24 +88,24 @@ def PhiF (K Pw : ℝ) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) (c : (
 /-! ## the local terms -/
 
 /-- the terms of the first kind: at a cube the energy and the interaction minus their values at the vacuum, minus the second order part, minus the logarithm of the density of the label. -/
-def VaF (q : Cube M) (σ : Finset (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) : ℝ :=
+def VaF [LamR] (q : Cube M) (σ : Finset (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) : ℝ :=
   (if q ∈ RR (famS P n σ) 0 then 0 else (P.Fh 0).mS (famS P n σ) (cfgF P n σ x w) (heldF P n σ w) q + (P.Fh 0).WS (famS P n σ) (cfgF P n σ x w) (heldF P n σ w) q - P.v0 q)
     - P.Qq q (fun u => if u ∈ (P.cmp n sR hB).HH σ then 0 else x u) - if q ∈ σ.biUnion (fun c => c.1.RN g.N g.bx g.ρf) then 0 else Real.log (1 + x (Sum.inl q) / P.rho)
 
 /-- the terms of the second kind: what was taken out in the steps over a removed cube of the component `c`. -/
-def VbF (c : (P.cmp n sR hB).C) (q : Cube M) (σ : Finset (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) : ℝ :=
+def VbF [LamR] (c : (P.cmp n sR hB).C) (q : Cube M) (σ : Finset (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) : ℝ :=
   if c ∈ σ ∧ q ∈ c.1.RN g.N g.bx g.ρf then
     ∑ i ∈ range g.N, ∑ q₁ ∈ (HO (g := g) {c.1} i \ RR {c.1} (i + 1)).filter (fun q₁ => up M (i + 1) q₁ = q), (P.Fh 0).tS (famS P n σ) (cfgF P n σ x w) (heldF P n σ w) i q₁
   else 0
 
 /-- the held data and the retained labels of a family are admissible: the family is separated, the conditions of the held data, on the unit lattice too, and the window `PL` of the retained labels over `𝒲`. -/
-def admF (K PL : ℝ) (σ : Finset (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) : Prop :=
+def admF [LamR] (K PL : ℝ) (σ : Finset (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) : Prop :=
   (P.cmp n sR hB).Sep σ ∧ P.OKw K (famS P n σ) (heldF P n σ w) g.N 0 (cfgF P n σ x w) ∧ P.OKz K (famS P n σ) (cfgF P n σ x w) ∧ ∀ u ∈ lab ((P.cmp n sR hB).WW σ) \ (P.cmp n sR hB).HH σ, |x u| ≤ PL
 
 /-! ## the structures of Sections 7 and 8 with these functions -/
 
 /-- `L` and `E` are the local terms and the exponent of the model: `Pw` : the window of the unit labels, `κ'` : the rate of Section 8, `Ck` : the size of the terms of the first kind. -/
-structure IsExp (γ K Pw κ' Ck : ℝ) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) (L : Local (P.cmp n sR hB)) (E : Expo (P.cmp n sR hB)) : Prop where
+structure IsExp [LamR] (γ K Pw κ' Ck : ℝ) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) (L : Local (P.cmp n sR hB)) (E : Expo (P.cmp n sR hB)) : Prop where
   Rm : L.Rm = fun c => c.1.RN g.N g.bx g.ρf
   tm : ∃ e : L.T ≃ (Cube M ⊕ (P.cmp n sR hB).C × Cube M), (∀ t q, e t = Sum.inl q → L.X t = {q} ∧ L.V t = VaF P n q ∧ ∀ σ, L.k σ t = Ck) ∧
     ∀ t c q, e t = Sum.inr (c, q) → L.X t = {q} ∧ L.V t = VbF P n c q ∧ ∀ σ, L.k σ t = if c ∈ σ ∧ q ∈ c.1.RN g.N g.bx g.ρf then Real.exp (-(γ / 200) * (K * P.LL 0)) else 0
@@ -121,7 +121,7 @@ structure IsExp (γ K Pw κ' Ck : ℝ) (X : Fin 2 → (Pl (5 * side M n) → ℝ
 /-! ## the common form of the lemmas from here on -/
 
 /-- **the common form of the lemmas after the flow.** As `RPre`; then `δ₀ = x₀ 5^N` is given (at most `η₀`), then a constant `Ct` that may depend on it (all larger ones are allowed), then two positive numbers `a`, `b` that a later lemma asks for (the decay `κ₀` of Section 10, the smallness `τ`), then `l = LL 0` large. -/
-def TPre (C : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop) : Prop :=
+def TPre [LamR] (C : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop) : Prop :=
   ∀ (δ Mc gM : ℝ) (k : MinC), 0 < δ → 1 ≤ Mc → 0 < gM → gM ≤ 1 → MinF1 δ Mc gM k → MinF3 δ Mc gM k → MinHol δ Mc k → ∃ γ₀ : ℝ, 0 < γ₀ ∧
     ∀ A : RBase, A.OK → A.δ = δ → A.Mc = Mc → A.gM = gM → A.k = k → A.γ ≤ γ₀ → ∃ K₀ : ℝ, 1 ≤ K₀ ∧ ∀ K : ℝ, K₀ ≤ K → ∃ cR₀ : ℝ, 0 < cR₀ ∧ ∀ cR : ℝ, 0 < cR → cR ≤ cR₀ → ∃ η₀ : ℝ, 0 < η₀ ∧
       ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ η₀ → ∃ C₀ : ℝ, 1 ≤ C₀ ∧ ∀ Ct : ℝ, C₀ ≤ Ct → ∀ a b : ℝ, 0 < a → 0 < b → ∃ l₀ : ℝ, ∀ (M κ : ℕ) [NeZero M] (g : Geom M κ) (P : RPar g), P.Good A K cR η₀ → P.p.xh 0 = δ₀ → l₀ ≤ P.LL 0 → C A K cR Ct a b P
@@ -139,7 +139,7 @@ theorem ovC_ne (z : Cube M) : (if (ovC (g := g) z).Nonempty then ovC (g := g) z 
   · exact ⟨fun _ => 0, Finset.mem_univ _⟩
 
 /-- **L14 (start).** Labels `z` of the unit lattice: at most `PL` off the regions, held data that satisfy their conditions. The configurations of the labels, with switches for the regions in `J` (absent: the removed labels are 0) and for the labels of the cubes of `Z` (with any numbers `a` such that `a |z| ≤ E₀^(-1/2)`), are admissible at the height 0; without switches the references have the sizes `Usz`. -/
-def StartF : Prop := TPre fun A K cR Ct _ _ => fun {M _} _ {g} P => ∀ (K₁ J : Fam g), IsFam g (K₁ ∪ J) → Disjoint K₁ J → ∀ (w : Wd M) (z : A0Var M → ℝ),
+def StartF [LamR] : Prop := TPre fun A K cR Ct _ _ => fun {M _} _ {g} P => ∀ (K₁ J : Fam g), IsFam g (K₁ ∪ J) → Disjoint K₁ J → ∀ (w : Wd M) (z : A0Var M → ℝ),
   (∀ u, u ∉ (K₁ ∪ J).biUnion (fun c => lab (c.RN g.N g.bx g.ρf)) → |z u| ≤ P.PL Ct) → P.OKw K (K₁ ∪ J) w g.N 0 (conf (P.p.eh 0) P.rho z) → P.OKz K (K₁ ∪ J) (conf (P.p.eh 0) P.rho z) →
     (P.Adm K cR 1 0 (SysPt _) (K₁ ∪ J) ∅ w (fun _ _ => conf (P.p.eh 0) P.rho z) ∧ P.RefU K 0 (K₁ ∪ J) (conf (P.p.eh 0) P.rho z)) ∧
     ∀ Z : Finset (Cube M), (∀ c ∈ K₁ ∪ J, Disjoint Z (c.WW g)) → ∀ (a : ↥Z → ℝ) (ha : ∀ q, 1 ≤ a q) (hr : 0 ≤ A.γ / 3), (∀ (q : ↥Z) u, own u = q.1 → a q * |z u| ≤ (Real.sqrt (P.p.eh 0))⁻¹) →
@@ -153,20 +153,20 @@ structure ObsX (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) : Prop where
   reads : ∀ i F F', (∀ q : Pl (5 * side M n), (∀ z ∈ crn (Sum.inr (Sum.inr q) : EC (5 * side M n)), z ∈ g.bx i (n + 1)) → F q = F' q) → X i F = X i F'
 
 /-- **T6.** The local terms and the exponent of the model exist (reads, measurability, windows). -/
-def ExpEx : Prop := TPre fun A K _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ (sR : ℕ) (hB : GeomB g sR) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ), ObsX (g := g) n X → ∀ κ' : ℝ,
+def ExpEx [LamR] : Prop := TPre fun A K _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ (sR : ℕ) (hB : GeomB g sR) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ), ObsX (g := g) n X → ∀ κ' : ℝ,
   ∃ (L : Local (P.cmp n sR hB)) (E : Expo (P.cmp n sR hB)), IsExp P n A.γ K P.Pw κ' Ct X L E
 
 /-- **T7, L15.** The bounds of the local terms at the window `PL`. -/
-def LocHyp : Prop := TPre fun A K _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ (sR : ℕ) (hB : GeomB g sR) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) (κ' : ℝ) (L : Local (P.cmp n sR hB)) (E : Expo (P.cmp n sR hB)), IsExp P n A.γ K P.Pw κ' Ct X L E →
+def LocHyp [LamR] : Prop := TPre fun A K _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ (sR : ℕ) (hB : GeomB g sR) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) (κ' : ℝ) (L : Local (P.cmp n sR hB)) (E : Expo (P.cmp n sR hB)), IsExp P n A.γ K P.Pw κ' Ct X L E →
   IsAdm (P.cmp n sR hB) (P.PL Ct) (admF P n K (P.PL Ct)) ∧ L.Hyp (admF P n K (P.PL Ct)) (P.PL Ct) (4 * Ct) (P.tht Ct) (A.γ / 4000) 1 ∧
     ∀ σ, (P.cmp n sR hB).Sep σ → ∀ x w, (∀ c ∈ σ, E.Phi c x (w c) ≠ 0) → admF P n K (P.PL Ct) σ x w
 
 /-- **T7'.** The integral of the model with the observables of `B` is the sum over the families of components with the marks `B`; the constant is the same for all `B`. -/
-def IntSum : Prop := TPre fun A K _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ (sR : ℕ) (hB : GeomB g sR) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ), ObsX (g := g) n X → ∀ (κ' : ℝ) (L : Local (P.cmp n sR hB)) (E : Expo (P.cmp n sR hB)), IsExp P n A.γ K P.Pw κ' Ct X L E →
-  ∀ B : Finset (Fin 2), int0 (n := 5 * side M n) P.p.e₀ (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (fun F => ∏ i ∈ B, X i F) = ∑ σ ∈ (P.cmp n sR hB).fam B, E.intStr σ
+def IntSum [LamR] : Prop := TPre fun A K _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ (sR : ℕ) (hB : GeomB g sR) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ), ObsX (g := g) n X → ∀ (κ' : ℝ) (L : Local (P.cmp n sR hB)) (E : Expo (P.cmp n sR hB)), IsExp P n A.γ K P.Pw κ' Ct X L E →
+  ∀ B : Finset (Fin 2), int0 (n := 5 * side M n) P.p.e₀ (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (fun F => ∏ i ∈ B, X i F) = ∑ σ ∈ (P.cmp n sR hB).fam B, E.intStr σ
 
 /-- **T8.** Convergence; `κ'` is a rate for which the bounds of Section 8 hold. -/
-def ConvT : Prop := TPre fun A K _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ (sR : ℕ) (hB : GeomB g sR) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ), ObsX (g := g) n X → ∀ (κ' : ℝ) (L : Local (P.cmp n sR hB)) (E : Expo (P.cmp n sR hB)), IsExp P n A.γ K P.Pw κ' Ct X L E → E.Conv
+def ConvT [LamR] : Prop := TPre fun A K _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ (sR : ℕ) (hB : GeomB g sR) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ), ObsX (g := g) n X → ∀ (κ' : ℝ) (L : Local (P.cmp n sR hB)) (E : Expo (P.cmp n sR hB)), IsExp P n A.γ K P.Pw κ' Ct X L E → E.Conv
 
 end
 

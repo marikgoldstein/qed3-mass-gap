@@ -10,10 +10,10 @@ import PaperEnlProof
 namespace PaperLean
 
 /-- the bounds of the local terms of the unit lattice. -/
-theorem locThm : LocHyp := locHyp regThm startF
+theorem locThm [LamR] : LocHyp := locHyp regThm startF
 
 /-- the energy pays for the regions and the labels. -/
-theorem enThm : EnLow := enLow startF locThm
+theorem enThm [LamR] : EnLow := enLow startF locThm
 
 end PaperLean
 

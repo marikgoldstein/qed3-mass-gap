@@ -77,7 +77,7 @@ theorem tie_bd (L : Local K) (κ₀ κ₁ : ℝ) {σ : Finset K.C} (hσ : K.Sep 
 end Abs
 
 /-- **the second and the third clause of the convergence.** -/
-theorem res_tie {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {n sR : ℕ} {hB : GeomB g sR} {γ K κ' Ct c₀ : ℝ} {X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ct X L E)
+theorem res_tie [LamR] {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {n sR : ℕ} {hB : GeomB g sR} {γ K κ' Ct c₀ : ℝ} {X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ct X L E)
     (hCt : 1 ≤ Ct) (hc₀ : 0 < c₀) (hPw : 0 ≤ P.Pw) (hth0 : 0 ≤ P.tht Ct) (hth1 : P.tht Ct ≤ 1)
     (hL : IsAdm (P.cmp n sR hB) (P.PL Ct) (admF P n K (P.PL Ct)) ∧ L.Hyp (admF P n K (P.PL Ct)) (P.PL Ct) (4 * Ct) (P.tht Ct) c₀ 1 ∧ ∀ σ, (P.cmp n sR hB).Sep σ → ∀ x w, (∀ c ∈ σ, E.Phi c x (w c) ≠ 0) → admF P n K (P.PL Ct) σ x w) :
     (∀ A, A.Nonempty → ∃ B : ℝ, ∀ x, (∀ u ∈ lab A, |x u| ≤ E.P) → |E.gR A x| ≤ B) ∧

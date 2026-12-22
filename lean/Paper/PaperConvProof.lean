@@ -33,7 +33,7 @@ theorem mem_HH1 (c : (P.cmp n sR hB).C) (u : A0Var M) : u ∈ (P.cmp n sR hB).HH
   exact ⟨fun ⟨c', h1, h2⟩ => by rwa [mem_singleton.1 h1] at h2, fun h => ⟨c, mem_singleton_self _, h⟩⟩
 
 /-- the facts that are used at given parameters. -/
-structure Cv (P : RPar g) (n : ℕ) (K Ct : ℝ) : Prop where
+structure Cv [LamR] (P : RPar g) (n : ℕ) (K Ct : ℝ) : Prop where
   hN : g.N = n + 1
   K1 : 1 ≤ K
   Ct1 : 1 ≤ Ct
@@ -61,6 +61,7 @@ structure Cv (P : RPar g) (n : ℕ) (K Ct : ℝ) : Prop where
 
 section One
 
+variable [LamR]
 variable {K Ct : ℝ} (H : Cv P n K Ct) {γ κ' : ℝ} {X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ct X L E)
 include H hE
 
@@ -188,7 +189,7 @@ theorem comp_pt {cX : Fin 2 → ℝ} (hX : ObsX (g := g) n X) (hcX : ∀ i F, �
 end One
 
 /-- the facts for good parameters. -/
-theorem cv_ok {A : RBase} {K cR η δ₀ Ct l1 l2 : ℝ} (hG : P.Good A K cR η) (h0 : 0 < η) (h1 : η ≤ 1 / 4) (hK : 100 ≤ K) (hKC : A.CW ≤ K) (hd : 0 < δ₀) (hxd : P.p.xh 0 = δ₀) (hCt : 1 ≤ Ct) (hN : g.N = n + 1)
+theorem cv_ok [LamR] {A : RBase} {K cR η δ₀ Ct l1 l2 : ℝ} (hG : P.Good A K cR η) (h0 : 0 < η) (h1 : η ≤ 1 / 4) (hK : 100 ≤ K) (hKC : A.CW ≤ K) (hd : 0 < δ₀) (hxd : P.p.xh 0 = δ₀) (hCt : 1 ≤ Ct) (hN : g.N = n + 1)
     (hl1 : ∀ l : ℝ, l1 ≤ l → 2 * K * 256 / δ₀ ^ 2 * l ^ 8 ≤ Real.exp l) (hl2 : ∀ l : ℝ, l2 ≤ l → 1 / δ₀ ^ 2 * l ^ 0 ≤ Real.exp l) (hl : max (-2 * Real.log δ₀) (max l1 l2) ≤ P.LL 0)
     (hvac : ∀ (w : Wd M) (q : Cube M), (P.Fh 0).mS ∅ P.vac0 w q = 0)
     (hint : ∀ n, g.N = n + 1 → ∀ σ : Fam g, IsFam g σ → σ.Nonempty → ∀ (w : Wd M) (z : A0Var M → ℝ), let y₀ : Yy (side M 0) := conf (P.p.eh 0) P.rho z
@@ -256,7 +257,7 @@ end CvP
 
 open CvP KeP NewLeanP5 ShipGas in
 /-- **T8.** Convergence. -/
-theorem convT : ConvT := by
+theorem convT [LamR] : ConvT := by
   refine TPre.use (RLem.and vacZero heldRd) (TPre.and locThm interBd) fun A hA => ⟨max 100 A.CW, (by norm_num : (1 : ℝ) ≤ 100).trans (le_max_left _ _), fun K hK => ⟨1, one_pos, fun cR _ _ => ⟨1 / 4, by norm_num, fun δ₀ hd _ => ⟨1, le_rfl, fun Ct hCt a b _ _ => ?_⟩⟩⟩⟩
   obtain ⟨l1, hl1⟩ := PrP.pow_exp (2 * K * 256 / δ₀ ^ 2) 8
   obtain ⟨l2, hl2⟩ := PrP.pow_exp (1 / δ₀ ^ 2) 0

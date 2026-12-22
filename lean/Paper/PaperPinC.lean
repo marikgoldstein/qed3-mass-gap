@@ -49,16 +49,16 @@ theorem wQ_T (hσ : (P.cmp n sR hB).Sep σ) (p : (↥(Lw σ \ (P.cmp n sR hB).HH
     exact dif_neg hc
 
 /-- what is kept in terms of the family, its held labels, its configuration, its labels, the curvature with integers. -/
-def kepG (P : RPar g) (n : ℕ) (S : Fam g) (K : ℝ) (W : Wd M) (y₀ : Yy (side M 0)) (z : A0Var M → ℝ) (t : ℝ) : ℝ :=
+def kepG [LamR] (P : RPar g) (n : ℕ) (S : Fam g) (K : ℝ) (W : Wd M) (y₀ : Yy (side M 0)) (z : A0Var M → ℝ) (t : ℝ) : ℝ :=
   (∏ h ∈ range g.N, ∏ y₁ ∈ RR S h, Real.pi⁻¹ * Real.exp (-(1 / 2) * kerX (P.tow S W y₀ h) (P.tow S W y₀ (h + 1)) y₁)) *
-    Real.exp (-∑ q ∈ HO S n, (P.p.e₀ ^ 2 / 16 * (‖(P.tow S W y₀ (n + 1)).1 q‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 - K * P.p.e₀ ^ 2 * ‖(P.tow S W y₀ (n + 1)).1 q‖ ^ 2)) *
+    Real.exp (-∑ q ∈ HO S n, (lamLo * P.p.e₀ ^ 2 / 16 * (‖(P.tow S W y₀ (n + 1)).1 q‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 - K * P.p.e₀ ^ 2 * ‖(P.tow S W y₀ (n + 1)).1 q‖ ^ 2)) *
     Real.exp (-t) * (if P.OKw K S W g.N 0 y₀ ∧ P.OKz K S y₀ then 1 else 0) * ∏ q ∈ RNf S, (1 + z (Sum.inl q) / P.rho)
 
-theorem kepF_eq (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) (K : ℝ) : kepF P n σ x w K =
+theorem kepF_eq [LamR] (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) (K : ℝ) : kepF P n σ x w K =
     kepG P n (famS P n σ) K (heldF P n σ w) (cfgF P n σ x w) (labF P n σ x w) (∑ c ∈ σ, ∑ q ∈ Pfc n c.1, P.ftr n c.1 (cfgF P n σ x w) (w c).1 q ^ 2 / 4) := rfl
 
 /-- what is kept reads the removed variables of the components of the family only. -/
-theorem kep_congr (x : A0Var M → ℝ) (w w' : ∀ c, (P.cmp n sR hB).Om c) (h : ∀ c ∈ σ, w c = w' c) (K : ℝ) : kepF P n σ x w K = kepF P n σ x w' K := by
+theorem kep_congr [LamR] (x : A0Var M → ℝ) (w w' : ∀ c, (P.cmp n sR hB).Om c) (h : ∀ c ∈ σ, w c = w' c) (K : ℝ) : kepF P n σ x w K = kepF P n σ x w' K := by
   have h1 : heldF P n σ w = heldF P n σ w' := by
     funext i
     refine Prod.ext (funext fun y => ?_) (funext fun b => ?_)
@@ -78,7 +78,7 @@ theorem kep_congr (x : A0Var M → ℝ) (w w' : ∀ c, (P.cmp n sR hB).Om c) (h 
 def okR (P : RPar g) (u : A0Var M) (t : ℝ) : Prop := (∀ y, u = Sum.inl y → -P.rho < t) ∧ ∀ b, u = Sum.inr b → -(Real.pi / P.p.eh 0) < t ∧ t ≤ Real.pi / P.p.eh 0
 
 /-- what is kept, where the removed labels of the deep sites lie in their ranges. -/
-def kE (K : ℝ) (q : V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) (v : ∀ c : ↥σ, HV n c.1.1) : ℝ≥0∞ := ENNReal.ofReal (if ∀ a : V2 σ, okR P a.1 (q (Sum.inr (Sum.inl a))) then kepF P n σ (xq q) (wQ q v) K else 0)
+def kE [LamR] (K : ℝ) (q : V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) (v : ∀ c : ↥σ, HV n c.1.1) : ℝ≥0∞ := ENNReal.ofReal (if ∀ a : V2 σ, okR P a.1 (q (Sum.inr (Sum.inl a))) then kepF P n σ (xq q) (wQ q v) K else 0)
 
 theorem ms_okR (u : A0Var M) {α : Type} [MeasurableSpace α] {f : α → ℝ} (hf : Measurable f) : MeasurableSet {a | okR P u (f a)} := by
   unfold okR
@@ -110,7 +110,7 @@ theorem ms_xw : Measurable fun p : (V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) × (∀ c
     · have h1 : (fun p : (V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) × (∀ c : ↥σ, HV n c.1.1) => wQ p.1 p.2 c) = fun _ => Classical.arbitrary _ := funext fun p => wQ_out p.1 p.2 hc
       exact (congrArg Measurable h1).mpr measurable_const
 
-theorem ms_kE {K : ℝ} (hK : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => kepF P n σ p.1 p.2 K) : Measurable fun p : (V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) × (∀ c : ↥σ, HV n c.1.1) => kE K p.1 p.2 := by
+theorem ms_kE [LamR] {K : ℝ} (hK : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => kepF P n σ p.1 p.2 K) : Measurable fun p : (V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) × (∀ c : ↥σ, HV n c.1.1) => kE K p.1 p.2 := by
   unfold kE
   refine (Measurable.ite ?_ (hK.comp ms_xw) measurable_const).ennreal_ofReal
   have h : {p : (V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) × (∀ c : ↥σ, HV n c.1.1) | ∀ a : V2 σ, okR P a.1 (p.1 (Sum.inr (Sum.inl a)))} = ⋂ a : V2 σ, {p | okR P a.1 (p.1 (Sum.inr (Sum.inl a)))} := by ext p; simp
@@ -158,7 +158,7 @@ theorem Yq_off (q1 : V1 σ → ℝ) (q2 q2' : V2 σ → ℝ) (q3 : V3 σ → ℝ
 theorem Yq_2 (q : V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) (a : V2 σ) : Yq q a.1 = q (Sum.inr (Sum.inl a)) := Yq_rr q (Sum.inr (Sum.inl a))
 
 /-- **what is kept, integrated over the held variables and the removed labels of the deep sites**, for given other labels. -/
-theorem kE_int (hσ : (P.cmp n sR hB).Sep σ) {K B : ℝ} (hK : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => kepF P n σ p.1 p.2 K)
+theorem kE_int [LamR] (hσ : (P.cmp n sR hB).Sep σ) {K B : ℝ} (hK : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => kepF P n σ p.1 p.2 K)
     (hint : ∀ (x : A0Var M → ℝ) (z : ∀ c : (P.cmp n sR hB).C, RLb (g := g) c.1), ∫⁻ v : (∀ c : ↥σ, HV (g := g) n c.1.1), (∫⁻ q₂ : (∀ c : ↥σ, ↥(Dc σ c.1) → ℝ),
       ENNReal.ofReal (if ∀ (c : ↥σ) (u : ↥(Dc σ c.1)), (∀ y, u.1.1 = Sum.inl y → -P.rho < q₂ c u) ∧ ∀ b, u.1.1 = Sum.inr b → -(Real.pi / P.p.eh 0) < q₂ c u ∧ q₂ c u ≤ Real.pi / P.p.eh 0 then
         kepF P n σ x (fun c => if hc : c ∈ σ then (v ⟨c, hc⟩, fun u => if hu : u ∈ Dc σ c then q₂ ⟨c, hc⟩ ⟨u, hu⟩ else z c u) else (Classical.arbitrary _, z c)) K else 0)) ∂(Measure.pi fun c : ↥σ => mHV n c.1.1) ≤ ENNReal.ofReal B)

@@ -24,11 +24,11 @@ attribute [local implicit_reducible] side
 /-! ## numbers -/
 
 def Gk (K : ℝ) : ℝ := (1 + K ^ 4) * 40320
-def Lk (K : ℝ) : ℝ := 6 * Gk K ^ 2 + 4 + (Cq K + 2) + 9 * Real.log Ci + 30
+def Lk [LamR] (K : ℝ) : ℝ := 6 * Gk K ^ 2 + 4 + (Cq K + 2) + 9 * Real.log Ci + 30
 
 theorem Gk_one {K : ℝ} : 1 ≤ Gk K := by unfold Gk; have : 0 ≤ K ^ 4 := by positivity
                                         nlinarith
-theorem Cq_nn (K : ℝ) : 0 ≤ Cq K := by unfold Cq; have := Real.pi_pos; positivity
+theorem Cq_nn [LamR] (K : ℝ) : 0 ≤ Cq K := by unfold Cq; have := Real.pi_pos; positivity
 theorem lCi : 0 ≤ Real.log Ci := Real.log_nonneg Ci_one
 
 section Num
@@ -37,7 +37,7 @@ variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g}
 
 theorem eh_LL {i : ℕ} (he : 0 < P.p.eh i) : P.p.eh i = Real.exp (-P.LL i) := by unfold RPar.LL; rw [neg_neg, Real.exp_log he]
 
-theorem cs_le {K : ℝ} (n : ℕ) (hN : g.N = n + 1) (he : ∀ i, 0 < P.p.eh i) (hL : ∀ i, i ≤ g.N → 1 ≤ P.LL i) (e0 : P.p.e₀ = P.p.eh (n + 1)) {h : ℕ} (hh : h < n + 1) :
+theorem cs_le [LamR] {K : ℝ} (n : ℕ) (hN : g.N = n + 1) (he : ∀ i, 0 < P.p.eh i) (hL : ∀ i, i ≤ g.N → 1 ≤ P.LL i) (e0 : P.p.e₀ = P.p.eh (n + 1)) {h : ℕ} (hh : h < n + 1) :
     cs n (Bd P K) K P.p.e₀ h ≤ ENNReal.ofReal (Real.exp ((6 * Gk K ^ 2 + 4 + (Cq K + 2)) * P.LL (h + 1))) := by
   have hG := Gk_one (K := K)
   have hC := Cq_nn K
@@ -109,7 +109,7 @@ theorem card_pfc {n : ℕ} (hh : n < g.N) (c : Str g.p) : (Pfc n c).card ≤ 9 *
   rw [card_univ]
   exact (Fintype.card_subtype_le _).trans (by simp)
 
-theorem Kc_le {K : ℝ} (n : ℕ) (hN : g.N = n + 1) (he : ∀ i, 0 < P.p.eh i) (hL : ∀ i, i ≤ g.N → 1 ≤ P.LL i) (e0 : P.p.e₀ = P.p.eh (n + 1)) (hρ : 1 ≤ P.rho) (D0 : Finset (Si M)) (c : Str g.p) :
+theorem Kc_le [LamR] {K : ℝ} (n : ℕ) (hN : g.N = n + 1) (he : ∀ i, 0 < P.p.eh i) (hL : ∀ i, i ≤ g.N → 1 ≤ P.LL i) (e0 : P.p.e₀ = P.p.eh (n + 1)) (hρ : 1 ≤ P.rho) (D0 : Finset (Si M)) (c : Str g.p) :
     Kc P n K D0 c ≤ ENNReal.ofReal (Real.exp (Lk K * kst P n c)) := by
   have hG := Gk_one (K := K)
   have hC := Cq_nn K
@@ -226,7 +226,7 @@ theorem kst_sum {n sR : ℕ} {hB : GeomB g sR} {σ : Finset (P.cmp n sR hB).C} (
 end Num
 
 /-- **the integral of what is kept**, for a family. -/
-theorem kep_core {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {n sR : ℕ} {hB : GeomB g sR} {σ : Finset (P.cmp n sR hB).C} {A : RBase} {K cR η₁ δ₀ Ct l1 l2 l3 : ℝ} (hN : g.N = n + 1) (hσ : (P.cmp n sR hB).Sep σ) (hK : 100 ≤ K) (d2 : 0 < η₁) (d3 : η₁ ≤ 1) (hd : 0 < δ₀)
+theorem kep_core [LamR] {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {n sR : ℕ} {hB : GeomB g sR} {σ : Finset (P.cmp n sR hB).C} {A : RBase} {K cR η₁ δ₀ Ct l1 l2 l3 : ℝ} (hN : g.N = n + 1) (hσ : (P.cmp n sR hB).Sep σ) (hK : 100 ≤ K) (d2 : 0 < η₁) (d3 : η₁ ≤ 1) (hd : 0 < δ₀)
     (hl1 : ∀ l : ℝ, l1 ≤ l → 2 * K * 256 / δ₀ ^ 2 * l ^ 8 ≤ Real.exp l) (hl2 : ∀ l : ℝ, l2 ≤ l → 1 / δ₀ ^ 2 * l ^ 0 ≤ Real.exp l) (hl3 : ∀ l : ℝ, l3 ≤ l → 1 / δ₀ * l ^ 0 ≤ Real.exp l)
     (hCt : max 1 (Lk K) ≤ Ct) (hG : P.Good A K cR η₁) (hxd : P.p.xh 0 = δ₀) (hl : max l1 (max l2 l3) ≤ P.LL 0) (hms : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => kepF P n σ p.1 p.2 K) (x : A0Var M → ℝ) (z : ∀ c : (P.cmp n sR hB).C, RLb (g := g) c.1) :
     ∫⁻ v : (∀ c : ↥σ, HV n c.1.1), (∫⁻ q : (∀ c : ↥σ, Dl σ c.1 → ℝ), Ph P n σ z x K v q) ∂(Measure.pi fun c : ↥σ => mHV n c.1.1) ≤ ENNReal.ofReal (Real.exp (Ct ^ 9 * costF P n σ)) := by

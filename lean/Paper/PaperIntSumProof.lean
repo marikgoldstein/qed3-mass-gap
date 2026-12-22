@@ -18,7 +18,7 @@ open NewLeanP5 ShipGas
 /-! ## combining lemmas of the two common forms -/
 
 /-- two lemmas of the form `TPre` hold together. -/
-theorem TPre.and {C₁ C₂ : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h₁ : TPre C₁) (h₂ : TPre C₂) :
+theorem TPre.and [LamR] {C₁ C₂ : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h₁ : TPre C₁) (h₂ : TPre C₂) :
     TPre fun A K cR Ct a b => fun {_ _} _ {_} P => C₁ A K cR Ct a b P ∧ C₂ A K cR Ct a b P := by
   intro δ Mc gM k hδ hMc h0 h1 F1 F3 hol
   obtain ⟨γ₁, a1, H₁⟩ := h₁ δ Mc gM k hδ hMc h0 h1 F1 F3 hol
@@ -41,7 +41,7 @@ theorem TPre.and {C₁ C₂ : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : 
   exact ⟨max l₁ l₂, fun M κ _ g P hP hx hl => ⟨H₁ M κ g P (hP.mono (lt_min a4 b4) (min_le_left _ _)) hx ((le_max_left _ _).trans hl), H₂ M κ g P (hP.mono (lt_min a4 b4) (min_le_right _ _)) hx ((le_max_right _ _).trans hl)⟩⟩
 
 /-- a lemma of the form `TPre` from one of the form `RLem`, one of the form `TPre`, and constants. -/
-theorem TPre.use {C₀ : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} {C₁ C : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h₀ : RLem C₀) (h₁ : TPre C₁)
+theorem TPre.use [LamR] {C₀ : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} {C₁ C : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h₀ : RLem C₀) (h₁ : TPre C₁)
     (h : ∀ A : RBase, A.OK → ∃ K₁ : ℝ, 1 ≤ K₁ ∧ ∀ K : ℝ, K₁ ≤ K → ∃ c₁ : ℝ, 0 < c₁ ∧ ∀ cR : ℝ, 0 < cR → cR ≤ c₁ → ∃ η₁ : ℝ, 0 < η₁ ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ η₁ → ∃ C₂ : ℝ, 1 ≤ C₂ ∧ ∀ Ct : ℝ, C₂ ≤ Ct → ∀ a b : ℝ, 0 < a → 0 < b → ∃ l₁ : ℝ,
       ∀ (M κ : ℕ) [NeZero M] (g : Geom M κ) (P : RPar g), P.Good A K cR η₁ → P.p.xh 0 = δ₀ → l₁ ≤ P.LL 0 → C₀ A K cR P → C₁ A K cR Ct a b P → C A K cR Ct a b P) : TPre C := by
   intro δ Mc gM k hδ hMc h0 h1 F1 F3 hol
@@ -70,7 +70,7 @@ theorem TPre.use {C₀ : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M]
     (H₁ M κ g P (hP.mono hpos ((min_le_right _ _).trans (min_le_left _ _))) hx ((le_max_left _ _).trans hl))⟩
 
 /-- **T7'.** The integral of the model with the observables of `B` is the sum of the integrals over the families of components with the marks `B`. -/
-theorem intSum (h1 : SumStr) (h2 : OneStr) (h3 : HeldOK) (h4 : RegAllN) (h5 : StartF) (h6 : ConvT) : IntSum := by
+theorem intSum [LamR] (h1 : SumStr) (h2 : OneStr) (h3 : HeldOK) (h4 : RegAllN) (h5 : StartF) (h6 : ConvT) : IntSum := by
   refine TPre.use (((RLem.and h1 h2).and h3).and h4) (TPre.and h5 h6) fun A _ => ⟨100, by norm_num, fun K hK => ⟨1, one_pos, fun cR _ _ => ⟨1 / 4, by norm_num, fun δ₀ hd _ => ⟨1, le_rfl, fun Ct hCt a b _ _ => ⟨-2 * Real.log δ₀, fun M κ _ g P hG hx hl H H' => ?_⟩⟩⟩⟩⟩
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := H
   obtain ⟨h5, h6⟩ := H'

@@ -72,7 +72,7 @@ theorem reH_exH {h : ℕ} {H : Finset (Si (side M (h + 1)))} (q : HX h H) : reH 
   · show (if e : b.1.1.1 ∈ H then q.2 ⟨b.1, e⟩ else 0) = _; rw [dif_pos b.2]
 
 /-- the configuration of a step of the family in terms of its held variables. -/
-theorem cn_eq (W : Wd M) (i : ℕ) (y : Yy (side M i)) (v : LX i (HO σ i)) : P.cn i σ y W (exL v) = P.cnX i (HO σ i) y (reH (W i), v) := by
+theorem cn_eq [LamR] (W : Wd M) (i : ℕ) (y : Yy (side M i)) (v : LX i (HO σ i)) : P.cn i σ y W (exL v) = P.cnX i (HO σ i) y (reH (W i), v) := by
   rw [cnX_eq]
   refine (cnf_held P.p (P.s i) P.c₇ W (W i) rfl y (exL v)).trans ?_
   have h1 : ∀ x, (if x ∈ HO σ i then (W i).1 x else P.p.zc i (P.s i) P.c₇ y x + ((exL v (Sum.inl (x, 0)) : ℂ) + Complex.I * (exL v (Sum.inl (x, 1)) : ℂ))) =
@@ -90,12 +90,12 @@ theorem cn_eq (W : Wd M) (i : ℕ) (y : Yy (side M i)) (v : LX i (HO σ i)) : P.
   exact Prod.ext (funext h1) (congrArg (fun f => fib y.2 (lnk f)) (funext h2))
 
 /-- the live factor of a step: windows of the live sites and the kernels at the coarse sites that are not removed. -/
-def brT (N i : ℕ) (y : Yy (side M i)) (t : TT (HO σ) i) : ℝ :=
+def brT [LamR] (N i : ℕ) (y : Yy (side M i)) (t : TT (HO σ) i) : ℝ :=
   if i < N then P.wnG i (HO σ i) y (exL t.2) * ∏ y₁ ∈ univ \ RR σ i, (Real.pi⁻¹ * Real.exp (-kerX y (P.cnX i (HO σ i) y t) y₁)) else 0
 /-- the weight of the live part at the finest level. -/
-def topE (i : ℕ) (y : Yy (side M i)) : ℝ := Real.exp (-∑ q ∈ univ \ RR σ i, ((P.topF i).mS σ y (fun _ => (fun _ => 0, fun _ => 0)) q + (P.topF i).WS σ y (fun _ => (fun _ => 0, fun _ => 0)) q))
+def topE [LamR] (i : ℕ) (y : Yy (side M i)) : ℝ := Real.exp (-∑ q ∈ univ \ RR σ i, ((P.topF i).mS σ y (fun _ => (fun _ => 0, fun _ => 0)) q + (P.topF i).WS σ y (fun _ => (fun _ => 0, fun _ => 0)) q))
 
-theorem brT_nn (N i : ℕ) (y : Yy (side M i)) (t : TT (HO σ) i) : 0 ≤ brT P σ N i y t := by
+theorem brT_nn [LamR] (N i : ℕ) (y : Yy (side M i)) (t : TT (HO σ) i) : 0 ≤ brT P σ N i y t := by
   unfold brT
   split_ifs
   · exact mul_nonneg (wnG_nn _ _) (prod_nonneg fun _ _ => by positivity)
@@ -109,7 +109,7 @@ theorem ms_kerX {n : ℕ} [NeZero n] (q : Si n) : Measurable fun p : Yy n × Yy 
   have h5 := (h1.sub h4).norm.pow_const 2
   exact h5
 
-theorem ms_brT {N : ℕ} (L : ∀ h, h < N → ScP.Law P h) (i : ℕ) : Measurable fun p : Yy (side M i) × TT (HO σ) i => brT P σ N i p.1 p.2 := by
+theorem ms_brT [LamR] {N : ℕ} (L : ∀ h, h < N → ScP.Law P h) (i : ℕ) : Measurable fun p : Yy (side M i) × TT (HO σ) i => brT P σ N i p.1 p.2 := by
   unfold brT
   by_cases hi : i < N
   · simp only [if_pos hi]
@@ -121,7 +121,7 @@ theorem ms_brT {N : ℕ} (L : ∀ h, h < N → ScP.Law P h) (i : ℕ) : Measurab
     exact (Real.measurable_exp.comp h4.neg).const_mul _
   · simp only [if_neg hi]; exact measurable_const
 
-theorem ms_topE (i : ℕ) : Measurable (topE P σ i) := by
+theorem ms_topE [LamR] (i : ℕ) : Measurable (topE P σ i) := by
   unfold topE RPar.topF
   refine Real.measurable_exp.comp (Measurable.neg (Finset.measurable_sum _ fun q _ => Measurable.add (Measurable.add (Measurable.add ?_ ?_) ?_) ?_))
   · refine (Finset.measurable_sum _ fun μ _ => ?_).const_mul _
@@ -147,11 +147,11 @@ theorem exT_zp {N : ℕ} (p : (∀ i : Fin N, HX i (HO σ i)) × (∀ i : Fin N,
   · rw [dif_neg h, dif_neg h, dif_neg h]; rfl
 
 /-- the product of the live factors along the path. -/
-def Bv (N : ℕ) (y : Yy (side M 0)) (t : ∀ i : Fin N, TT (HO σ) i) : ℝ := prP (fun i => Yy (side M i)) (TT (HO σ)) (phi P (HO σ) N) (t00 (HO σ)) N (brT P σ N) (topE P σ N) y t
+def Bv [LamR] (N : ℕ) (y : Yy (side M 0)) (t : ∀ i : Fin N, TT (HO σ) i) : ℝ := prP (fun i => Yy (side M i)) (TT (HO σ)) (phi P (HO σ) N) (t00 (HO σ)) N (brT P σ N) (topE P σ N) y t
 
-theorem Bv_nn (N : ℕ) (y : Yy (side M 0)) (t : ∀ i : Fin N, TT (HO σ) i) : 0 ≤ Bv P σ N y t := mul_nonneg (prod_nonneg fun _ _ => brT_nn P σ N _ _ _) (Real.exp_pos _).le
+theorem Bv_nn [LamR] (N : ℕ) (y : Yy (side M 0)) (t : ∀ i : Fin N, TT (HO σ) i) : 0 ≤ Bv P σ N y t := mul_nonneg (prod_nonneg fun _ _ => brT_nn P σ N _ _ _) (Real.exp_pos _).le
 
-theorem ms_phi {N : ℕ} (L : ∀ h, h < N → ScP.Law P h) (H : ∀ h, Finset (Si (side M (h + 1)))) (i : ℕ) : Measurable fun p : Yy (side M i) × TT H i => phi P H N i p.1 p.2 := by
+theorem ms_phi [LamR] {N : ℕ} (L : ∀ h, h < N → ScP.Law P h) (H : ∀ h, Finset (Si (side M (h + 1)))) (i : ℕ) : Measurable fun p : Yy (side M i) × TT H i => phi P H N i p.1 p.2 := by
   unfold phi
   by_cases hi : i < N
   · simp only [if_pos hi]; exact ms_cnX (H := H i) (L i hi)
@@ -159,25 +159,25 @@ theorem ms_phi {N : ℕ} (L : ∀ h, h < N → ScP.Law P h) (H : ∀ h, Finset (
 
 theorem ms_zp {N : ℕ} : Measurable (zp (N := N) σ) := measurable_pi_iff.2 fun i => ((measurable_pi_apply i).comp measurable_fst).prodMk ((measurable_pi_apply i).comp measurable_snd)
 
-theorem ms_Bv {N : ℕ} (L : ∀ h, h < N → ScP.Law P h) (y : Yy (side M 0)) : Measurable (Bv P σ N y) := by
+theorem ms_Bv [LamR] {N : ℕ} (L : ∀ h, h < N → ScP.Law P h) (y : Yy (side M 0)) : Measurable (Bv P σ N y) := by
   have h1 := ms_prP (fun i => Yy (side M i)) (TT (HO σ)) (phi P (HO σ) N) (ms_phi P L (HO σ)) (t00 (HO σ)) N (brT P σ N) (ms_brT P σ L) (topE P σ N) (ms_topE P σ N)
   have h2 := h1.comp (measurable_prodMk_left (x := y))
   exact h2
 
 /-- the configurations and the factors of the live variables, for given held variables. -/
-def phV {N : ℕ} (q : ∀ i : Fin N, HX i (HO σ i)) (i : ℕ) (y : Yy (side M i)) (v : LX i (HO σ i)) : Yy (side M (i + 1)) := phi P (HO σ) N i y (exT (fun i => HX i (HO σ i)) (h00 σ) N q i, v)
-def brV {N : ℕ} (q : ∀ i : Fin N, HX i (HO σ i)) (i : ℕ) (y : Yy (side M i)) (v : LX i (HO σ i)) : ℝ := brT P σ N i y (exT (fun i => HX i (HO σ i)) (h00 σ) N q i, v)
+def phV [LamR] {N : ℕ} (q : ∀ i : Fin N, HX i (HO σ i)) (i : ℕ) (y : Yy (side M i)) (v : LX i (HO σ i)) : Yy (side M (i + 1)) := phi P (HO σ) N i y (exT (fun i => HX i (HO σ i)) (h00 σ) N q i, v)
+def brV [LamR] {N : ℕ} (q : ∀ i : Fin N, HX i (HO σ i)) (i : ℕ) (y : Yy (side M i)) (v : LX i (HO σ i)) : ℝ := brT P σ N i y (exT (fun i => HX i (HO σ i)) (h00 σ) N q i, v)
 
 theorem ms_pair {X Y Z : Type} [MeasurableSpace X] [MeasurableSpace Y] [MeasurableSpace Z] (z : Z) : Measurable fun p : X × Y => ((p.1, (z, p.2)) : X × (Z × Y)) := measurable_fst.prodMk (measurable_const.prodMk measurable_snd)
 
-theorem ms_phV {N : ℕ} (L : ∀ h, h < N → ScP.Law P h) (q : ∀ i : Fin N, HX i (HO σ i)) (i : ℕ) : Measurable fun p : Yy (side M i) × LX i (HO σ i) => phV P σ q i p.1 p.2 := by
+theorem ms_phV [LamR] {N : ℕ} (L : ∀ h, h < N → ScP.Law P h) (q : ∀ i : Fin N, HX i (HO σ i)) (i : ℕ) : Measurable fun p : Yy (side M i) × LX i (HO σ i) => phV P σ q i p.1 p.2 := by
   have h1 := (ms_phi P L (HO σ) i).comp (ms_pair (X := Yy (side M i)) (Y := LX i (HO σ i)) (exT (fun i => HX i (HO σ i)) (h00 σ) N q i))
   exact h1
-theorem ms_brV {N : ℕ} (L : ∀ h, h < N → ScP.Law P h) (q : ∀ i : Fin N, HX i (HO σ i)) (i : ℕ) : Measurable fun p : Yy (side M i) × LX i (HO σ i) => brV P σ q i p.1 p.2 := by
+theorem ms_brV [LamR] {N : ℕ} (L : ∀ h, h < N → ScP.Law P h) (q : ∀ i : Fin N, HX i (HO σ i)) (i : ℕ) : Measurable fun p : Yy (side M i) × LX i (HO σ i) => brV P σ q i p.1 p.2 := by
   have h1 := (ms_brT P σ L i).comp (ms_pair (X := Yy (side M i)) (Y := LX i (HO σ i)) (exT (fun i => HX i (HO σ i)) (h00 σ) N q i))
   exact h1
 
-theorem pth_V {N : ℕ} (q : ∀ i : Fin N, HX i (HO σ i)) (y : Yy (side M 0)) (v : ∀ i : Fin N, LX i (HO σ i)) (i : ℕ) :
+theorem pth_V [LamR] {N : ℕ} (q : ∀ i : Fin N, HX i (HO σ i)) (y : Yy (side M 0)) (v : ∀ i : Fin N, LX i (HO σ i)) (i : ℕ) :
     pth (fun i => Yy (side M i)) (fun i => LX i (HO σ i)) (phV P σ q) y (exT (fun i => LX i (HO σ i)) (l00 σ) N v) i = pth (fun i => Yy (side M i)) (TT (HO σ)) (phi P (HO σ) N) y (exT (TT (HO σ)) (t00 (HO σ)) N (zp σ (q, v))) i := by
   induction i with
   | zero => rfl
@@ -185,7 +185,7 @@ theorem pth_V {N : ℕ} (q : ∀ i : Fin N, HX i (HO σ i)) (y : Yy (side M 0)) 
     show phi P (HO σ) N i (pth _ _ (phV P σ q) y _ i) (exT (fun i => HX i (HO σ i)) (h00 σ) N q i, exT (fun i => LX i (HO σ i)) (l00 σ) N v i) = phi P (HO σ) N i (pth _ _ (phi P (HO σ) N) y _ i) (exT (TT (HO σ)) (t00 (HO σ)) N (zp σ (q, v)) i)
     rw [ih, exT_zp]
 
-theorem Bv_eq {N : ℕ} (q : ∀ i : Fin N, HX i (HO σ i)) (y : Yy (side M 0)) (v : ∀ i : Fin N, LX i (HO σ i)) :
+theorem Bv_eq [LamR] {N : ℕ} (q : ∀ i : Fin N, HX i (HO σ i)) (y : Yy (side M 0)) (v : ∀ i : Fin N, LX i (HO σ i)) :
     Bv P σ N y (zp σ (q, v)) = prP (fun i => Yy (side M i)) (fun i => LX i (HO σ i)) (phV P σ q) (l00 σ) N (brV P σ q) (topE P σ N) y v := by
   unfold Bv prP
   refine congrArg₂ (· * ·) (prod_congr rfl fun i _ => ?_) ?_
@@ -194,7 +194,7 @@ theorem Bv_eq {N : ℕ} (q : ∀ i : Fin N, HX i (HO σ i)) (y : Yy (side M 0)) 
   · show topE P σ N _ = topE P σ N (pth _ _ (phV P σ q) y _ N)
     rw [pth_V]
 
-theorem GG_rec {N : ℕ} (q : ∀ i : Fin N, HX i (HO σ i)) (i : ℕ) (hi : i < N) (y : Yy (side M i)) :
+theorem GG_rec [LamR] {N : ℕ} (q : ∀ i : Fin N, HX i (HO σ i)) (i : ℕ) (hi : i < N) (y : Yy (side M i)) :
     P.GG σ (Wq σ q) (N - i) i y = ∫ v : LX i (HO σ i), brV P σ q i y v * P.GG σ (Wq σ q) (N - (i + 1)) (i + 1) (phV P σ q i y v) := by
   have e : N - i = (N - (i + 1)) + 1 := by omega
   rw [e]
@@ -210,11 +210,11 @@ theorem GG_rec {N : ℕ} (q : ∀ i : Fin N, HX i (HO σ i)) (i : ℕ) (hi : i <
   show (P.wnG i (HO σ i) y (exL v) * ∏ y₁ ∈ univ \ RR σ i, (Real.pi⁻¹ * Real.exp (-kerX y (P.cn i σ y (Wq σ q) (exL v)) y₁))) * P.GG σ (Wq σ q) (N - (i + 1)) (i + 1) (P.cn i σ y (Wq σ q) (exL v)) = brV P σ q i y v * P.GG σ (Wq σ q) (N - (i + 1)) (i + 1) (phV P σ q i y v)
   rw [h5, h4, h3]
 
-theorem GG_top {N : ℕ} (q : ∀ i : Fin N, HX i (HO σ i)) : P.GG σ (Wq σ q) (N - N) N = topE P σ N := by
+theorem GG_top [LamR] {N : ℕ} (q : ∀ i : Fin N, HX i (HO σ i)) : P.GG σ (Wq σ q) (N - N) N = topE P σ N := by
   rw [Nat.sub_self]; rfl
 
 /-- **`GG` as one integral over all live labels**, for given held variables, where the integral with values in `[0, ∞]` is finite. -/
-theorem GG_b {N : ℕ} (L : ∀ h, h < N → ScP.Law P h) (q : ∀ i : Fin N, HX i (HO σ i)) (y : Yy (side M 0))
+theorem GG_b [LamR] {N : ℕ} (L : ∀ h, h < N → ScP.Law P h) (q : ∀ i : Fin N, HX i (HO σ i)) (y : Yy (side M 0))
     (hfin : ∫⁻ v : (∀ i : Fin N, LX i (HO σ i)), ENNReal.ofReal (Bv P σ N y (zp σ (q, v))) ∂(Measure.pi fun _ => volume) ≠ ⊤) :
     ((P.GG σ (Wq σ q) N 0 y : ℝ) : ℂ) = ∫ v : (∀ i : Fin N, LX i (HO σ i)), ((Bv P σ N y (zp σ (q, v)) : ℝ) : ℂ) ∂(Measure.pi fun _ => volume) := by
   have ht := GG_top P σ q

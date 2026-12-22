@@ -393,7 +393,7 @@ section ctx
 variable {M N : ℕ} [NeZero M]
 
 /-- the hypotheses of `Extract` for one torus. -/
-structure Cx (p : Par M N) (k : MinC) (gM g cD : ℝ) (l : ℕ) (f : Si (side M l) → FF M N → ℂ) (B : ℝ) : Prop where
+structure Cx [LamR] (p : Par M N) (k : MinC) (gM g cD : ℝ) (l : ℕ) (f : Si (side M l) → FF M N → ℂ) (B : ℝ) : Prop where
   f1 : MinF1 p.δ p.Mc gM k
   ho : MinHol p.δ p.Mc k
   hg : 0 < g
@@ -409,7 +409,7 @@ structure Cx (p : Par M N) (k : MinC) (gM g cD : ℝ) (l : ℕ) (f : Si (side M 
   loc : Loc p g cD l f B
 
 /-- the size of the data that give configurations with the bound `cD`. -/
-def tt (k : MinC) (cD : ℝ) : ℝ := cD / k.Cm
+def tt [LamR] (k : MinC) (cD : ℝ) : ℝ := cD / k.Cm
 
 /-- small data (numbers). -/
 structure Sm (N l : ℕ) (τ : ℝ) (ζ ζ' : Sc M l) (a : Bf M l) : Prop where
@@ -418,8 +418,9 @@ structure Sm (N l : ℕ) (τ : ℝ) (ζ ζ' : Sc M l) (a : Bf M l) : Prop where
   a : ∀ b, ‖a b‖ ≤ τ * lu N l
 
 /-- the local function as a function of the data. -/
-def gq (p : Par M N) (l : ℕ) (f : Si (side M l) → FF M N → ℂ) (q : Si (side M l)) (ζ ζ' : Sc M l) (a : Bf M l) : ℂ := f q (solv p.K l p.x₀ p.c₀ ζ ζ' a)
+def gq [LamR] (p : Par M N) (l : ℕ) (f : Si (side M l) → FF M N → ℂ) (q : Si (side M l)) (ζ ζ' : Sc M l) (a : Bf M l) : ℂ := f q (solv p.K l p.x₀ p.c₀ ζ ζ' a)
 
+variable [LamR]
 variable {p : Par M N} {k : MinC} {gM g cD : ℝ} {l : ℕ} {f : Si (side M l) → FF M N → ℂ} {B : ℝ}
 
 namespace Cx
@@ -617,14 +618,15 @@ section form
 variable {M N : ℕ} [NeZero M]
 
 /-- the function of the scalar data at the angles `0`. -/
-def Ph (p : Par M N) (l : ℕ) (f : Si (side M l) → FF M N → ℂ) (q : Si (side M l)) (w : Sc M l × Sc M l) : ℂ := gq p l f q w.1 w.2 0
+def Ph [LamR] (p : Par M N) (l : ℕ) (f : Si (side M l) → FF M N → ℂ) (q : Si (side M l)) (w : Sc M l × Sc M l) : ℂ := gq p l f q w.1 w.2 0
 
 /-- the form of second order: `v` for `ζ'`, `u` for `ζ`. -/
-def Qf (p : Par M N) (l : ℕ) (f : Si (side M l) → FF M N → ℂ) (q : Si (side M l)) (v u : Sc M l) : ℂ := d2 (Ph p l f q) (0, v) (u, 0)
+def Qf [LamR] (p : Par M N) (l : ℕ) (f : Si (side M l) → FF M N → ℂ) (q : Si (side M l)) (v u : Sc M l) : ℂ := d2 (Ph p l f q) (0, v) (u, 0)
 
 /-- the unit at a site. -/
 abbrev dl {l : ℕ} (x : Si (side M l)) : Sc M l := Pi.single x 1
 
+variable [LamR]
 variable {p : Par M N} {k : MinC} {gM g cD : ℝ} {l : ℕ} {f : Si (side M l) → FF M N → ℂ} {B : ℝ}
 
 theorem Qf_add_l (q : Si (side M l)) (v v' u : Sc M l) : Qf p l f q (v + v') u = Qf p l f q v u + Qf p l f q v' u := by
@@ -877,6 +879,7 @@ theorem dl_NB {s : Sys (Si (side M N))} {r : ℝ} (hr : 0 ≤ r) (hl : l ≤ N) 
 end wts
 
 section bound
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM g cD : ℝ} {l : ℕ} {f : Si (side M l) → FF M N → ℂ} {B : ℝ}
 
 namespace Cx
@@ -1040,7 +1043,7 @@ end
 end IrP
 
 /-- **Extraction** (6.11). -/
-theorem extract : Extract := by
+theorem extract [LamR] : Extract := by
   intro δ Mc gM k hδ hMc hgM hgM1 f1 f3 ho g cD hg hggM hcD hcD2
   refine ⟨max 1 (16 * Real.exp (2 * g) * ToP.Ssh g / IrP.tt k cD ^ 2), le_max_left _ _, ?_⟩
   intro M N l _ hl p hpδ hpMc hc₀ hd hx0 hx f B hL
@@ -1075,6 +1078,7 @@ open NewLeanP5 (dT)
 /-! ## Part 6: the subtracted sum in the norms; complex gauge functions -/
 
 section gau
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM g cD : ℝ} {l : ℕ} {f : Si (side M l) → FF M N → ℂ} {B : ℝ}
 
 theorem nexpC (w : ℂ) : ‖Complex.exp (-Complex.I * w)‖ ≤ Real.exp ‖w‖ := (Complex.norm_exp_le_exp_norm _).trans (le_of_eq (by rw [norm_mul, norm_neg, Complex.norm_I, one_mul]))
@@ -1510,7 +1514,7 @@ theorem lu_split (h1 : h ≤ l) (h2 : l ≤ N) : lu N h = lu N l * lu l h := by 
 /-- the angles in units of the height `l`. -/
 def an (l : ℕ) (F : FF M N) : Bf M l := fun b => (5 : ℂ) ^ (N - l) * Qb N l F.α b
 
-theorem raw_of {p : Par M N} {k : MinC} {g cD C₄ : ℝ} (hhl : h ≤ l) (hl : l ≤ N) (hx0 : 0 ≤ p.x₀) (hx : p.x₀ * 5 ^ (N - h) ≤ k.c₂) (hcD : 0 < cD) (hcD2 : cD ≤ k.c₀)
+theorem raw_of [LamR] {p : Par M N} {k : MinC} {g cD C₄ : ℝ} (hhl : h ≤ l) (hl : l ≤ N) (hx0 : 0 ≤ p.x₀) (hx : p.x₀ * 5 ^ (N - h) ≤ k.c₂) (hcD : 0 < cD) (hcD2 : cD ≤ k.c₀)
     (F4 : ∀ (M N h : ℕ) [NeZero M], h ≤ N → ∀ (K : GKer M N p.δ p.Mc) (x₀ : ℝ), 0 ≤ x₀ → x₀ * 5 ^ (N - h) ≤ k.c₂ →
       ∀ s : Sys (Si (side M N)), SysH N h g s → ∀ (F : s.Om → FF M N) (Z Z' : s.Om → ∀ i, Sc M i) (c : ℝ), 0 ≤ c → c ≤ k.c₀ → (∀ ω, Crit K h x₀ (F ω) (Z ω h) (Z' ω h) (Qb N h (F ω).α)) → (∀ ω, Lev N h (F ω) (Z ω) (Z' ω)) → FBd N h s F c →
         ∀ i, h ≤ i → i ≤ N → ∀ (x : Si (side M N)) (μ : Fin 3),
@@ -1824,6 +1828,7 @@ theorem poly_exp {g : ℝ} (hg : 0 < g) (hg1 : g ≤ 1) (d : ℕ) : (1 + (d : �
     _ = 10 / g * Real.exp (-(g / 5) * d) := by rw [mul_assoc, mul_assoc, ← Real.exp_add, ← Real.exp_add]; congr 2; ring
 
 section quad
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM g cD : ℝ} {l h : ℕ} {f : Si (side M l) → FF M N → ℂ} {B : ℝ}
 
 /-- the constant of the part of second order. -/
@@ -1915,6 +1920,7 @@ end quad
 /-! ## Part 12: one shell of the angles -/
 
 section shell
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM g cD : ℝ} {l h : ℕ} {f : Si (side M l) → FF M N → ℂ} {B : ℝ}
 
 /-- the angles within the distance `j`, the shell `j` with the factor `η`, all with the factor `z`. -/
@@ -2054,6 +2060,7 @@ open NewLeanP5 (dT cd)
 /-! ## Part 13: the sum over the shells, the fourth order -/
 
 section sum
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM g cD : ℝ} {l h : ℕ} {f : Si (side M l) → FF M N → ℂ} {B : ℝ}
 
 /-- the weight `1`. -/
@@ -2315,6 +2322,7 @@ theorem sysH_up {g : ℝ} (h1 : h ≤ l) (h2 : l ≤ N) (hs : SysH N h g s) {g' 
   calc g * (lu N l * lu l h) = g * lu l h * lu N l := by ring
     _ ≤ g' * lu N l := mul_le_mul_of_nonneg_right hg' hlu.le
 
+variable [LamR]
 variable {p : Par M N} {k : MinC} {gM g cD : ℝ} {f : Si (side M l) → FF M N → ℂ} {B : ℝ}
 
 /-- **the case of a large distance of the heights.** -/
@@ -2393,7 +2401,7 @@ end
 end IrP
 
 /-- **Lemma 6.4**: the irrelevant part. -/
-theorem irrDecay : IrrDecay := by
+theorem irrDecay [LamR] : IrrDecay := by
   intro δ Mc gM k hδ hMc hgM hgM1 f1 f3 ho g cD hg hggM hcD hcD2
   have hg1 : g ≤ 1 := hggM.trans hgM1
   obtain ⟨C₄, hC₄, F4⟩ := minF4All δ Mc g k hδ hMc hg hg1

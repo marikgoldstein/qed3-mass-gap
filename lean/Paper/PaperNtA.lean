@@ -79,7 +79,7 @@ section Dns
 
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) (K : ℝ)
 
-theorem dns_U (s : Str g.p) (U : (Bo (side M 0) → Circle) → ℂ) : ∀ (j : ℕ) (G : Yy (side M j) → ℂ) (y : Yy (side M 0)),
+theorem dns_U [LamR] (s : Str g.p) (U : (Bo (side M 0) → Circle) → ℂ) : ∀ (j : ℕ) (G : Yy (side M j) → ℂ) (y : Yy (side M 0)),
     P.dnsS K s j (fun Y => G Y * U (avN j Y.2)) y = P.dnsS K s j G y * U y.2 := by
   intro j
   induction j with
@@ -94,14 +94,14 @@ theorem dns_U (s : Str g.p) (U : (Bo (side M 0) → Circle) → ℂ) : ∀ (j : 
     rfl
 
 /-- the function on the lattice of height `n` that the first step leaves, for a general function of the finest level. -/
-def fstG (s : Str g.p) (n : ℕ) (G : Yy (5 * side M n) → Cl (5 * side M n) → ℂ) : Yy (side M n) → ℂ := stepOpZ (n := side M n) G (P.thZ K n (RRs s (n + 1)) (s.t n))
+def fstG [LamR] (s : Str g.p) (n : ℕ) (G : Yy (5 * side M n) → Cl (5 * side M n) → ℂ) : Yy (side M n) → ℂ := stepOpZ (n := side M n) G (P.thZ K n (RRs s (n + 1)) (s.t n))
 
 /-- the integral of a structure, for a general function of the finest level. -/
-def ISg (Pw : ℝ) (n : ℕ) (G : Yy (5 * side M n) → Cl (5 * side M n) → ℂ) (s : Str g.p) : ℂ :=
+def ISg [LamR] (Pw : ℝ) (n : ℕ) (G : Yy (5 * side M n) → Cl (5 * side M n) → ℂ) (s : Str g.p) : ℂ :=
   ∫ x in rangeL (n := M) (P.p.eh 0) P.rho, ((labD (P.p.eh 0) P.rho x * (∏ u ∈ s.fl, (1 - chU Pw x u)) * (∏ u ∈ univ \ s.fl, chU Pw x u) * P.omW K 0 (Dps s 0) (conf (P.p.eh 0) P.rho x) : ℝ) : ℂ) *
     P.dnsS K s n (fstG P K s n G) (conf (P.p.eh 0) P.rho x)
 
-theorem ISg_inv (Pw : ℝ) {n : ℕ} (G : Yy (5 * side M n) → Cl (5 * side M n) → ℂ) (s : Str g.p) (hs : ∃ h, h ≤ n ∧ ¬ ((g.p h).geo (RRs s (h + 1))).IsStr (s.t h)) : ISg P K Pw n G s = 0 := by
+theorem ISg_inv [LamR] (Pw : ℝ) {n : ℕ} (G : Yy (5 * side M n) → Cl (5 * side M n) → ℂ) (s : Str g.p) (hs : ∃ h, h ≤ n ∧ ¬ ((g.p h).geo (RRs s (h + 1))).IsStr (s.t h)) : ISg P K Pw n G s = 0 := by
   have h1 : P.dnsS K s n (fstG P K s n G) = fun _ => 0 := by
     obtain ⟨h, hh, hn⟩ := hs
     rcases Nat.lt_or_eq_of_le hh with h2 | h2
@@ -128,7 +128,7 @@ section Main
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {K : ℝ}
 
 /-- the proof of `SuP.sum_at` for a general gauge invariant function `G` of the finest level. -/
-theorem sum_gen (h2 : RepFirst) (h3 : RepHistW) (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀)
+theorem sum_gen [LamR] (h2 : RepFirst) (h3 : RepHistW) (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀)
     (H1 : ∀ h, h < g.N → ∀ (Rm Dp : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)), Fac (n := side M h) (P.thS K h Rm Dp t))
     (H2 : ∀ i, i < g.N → ∀ Dp : Finset (Si (side M i)), Measurable (P.omW K i Dp) ∧ GInv (P.omW K i Dp))
     (H3 : ∀ h, h + 1 < g.N → ∀ (Rm Dp : Finset (Si (side M (h + 1)))) (Y : Yy (side M (h + 1))) (ψ : Si (side M h) → ℂ),
@@ -203,10 +203,10 @@ theorem sum_gen (h2 : RepFirst) (h3 : RepHistW) (he : 0 < P.p.e₀) (hx : 0 < P.
   rfl
 
 /-- the weight of the model with a function of the averaged links. -/
-def GU (P : RPar g) (n : ℕ) (U : (Bo (side M 0) → Circle) → ℂ) (Y : Yy (5 * side M n)) (m : Cl (5 * side M n)) : ℂ :=
-  (wgt0 (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Y (curvC P.p.e₀ Y.2 m.1) : ℂ) * U (avN n (avuC (n := side M n) Y.2))
+def GU [LamR] (P : RPar g) (n : ℕ) (U : (Bo (side M 0) → Circle) → ℂ) (Y : Yy (5 * side M n)) (m : Cl (5 * side M n)) : ℂ :=
+  (wgt0 (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Y (curvC P.p.e₀ Y.2 m.1) : ℂ) * U (avN n (avuC (n := side M n) Y.2))
 
-theorem GU_lint (P : RPar g) (n : ℕ) (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀) {U : (Bo (side M 0) → Circle) → ℂ} {C : ℝ} (hC0 : 0 ≤ C) (hC : ∀ v, ‖U v‖ ≤ C) :
+theorem GU_lint [LamR] (P : RPar g) (n : ℕ) (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀) {U : (Bo (side M 0) → Circle) → ℂ} {C : ℝ} (hC0 : 0 ≤ C) (hC : ∀ v, ‖U v‖ ≤ C) :
     ∫⁻ Y, ∑' m, ENNReal.ofReal ‖GU P n U Y m‖ ∂(volY (5 * side M n)) ≠ ⊤ := by
   have h4 := StP.lint_sE_ne_top (n := 5 * side M n) (SuP.cfP P he hx) rfl
   have h5 : ∀ Y, ∑' m, ENNReal.ofReal ‖GU P n U Y m‖ ≤ ENNReal.ofReal C * StP.sE (SuP.cfP P he hx).γ (SuP.cfP P he hx).lam (SuP.cfP P he hx).ρ0 (SuP.cfP P he hx).δm Y := by
@@ -223,12 +223,12 @@ theorem GU_lint (P : RPar g) (n : ℕ) (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀) {
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top h4
 
-theorem GU_meas (P : RPar g) (n : ℕ) {U : (Bo (side M 0) → Circle) → ℂ} (hU : Measurable U) (m : Cl (5 * side M n)) : Measurable fun Y => GU P n U Y m :=
-  (Complex.measurable_ofReal.comp (StP.meas_wgt0 P.p.e₀ (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) m.1)).mul
+theorem GU_meas [LamR] (P : RPar g) (n : ℕ) {U : (Bo (side M 0) → Circle) → ℂ} (hU : Measurable U) (m : Cl (5 * side M n)) : Measurable fun Y => GU P n U Y m :=
+  (Complex.measurable_ofReal.comp (StP.meas_wgt0 P.p.e₀ (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) m.1)).mul
     (hU.comp ((ms_avN n).comp ((AvP.meas_avuC (n := side M n)).comp measurable_snd)))
 
 /-- **T4 with a function of the averaged links.** -/
-theorem sumU (h1 : SchLaw) (h2 : RepFirst) (h3 : RepHistW) : RLem fun _ K _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ (Pw : ℝ) (U : (Bo (side M 0) → Circle) → ℂ), Measurable U → (∃ C, ∀ v, ‖U v‖ ≤ C) →
+theorem sumU [LamR] (h1 : SchLaw) (h2 : RepFirst) (h3 : RepHistW) : RLem fun _ K _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ (Pw : ℝ) (U : (Bo (side M 0) → Circle) → ℂ), Measurable U → (∃ C, ∀ v, ‖U v‖ ≤ C) →
     (∀ (lam : Si (side M 0) → Circle) v, U (guC lam v) = U v) → ∀ B : Finset (Fin 2),
     ∫ Y, ∑' m, GU P n U Y m ∂(volY (5 * side M n)) = ∑ᶠ s ∈ {s : Str g.p | s.Valid g.N g.bx ∧ s.mks = B}, ISg P K Pw n (GU P n U) s := by
   refine RLem.impG h1 fun A K cR η M κ _ g P hG H n hN Pw U hU hUb hUi B => ?_
@@ -238,19 +238,19 @@ theorem sumU (h1 : SchLaw) (h2 : RepFirst) (h3 : RepHistW) : RLem fun _ K _ => f
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC fun _ => 1)
   have hGi : ∀ lam Y m, GU P n U (gY lam Y) (σ lam Y m) = GU P n U Y m := by
     intro lam Y m
-    have h4 : wgt0 (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (gY lam Y) (curvC P.p.e₀ Y.2 m.1) = wgt0 (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Y (curvC P.p.e₀ Y.2 m.1) := StP.wgt0_gY _ _ _ lam Y _
+    have h4 : wgt0 (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (gY lam Y) (curvC P.p.e₀ Y.2 m.1) = wgt0 (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Y (curvC P.p.e₀ Y.2 m.1) := StP.wgt0_gY _ _ _ lam Y _
     show (wgt0 _ _ _ (gY lam Y) (curvC P.p.e₀ (guC lam Y.2) (σ lam Y m).1) : ℂ) * U (avN (n + 1) (guC (m := side M (n + 1)) lam Y.2)) = _
     rw [hσ lam Y m, h4]
-    exact congrArg (fun z : ℂ => (wgt0 (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Y (curvC P.p.e₀ Y.2 m.1) : ℂ) * z) (U_inv hUi (n + 1) lam Y.2)
+    exact congrArg (fun z : ℂ => (wgt0 (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Y (curvC P.p.e₀ Y.2 m.1) : ℂ) * z) (U_inv hUi (n + 1) lam Y.2)
   rw [sum_gen h2 h3 hG.e_pos hG.x_pos H1 H2 H3 hN σ H4 H5 Pw (GU P n U) (GU_meas P n hU) (GU_lint P n hG.e_pos hG.x_pos hC0 hC) hGi B]
   exact SuP.sum_valid hN B (ISg P K Pw n (GU P n U)) fun s hs => ISg_inv P K Pw _ s hs
 
 /-- the integral of a structure with a function of the averaged links: the function stands under the integral over the labels, at the links of the configuration. -/
-theorem ISg_GU (Pw : ℝ) (n : ℕ) (U : (Bo (side M 0) → Circle) → ℂ) (s : Str g.p) (X : (Pl (5 * side M n) → ℝ) → ℂ) (hX : ∀ F, X F = 1) :
+theorem ISg_GU [LamR] (Pw : ℝ) (n : ℕ) (U : (Bo (side M 0) → Circle) → ℂ) (s : Str g.p) (X : (Pl (5 * side M n) → ℝ) → ℂ) (hX : ∀ F, X F = 1) :
     ISg P K Pw n (GU P n U) s = ∫ x in rangeL (n := M) (P.p.eh 0) P.rho, ((labD (P.p.eh 0) P.rho x * (∏ u ∈ s.fl, (1 - chU Pw x u)) * (∏ u ∈ univ \ s.fl, chU Pw x u) * P.omW K 0 (Dps s 0) (conf (P.p.eh 0) P.rho x) : ℝ) : ℂ) *
       P.dnsS K s n (P.fstS K s n X) (conf (P.p.eh 0) P.rho x) * U (conf (P.p.eh 0) P.rho x : Yy (side M 0)).2 := by
   have h1 : fstG P K s n (GU P n U) = fun Y' => P.fstS K s n X Y' * U (avN n Y'.2) := by
-    have h2 := stepOpZ_U (n := side M n) (fun Y m => (wgt0 (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Y (curvC P.p.e₀ Y.2 m.1) : ℂ) * X (curvC P.p.e₀ Y.2 m.1)) (P.thZ K n (RRs s (n + 1)) (s.t n)) fun v => U (avN n v)
+    have h2 := stepOpZ_U (n := side M n) (fun Y m => (wgt0 (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Y (curvC P.p.e₀ Y.2 m.1) : ℂ) * X (curvC P.p.e₀ Y.2 m.1)) (P.thZ K n (RRs s (n + 1)) (s.t n)) fun v => U (avN n v)
     refine Eq.trans ?_ h2
     unfold fstG
     congr 1

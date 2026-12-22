@@ -34,7 +34,7 @@ theorem exp_diff (x y : ℝ) : ‖Complex.exp (Complex.I * (x : ℂ)) - Complex.
 def cof (ε : ℝ) {n : ℕ} (f : Source) (p : HiggsIF.Plaq (ZMod n)) : ℝ := Real.sqrt ε ^ 3 * f (centre ε p) p.2.1.1 p.2.1.2
 
 /-- two box functionals differ at most by the `ℓ²` norm of the coefficients of the difference; the coefficients may be changed as long as the linear functional is the same on the curvatures. -/
-theorem Zbox_diff (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] (he : Even n) (f g : Source) (b : HiggsIF.Plaq (ZMod n) → ℝ)
+theorem Zbox_diff [LamR] (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] (he : Even n) (f g : Source) (b : HiggsIF.Plaq (ZMod n) → ℝ)
     (h : ∀ (γ : ℝ) (B : HiggsIF.Bond (ZMod n) → ℝ) (m : HiggsIF.Plaq (ZMod n) → ℤ), HiggsIF.IsClosedForm m →
       ∑ p, cof (eps δ₀ N) (f - g) p * HiggsIF.curv γ B m p = ∑ p, b p * HiggsIF.curv γ B m p) :
     ‖Zbox δ₀ ℓ δm N n f - Zbox δ₀ ℓ δm N n g‖ ≤ Real.sqrt (∑ p, b p ^ 2) := by
@@ -432,7 +432,7 @@ end DerP
 
 open DerP in
 /-- **E2.** -/
-theorem srcDeriv : SrcDeriv := by
+theorem srcDeriv [LamR] : SrcDeriv := by
   intro δ₀ ℓ hδ j hj hje δm L ψ hψ
   obtain ⟨R, Λ, hR0, hΛ0, hsum⟩ := riem_sq hψ
   obtain ⟨R₁, Λ₁, hR1, hΛ1, hRψ, hΛψ⟩ := smo_data hψ

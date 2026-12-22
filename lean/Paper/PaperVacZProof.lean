@@ -80,7 +80,7 @@ theorem RR_empty {h : ℕ} (hh : h ≤ g.N) : RR (∅ : Fam g) h = ∅ := by rw 
 theorem eps_ep (h : ℕ) : P.p.eps (h + 1) = P.p.ep h := rfl
 
 /-- one step maps the vacuum to the vacuum. -/
-theorem cS_vac {δ Mc gM : ℝ} {k : MinC} (hF1 : MinF1 δ Mc gM k) (h1 : P.p.δ = δ) (h2 : P.p.Mc = Mc) (h3 : P.p.c₀ = k.c₀) (h4 : 0 < P.p.x₀) (h5 : ∀ i, i ≤ g.N → P.p.x₀ * 5 ^ (g.N - i) ≤ k.c₂ ∧ P.p.x₀ * 5 ^ (g.N - i) ≤ k.c₀ ∧ P.p.x₀ * 5 ^ (g.N - i) ≤ P.c₇)
+theorem cS_vac [LamR] {δ Mc gM : ℝ} {k : MinC} (hF1 : MinF1 δ Mc gM k) (h1 : P.p.δ = δ) (h2 : P.p.Mc = Mc) (h3 : P.p.c₀ = k.c₀) (h4 : 0 < P.p.x₀) (h5 : ∀ i, i ≤ g.N → P.p.x₀ * 5 ^ (g.N - i) ≤ k.c₂ ∧ P.p.x₀ * 5 ^ (g.N - i) ≤ k.c₀ ∧ P.p.x₀ * 5 ^ (g.N - i) ≤ P.c₇)
     (h6 : 2 * k.M₁ ∣ M) {h : ℕ} (hh : h < g.N) (w : Wd M) {c : ℝ} (hc : P.p.eps h * c = P.p.x₀) : P.cS h ∅ (yc (side M h) c) w 0 = yc (side M (h + 1)) ((P.p.ep h)⁻¹ * P.p.x₀) := by
   subst h1 h2
   have e1 : ∀ s y₀, P.p.fz h s (yc (side M h) c) y₀ = fun _ => (P.p.x₀ : ℂ) := fun s y₀ => by
@@ -154,13 +154,13 @@ theorem eps_next {h : ℕ} (hh : h < g.N) : P.p.ep h = Real.sqrt 5 * P.p.eps h :
   field_simp
 
 /-- **the energies vanish at the vacuum**, at every height. -/
-theorem mS_vac {δ Mc gM : ℝ} {k : MinC} (hF1 : MinF1 δ Mc gM k) (h1 : P.p.δ = δ) (h2 : P.p.Mc = Mc) (h3 : P.p.c₀ = k.c₀) (h4 : 0 < P.p.x₀) (h5 : ∀ i, i ≤ g.N → P.p.x₀ * 5 ^ (g.N - i) ≤ k.c₂ ∧ P.p.x₀ * 5 ^ (g.N - i) ≤ k.c₀ ∧ P.p.x₀ * 5 ^ (g.N - i) ≤ P.c₇)
+theorem mS_vac [LamR] {δ Mc gM : ℝ} {k : MinC} (hF1 : MinF1 δ Mc gM k) (h1 : P.p.δ = δ) (h2 : P.p.Mc = Mc) (h3 : P.p.c₀ = k.c₀) (h4 : 0 < P.p.x₀) (h5 : ∀ i, i ≤ g.N → P.p.x₀ * 5 ^ (g.N - i) ≤ k.c₂ ∧ P.p.x₀ * 5 ^ (g.N - i) ≤ k.c₀ ∧ P.p.x₀ * 5 ^ (g.N - i) ≤ P.c₇)
     (h6 : 2 * k.M₁ ∣ M) (he : 0 < P.p.e₀) (w : Wd M) : ∀ (n h : ℕ), h + n = g.N → ∀ (c : ℝ), P.p.eps h * c = P.p.x₀ → ∀ q, (P.Fh h).mS ∅ (yc (side M h) c) w q = 0
   | 0, h, hn, c, hc, q => by
     have e : h = g.N := by omega
     subst e
     rw [LaP.Fh_top]
-    show 1 / 2 * ∑ μ : Fin 3, ‖covD (cl fun _ => (1 : Circle)) (fun _ => (c : ℂ)) (q, μ)‖ ^ 2 + P.p.e₀ ^ 2 / 8 * (‖(c : ℂ)‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 +
+    show 1 / 2 * ∑ μ : Fin 3, ‖covD (cl fun _ => (1 : Circle)) (fun _ => (c : ℂ)) (q, μ)‖ ^ 2 + lamR * P.p.e₀ ^ 2 * (‖(c : ℂ)‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 +
       1 / 2 * ∑ r ∈ univ.filter (fun r : Pl (side M g.N) => r.1 = q), (Complex.arg (plaqU (cl fun _ => (1 : Circle)) r) / P.p.e₀) ^ 2 = 0
     have e1 : P.p.eps g.N = P.p.e₀ := by unfold Par.eps; rw [Nat.sub_self, pow_zero, mul_one]
     have e2 : c = P.p.x₀ / P.p.e₀ := by rw [← hc, e1]; field_simp
@@ -188,7 +188,7 @@ theorem vac0_eq : P.vac0 = yc (side M 0) P.rho := by
   · show Circle.exp (P.p.eh 0 * 0) = _; rw [mul_zero, Circle.exp_zero]
 
 /-- the numbers at the vacuum, from good parameters. -/
-theorem good_vac {A : RBase} {K cR η : ℝ} (hK : 1 ≤ K) (hcR : 0 < cR) (hP : P.Good A K cR η) (h1 : η ≤ A.k.c₂) (h2 : η ≤ A.k.c₀) (h3 : η ≤ cR) :
+theorem good_vac [LamR] {A : RBase} {K cR η : ℝ} (hK : 1 ≤ K) (hcR : 0 < cR) (hP : P.Good A K cR η) (h1 : η ≤ A.k.c₂) (h2 : η ≤ A.k.c₀) (h3 : η ≤ cR) :
     ∀ i, i ≤ g.N → P.p.x₀ * 5 ^ (g.N - i) ≤ A.k.c₂ ∧ P.p.x₀ * 5 ^ (g.N - i) ≤ A.k.c₀ ∧ P.p.x₀ * 5 ^ (g.N - i) ≤ P.c₇ := fun i hi => by
   have h4 : P.p.x₀ * 5 ^ (g.N - i) ≤ η := by
     refine le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by norm_num) (by omega)) hP.x_pos.le) (?_ : P.p.x₀ * 5 ^ (g.N - 0) ≤ η)
@@ -199,7 +199,7 @@ theorem good_vac {A : RBase} {K cR η : ℝ} (hK : 1 ≤ K) (hcR : 0 < cR) (hP :
 end IbP
 
 /-- **the energies of the empty family vanish at the vacuum.** -/
-theorem vacZero : VacZero := by
+theorem vacZero [LamR] : VacZero := by
   intro δ Mc gM k hδ hMc hgM hgM1 hF1 hF3 hHol
   refine ⟨1, 1, 1, one_pos, le_rfl, le_rfl, one_pos, 1, one_pos, fun A hA hAδ hAM hAg hAk hAγ κ₁ ε _ _ => ⟨1, 1, le_rfl, le_rfl, fun K hK => ⟨1, one_pos, fun cR hcR _ => ?_⟩⟩⟩
   refine ⟨min cR (min A.k.c₂ A.k.c₀), lt_min hcR (lt_min A.k.c₂_pos A.k.c₀_pos), fun M κ _ g P hP w q => ?_⟩

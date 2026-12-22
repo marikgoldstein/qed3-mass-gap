@@ -27,7 +27,7 @@ def SteinerRed : Prop := ∀ {Q I : Type} [Fintype Q] (d : Q → Q → ℕ) (pl 
 def netL {n : ℕ} [NeZero n] (q : Si (5 * n)) (S : Finset (Lb n)) : ℕ := netp NewLeanP5.dT (fun u : Lb n => {cbL u}) q S
 
 /-- **Taylor coefficients.** `gf, cf, B` : rate, domain and bound of the function; `gs` : the rate of the family in units of the height `h` (so `gs/5` in units of the height `h+1`); `gL` : the rate that is left for the labels; `ρ` : the radius of the labels times the coupling. -/
-def StepTay : Prop := ∀ (δ Mc gM : ℝ) (k : MinC), 0 < δ → 1 ≤ Mc → 0 < gM → gM ≤ 1 → MinF1 δ Mc gM k → MinF3 δ Mc gM k → MinHol δ Mc k → ∃ C₁ : ℝ, 1 ≤ C₁ ∧
+def StepTay [LamR] : Prop := ∀ (δ Mc gM : ℝ) (k : MinC), 0 < δ → 1 ≤ Mc → 0 < gM → gM ≤ 1 → MinF1 δ Mc gM k → MinF3 δ Mc gM k → MinHol δ Mc k → ∃ C₁ : ℝ, 1 ≤ C₁ ∧
   ∀ (M N h : ℕ) [NeZero M], h < N → ∀ (p : Par M N) (P₀ : ℝ), p.StepOK δ Mc k k.c₂ h P₀ → ∀ (gf cf B ρ gs gL : ℝ) (f : Si (side M (h + 1)) → FF M N → ℂ), 0 < gf → gf ≤ gM → 0 < cf → cf ≤ k.c₂ → 0 ≤ gs → 0 ≤ gL → gs / 5 + gL ≤ gf → 0 < ρ → C₁ * ρ ≤ cf →
     Loc p gf cf (h + 1) f B → ∀ s : Sys (Si (side M N)), SysH N h gs s → ∀ F : s.Om → FF M N, (∀ ω, p.CritF h (F ω)) → FBd N h s F cf →
       ∃ c : Si (side M (h + 1)) → (Lb (side M h) → ℕ) → s.Om → ℂ, (∀ q ω, c q (fun _ => 0) ω = f q (F ω)) ∧

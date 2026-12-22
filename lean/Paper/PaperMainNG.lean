@@ -16,11 +16,11 @@ set_option autoImplicit false
 namespace PaperLean
 
 /-- **the main theorem**: the continuum limit exists, is reflection positive, has a mass gap, is not empty and is not Gaussian. -/
-theorem mainThmNG (hS : LitScalar) (hG : LitGauge) : GoalNG :=
+theorem mainThmNG [LamR] (hS : LitScalar) (hG : LitGauge) : GoalNG :=
   goalNG_skel4 NGana.l3T NGana.l5T NGloc.coreOf NGloc.l7T hS hG
 
 /-- the earlier form is contained in it. -/
-theorem mainThmNT_of_NG (hS : LitScalar) (hG : LitGauge) : GoalNT := goalNT_of_goalNG (mainThmNG hS hG)
+theorem mainThmNT_of_NG [LamR] (hS : LitScalar) (hG : LitGauge) : GoalNT := goalNT_of_goalNG (mainThmNG hS hG)
 
 end PaperLean
 

@@ -20,7 +20,7 @@ open NewLeanP5 ShipGas
 attribute [local implicit_reducible] side
 
 /-- the bound of a component. -/
-def Fc {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) (n : ℕ) (K : ℝ) (D : ∀ h, Finset (Si (side M h))) (c : Str g.p) (a : HA n c) : ℝ≥0∞ :=
+def Fc [LamR] {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) (n : ℕ) (K : ℝ) (D : ∀ h, Finset (Si (side M h))) (c : Str g.p) (a : HA n c) : ℝ≥0∞ :=
   (∏ h : Fin (n + 1), fh n c D (Bd P K) K P.p.e₀ (P.p.x₀ / P.p.e₀) h a) * ENNReal.ofReal (2 ^ (c.RN g.N g.bx g.ρf).card)
 
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {n sR : ℕ} {hB : GeomB g sR} {σ : Finset (P.cmp n sR hB).C}
@@ -53,19 +53,19 @@ theorem prod_Dl {β : Type} [CommMonoid β] (c : (P.cmp n sR hB).C) (F : A0Var M
 variable (hN : g.N = n + 1) (hσ : (P.cmp n sR hB).Sep σ) (x : A0Var M → ℝ)
 
 /-- the factors of a component: kernels and quartic term; density of the removed labels; curvature with integers. -/
-def Uc (σ : Finset (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) (K : ℝ) (c : (P.cmp n sR hB).C) : ℝ :=
+def Uc [LamR] (σ : Finset (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) (K : ℝ) (c : (P.cmp n sR hB).C) : ℝ :=
   (∏ h ∈ range g.N, ∏ y ∈ RR (g := g) {c.1} h, gk (mn (aw w c) h y) (vl (aw w c) (fun y => ((P.rho + labF P n σ x w (Sum.inl y) : ℝ) : ℂ)) h y)) * ∏ y ∈ HO (g := g) {c.1} n, qk K P.p.e₀ (P.p.x₀ / P.p.e₀) (zc (aw w c) n y)
 def Vc (σ : Finset (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) (c : (P.cmp n sR hB).C) : ℝ := ∏ y ∈ c.1.RN g.N g.bx g.ρf, |1 + labF P n σ x w (Sum.inl y) / P.rho|
-def Wc3 (σ : Finset (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) (c : (P.cmp n sR hB).C) : ℝ := ∏ r ∈ Pfc n c.1, Real.exp (-(P.ftr n c.1 (cfgF P n σ x w) (w c).1 r ^ 2 / 4))
+def Wc3 [LamR] (σ : Finset (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) (c : (P.cmp n sR hB).C) : ℝ := ∏ r ∈ Pfc n c.1, Real.exp (-(P.ftr n c.1 (cfgF P n σ x w) (w c).1 r ^ 2 / 4))
 
-theorem Uc_nn (w : ∀ c, (P.cmp n sR hB).Om c) (K : ℝ) (c : (P.cmp n sR hB).C) : 0 ≤ Uc σ x w K c := mul_nonneg (prod_nonneg fun h _ => prod_nonneg fun y _ => gk_nn _ _) (prod_nonneg fun y _ => (Real.exp_pos _).le)
+theorem Uc_nn [LamR] (w : ∀ c, (P.cmp n sR hB).Om c) (K : ℝ) (c : (P.cmp n sR hB).C) : 0 ≤ Uc σ x w K c := mul_nonneg (prod_nonneg fun h _ => prod_nonneg fun y _ => gk_nn _ _) (prod_nonneg fun y _ => (Real.exp_pos _).le)
 theorem Vc_nn (w : ∀ c, (P.cmp n sR hB).Om c) (c : (P.cmp n sR hB).C) : 0 ≤ Vc σ x w c := prod_nonneg fun y _ => abs_nonneg _
-theorem Wc3_nn (w : ∀ c, (P.cmp n sR hB).Om c) (c : (P.cmp n sR hB).C) : 0 ≤ Wc3 σ x w c := prod_nonneg fun y _ => (Real.exp_pos _).le
+theorem Wc3_nn [LamR] (w : ∀ c, (P.cmp n sR hB).Om c) (c : (P.cmp n sR hB).C) : 0 ≤ Wc3 σ x w c := prod_nonneg fun y _ => (Real.exp_pos _).le
 
 include hN hσ
 
-theorem kk1 (w : ∀ c, (P.cmp n sR hB).Om c) (K : ℝ) : (∏ h ∈ range g.N, ∏ y ∈ RR (famS P n σ) h, Real.pi⁻¹ * Real.exp (-(1 / 2) * kerX (P.tow (famS P n σ) (heldF P n σ w) (cfgF P n σ x w) h) (P.tow (famS P n σ) (heldF P n σ w) (cfgF P n σ x w) (h + 1)) y)) *
-    Real.exp (-∑ y ∈ HO (famS P n σ) n, (P.p.e₀ ^ 2 / 16 * (‖(P.tow (famS P n σ) (heldF P n σ w) (cfgF P n σ x w) (n + 1)).1 y‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 - K * P.p.e₀ ^ 2 * ‖(P.tow (famS P n σ) (heldF P n σ w) (cfgF P n σ x w) (n + 1)).1 y‖ ^ 2)) = ∏ c ∈ σ, Uc σ x w K c := by
+theorem kk1 [LamR] (w : ∀ c, (P.cmp n sR hB).Om c) (K : ℝ) : (∏ h ∈ range g.N, ∏ y ∈ RR (famS P n σ) h, Real.pi⁻¹ * Real.exp (-(1 / 2) * kerX (P.tow (famS P n σ) (heldF P n σ w) (cfgF P n σ x w) h) (P.tow (famS P n σ) (heldF P n σ w) (cfgF P n σ x w) (h + 1)) y)) *
+    Real.exp (-∑ y ∈ HO (famS P n σ) n, (lamLo * P.p.e₀ ^ 2 / 16 * (‖(P.tow (famS P n σ) (heldF P n σ w) (cfgF P n σ x w) (n + 1)).1 y‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 - K * P.p.e₀ ^ 2 * ‖(P.tow (famS P n σ) (heldF P n σ w) (cfgF P n σ x w) (n + 1)).1 y‖ ^ 2)) = ∏ c ∈ σ, Uc σ x w K c := by
   unfold Uc
   rw [prod_mul_distrib]
   refine congrArg₂ (· * ·) ?_ ?_
@@ -85,7 +85,7 @@ theorem kk1 (w : ∀ c, (P.cmp n sR hB).Om c) (K : ℝ) : (∏ h ∈ range g.N, 
     rfl
 
 omit hN hσ in
-theorem kk3 (w : ∀ c, (P.cmp n sR hB).Om c) : Real.exp (-∑ c ∈ σ, ∑ r ∈ Pfc n c.1, P.ftr n c.1 (cfgF P n σ x w) (w c).1 r ^ 2 / 4) = ∏ c ∈ σ, Wc3 σ x w c := by
+theorem kk3 [LamR] (w : ∀ c, (P.cmp n sR hB).Om c) : Real.exp (-∑ c ∈ σ, ∑ r ∈ Pfc n c.1, P.ftr n c.1 (cfgF P n σ x w) (w c).1 r ^ 2 / 4) = ∏ c ∈ σ, Wc3 σ x w c := by
   rw [← sum_neg_distrib, Real.exp_sum]
   refine prod_congr rfl fun c _ => ?_
   unfold Wc3
@@ -97,7 +97,7 @@ theorem kk4 (w : ∀ c, (P.cmp n sR hB).Om c) : ∏ y ∈ RNf (famS P n σ), (1 
   rw [← prod_RN hσ fun y => |1 + labF P n σ x w (Sum.inl y) / P.rho|, ← abs_prod]
   exact le_abs_self _
 
-theorem kep_le (w : ∀ c, (P.cmp n sR hB).Om c) (K : ℝ) (hO : P.OKw K (famS P n σ) (heldF P n σ w) g.N 0 (cfgF P n σ x w) ∧ P.OKz K (famS P n σ) (cfgF P n σ x w)) :
+theorem kep_le [LamR] (w : ∀ c, (P.cmp n sR hB).Om c) (K : ℝ) (hO : P.OKw K (famS P n σ) (heldF P n σ w) g.N 0 (cfgF P n σ x w) ∧ P.OKz K (famS P n σ) (cfgF P n σ x w)) :
     kepF P n σ x w K ≤ (∏ c ∈ σ, Uc σ x w K c * Vc σ x w c) * ∏ c ∈ σ, Wc3 σ x w c := by
   have e1 : kepF P n σ x w K = (∏ c ∈ σ, Uc σ x w K c) * (∏ c ∈ σ, Wc3 σ x w c) * ∏ y ∈ RNf (famS P n σ), (1 + labF P n σ x w (Sum.inl y) / P.rho) := by
     unfold kepF
@@ -114,7 +114,7 @@ theorem lab_wd (c : ↥σ) (u : Dl σ c.1) : labF P n σ x (wd z v q) u.1.1 = q 
   exact dif_pos u.2
 
 /-- one component. -/
-theorem comp_le {K : ℝ} (hpav : ∀ h, h < g.N → ∃ ρ, PavM (g.p h) ρ) (he : ∀ i, 0 < P.p.eh i) (he1 : ∀ i, i ≤ g.N → P.p.eh i ≤ 1) (hx : ∀ i, 0 < P.p.xh i) (hx1 : ∀ i, P.p.xh i ≤ 1) (hρ : 0 < P.rho)
+theorem comp_le [LamR] {K : ℝ} (hpav : ∀ h, h < g.N → ∃ ρ, PavM (g.p h) ρ) (he : ∀ i, 0 < P.p.eh i) (he1 : ∀ i, i ≤ g.N → P.p.eh i ≤ 1) (hx : ∀ i, 0 < P.p.xh i) (hx1 : ∀ i, P.p.xh i ≤ 1) (hρ : 0 < P.rho)
     (hz2 : ∀ y₀ : Yy (side M 0), ∀ y, P.p.cndX 0 (2 * K * P.pk 1) y₀ y → ‖y₀.1 y‖ ≤ 2 * P.rho) (hR : Rg P σ q)
     (hO : P.OKw K (famS P n σ) (heldF P n σ (wd z v q)) g.N 0 (cfgF P n σ x (wd z v q)) ∧ P.OKz K (famS P n σ) (cfgF P n σ x (wd z v q))) (c : ↥σ) :
     ENNReal.ofReal (Uc σ x (wd z v q) K c.1 * Vc σ x (wd z v q) c.1) ≤ Fc P n K (dpS (famS P n σ)) c.1.1 (v c).1 * ∏ u : Dl σ c.1, ENNReal.ofReal (gl P (v c).1 u.1.1 (q c u)) := by
@@ -175,7 +175,7 @@ theorem comp_le {K : ℝ} (hpav : ∀ h, h < g.N → ∃ ρ, PavM (g.p h) ρ) (h
   rw [lab_wd z v q hσ x c u]
 
 /-- **the pointwise bound.** -/
-theorem ptw {K : ℝ} (hpav : ∀ h, h < g.N → ∃ ρ, PavM (g.p h) ρ) (he : ∀ i, 0 < P.p.eh i) (he1 : ∀ i, i ≤ g.N → P.p.eh i ≤ 1) (hx : ∀ i, 0 < P.p.xh i) (hx1 : ∀ i, P.p.xh i ≤ 1) (hρ : 0 < P.rho)
+theorem ptw [LamR] {K : ℝ} (hpav : ∀ h, h < g.N → ∃ ρ, PavM (g.p h) ρ) (he : ∀ i, 0 < P.p.eh i) (he1 : ∀ i, i ≤ g.N → P.p.eh i ≤ 1) (hx : ∀ i, 0 < P.p.xh i) (hx1 : ∀ i, P.p.xh i ≤ 1) (hρ : 0 < P.rho)
     (hz2 : ∀ y₀ : Yy (side M 0), ∀ y, P.p.cndX 0 (2 * K * P.pk 1) y₀ y → ‖y₀.1 y‖ ≤ 2 * P.rho) :
     ENNReal.ofReal (if Rg P σ q then kepF P n σ x (wd z v q) K else 0) ≤
       (∏ c : ↥σ, (Fc P n K (dpS (famS P n σ)) c.1.1 (v c).1 * ∏ u : Dl σ c.1, ENNReal.ofReal (gl P (v c).1 u.1.1 (q c u)))) *

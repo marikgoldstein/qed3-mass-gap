@@ -354,7 +354,7 @@ end tiny
 /-! ## 2. Theorem A as a statement -/
 
 /-- the covariances of the lattice model decay with the rate `m` per cube of side `δ₀`, uniformly in the lattice spacing: `ShipMain.UniformLatticeGap` with the rate made visible. -/
-def RateGap (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ) (m : ℝ) : Prop :=
+def RateGap [LamR] (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ) (m : ℝ) : Prop :=
   ∃ (N₀ : ℕ) (M₀ : ℕ → ℕ) (δm : ℕ → ℕ → ℝ) (C : ℝ), (∀ N n : ℕ, |δm N n| ≤ C / 5 ^ N) ∧
     ∀ N : ℕ, N₀ ≤ N → ∀ F : HiggsIF.Cfg ℤ → ℂ, HiggsIF.IsBBL F → PR31CC.CurvComb F → IsPosTime F →
       ∃ K : ℝ, 1 ≤ K ∧ ∀ q : ℕ, 0 < q → ∃ M₁ : ℕ, ∀ (M : ℕ) [NeZero M], j ∣ M → M₁ ≤ M → M₀ N ≤ M →
@@ -362,7 +362,7 @@ def RateGap (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ) (m : ℝ) : Pr
             (NewLeanGen.tauF ((q * j * 5 ^ N : ℕ) : ℤ) F)‖ ≤ K * Real.exp (-m * ((q : ℝ) * j - 1))
 
 /-- **a uniform decay gives a gas expansion**, in every class with `μ ≤ 1 ≤ K` and `κ₀ ≤ m`, for every joining distance and every size, on the torus of `M³` unit cubes itself (the form `Q = 1`, one piece). -/
-theorem gas_of_rate {δ₀ : ℝ} {hδ : 0 < δ₀} {ℓ : ℝ} {j : ℕ} {m : ℝ} (h : RateGap δ₀ hδ ℓ j m) {μ K ν κ₀ η ε : ℝ} (hμ : μ ≤ 1) (hK : 1 ≤ K) (hκ : κ₀ ≤ m) (hκ0 : 0 ≤ κ₀) (hε : 0 < ε) (D : ℕ) :
+theorem gas_of_rate [LamR] {δ₀ : ℝ} {hδ : 0 < δ₀} {ℓ : ℝ} {j : ℕ} {m : ℝ} (h : RateGap δ₀ hδ ℓ j m) {μ K ν κ₀ η ε : ℝ} (hμ : μ ≤ 1) (hK : 1 ≤ K) (hκ : κ₀ ≤ m) (hκ0 : 0 ≤ κ₀) (hε : 0 < ε) (D : ℕ) :
     ShipMain.GasExpansion δ₀ hδ ℓ j μ K ν κ₀ η ε D := by
   obtain ⟨N₀, M₀, δm, C, hC, H⟩ := h
   refine ⟨N₀, M₀, δm, C, hC, fun N hN F hF hCl hPos => ?_⟩
@@ -411,7 +411,7 @@ theorem gas_of_rate {δ₀ : ℝ} {hδ : 0 < δ₀} {ℓ : ℝ} {j : ℕ} {m : �
   · rw [z0, z3, div_one]
 
 /-- the other direction: `ShipMain.uniform_lattice_gap_of_gas_expansion` (same proof) with the rate made visible. -/
-theorem rate_of_gas {μ K ν κ₀ η : ℝ} (hμ : 0 < μ) (hν : 0 < ν) (hκ : 0 < κ₀) (hη : 0 < η) :
+theorem rate_of_gas [LamR] {μ K ν κ₀ η : ℝ} (hμ : 0 < μ) (hν : 0 < ν) (hκ : 0 < κ₀) (hη : 0 < η) :
     ∃ (D : ℕ) (ε m : ℝ), 0 < ε ∧ 0 < m ∧ ∀ (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ), ShipMain.GasExpansion δ₀ hδ ℓ j μ K ν κ₀ η ε D → RateGap δ₀ hδ ℓ j m := by
   obtain ⟨D, ε, m, A, α, hε, hm, hA, hα, hCE⟩ := ShipGas.cluster_expansion (K := K) hμ hν hκ hη
   refine ⟨D, ε, m, hε, hm, fun δ₀ hδ ℓ j h => ?_⟩
@@ -472,8 +472,8 @@ theorem rate_of_gas {μ K ν κ₀ η : ℝ} (hμ : 0 < μ) (hν : 0 < ν) (hκ 
     _ ≤ max 1 (max KK K2) * Real.exp (-m * ((q : ℝ) * j - 1)) :=
         mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_right _ _)) (Real.exp_pos _).le
 
-/-- **Theorem A as a statement is equivalent to a uniform exponential decay of the covariances**, with a rate that depends on `δ₀` only. -/
-theorem theoremA_iff_rate : PaperLean.TheoremA ↔ ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → ∃ j : ℕ, 0 < j ∧ Even j ∧
+/-- **Theorem A as a statement is equivalent to a uniform exponential decay of the covariances**, with a rate that depends on `δ₀` (and on the ratio of the couplings) only. -/
+theorem theoremA_iff_rate [LamR] : PaperLean.TheoremA ↔ ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → ∃ j : ℕ, 0 < j ∧ Even j ∧
     ∃ m : ℝ, 0 < m ∧ ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ → RateGap δ₀ hδ ℓ j m := by
   constructor
   · rintro ⟨δbar, h0, h1, H⟩

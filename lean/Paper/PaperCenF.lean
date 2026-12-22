@@ -76,15 +76,15 @@ def Par.Rgl (p : Par M N) (h s : ℕ) (c₇ : ℝ) (y : Yy (side M h)) (y₀ : S
   (∀ x, ‖p.fz h s y y₀ x‖ ≤ c₇ * (1 / 5 : ℝ) ^ (N - h)) ∧ ∀ b, ‖p.fa h s y y₀ b‖ ≤ c₇ * (1 / 5 : ℝ) ^ (N - h)
 
 /-- the critical configuration of the folded data. -/
-def Par.cF (p : Par M N) (h s : ℕ) (y : Yy (side M h)) (y₀ : Si (side M h)) : FF M N :=
+def Par.cF [LamR] (p : Par M N) (h s : ℕ) (y : Yy (side M h)) (y₀ : Si (side M h)) : FF M N :=
   solv p.K h p.x₀ p.c₀ (p.fz h s y y₀) (fun x => (starRingEnd ℂ) (p.fz h s y y₀ x)) (p.fa h s y y₀)
 
 /-- **the labels of the centre** over the block of a site: the scalar field of the height `h+1` in the axial gauge of the block, and the angles of the free bonds, relative to the reference bond on a face; `0` where the data are not regular. -/
-def Par.zc (p : Par M N) (h s : ℕ) (c₇ : ℝ) (y : Yy (side M h)) (x : Si (side M (h + 1))) : ℂ :=
+def Par.zc [LamR] (p : Par M N) (h s : ℕ) (c₇ : ℝ) (y : Yy (side M h)) (x : Si (side M (h + 1))) : ℂ :=
   let F := p.cF h s y (bl (n := side M h) x)
   if p.Rgl h s c₇ y (bl (n := side M h) x) then ((p.ep h)⁻¹ : ℝ) * Complex.exp (Complex.I * phs N h F.α x) * F.dat (h + 1) p.x₀ x else 0
 def axA (N h : ℕ) (α : Bf M N) (b : Bo (side M (h + 1))) : ℝ := ((5 : ℂ) ^ (N - (h + 1)) * Qb N (h + 1) α b + phs N h α b.1 - phs N h α (b.1 + ev _ b.2)).re
-def Par.tc (p : Par M N) (h s : ℕ) (c₇ : ℝ) (y : Yy (side M h)) (b : frB (side M h)) : ℝ :=
+def Par.tc [LamR] (p : Par M N) (h s : ℕ) (c₇ : ℝ) (y : Yy (side M h)) (b : frB (side M h)) : ℝ :=
   let F := p.cF h s y (bl b.1.1)
   if p.Rgl h s c₇ y (bl b.1.1) then axA N h F.α b.1 - (if (off b.1.1 b.1.2 : ℕ) = 4 then axA N h F.α (refB b.1) else 0) else 0
 
@@ -94,12 +94,12 @@ def Par.tc (p : Par M N) (h s : ℕ) (c₇ : ℝ) (y : Yy (side M h)) (b : frB (
 abbrev Wd (M : ℕ) := ∀ h : ℕ, (Si (side M (h + 1)) → ℂ) × (frB (side M h) → ℝ)
 
 /-- **the configuration of the height `h+1`** over `y`, with the held set `H`, the held labels `w` and the fluctuation `l` of the live labels. -/
-def Par.cnf (p : Par M N) (h s : ℕ) (c₇ : ℝ) (H : Finset (Si (side M (h + 1)))) (w : Wd M) (y : Yy (side M h)) (l : Lb (side M h) → ℝ) : Yy (side M (h + 1)) :=
+def Par.cnf [LamR] (p : Par M N) (h s : ℕ) (c₇ : ℝ) (H : Finset (Si (side M (h + 1)))) (w : Wd M) (y : Yy (side M h)) (l : Lb (side M h) → ℝ) : Yy (side M (h + 1)) :=
   (fun x => if x ∈ H then (w h).1 x else p.zc h s c₇ y x + ((l (Sum.inl (x, 0)) : ℂ) + Complex.I * (l (Sum.inl (x, 1)) : ℂ)),
     fib y.2 (lnk fun b => if b.1.1 ∈ H then (w h).2 b else p.tc h s c₇ y b + p.ek h * l (Sum.inr b)))
 
 /-- the hypotheses under which the centre is used: the constants of Lemma 6.3 and small regular data. -/
-structure Par.CenOK (p : Par M N) (δ Mc : ℝ) (k : MinC) (h s : ℕ) (c₇ : ℝ) : Prop where
+structure Par.CenOK [LamR] (p : Par M N) (δ Mc : ℝ) (k : MinC) (h s : ℕ) (c₇ : ℝ) : Prop where
   hδ : p.δ = δ
   hMc : p.Mc = Mc
   hc₀ : p.c₀ = k.c₀
@@ -113,11 +113,11 @@ structure Par.CenOK (p : Par M N) (δ Mc : ℝ) (k : MinC) (h s : ℕ) (c₇ : �
   c_le : c₇ ≤ k.c₂
 
 /-- **Covariance of the critical configuration of the folded data**, at every height: under a gauge function `lam` it is multiplied by the constant phase `lam y₀`; the angles do not change. (Without a solution in the ball both sides are 0.) -/
-def CenCov : Prop := ∀ (δ Mc g : ℝ) (k : MinC), 0 < δ → 1 ≤ Mc → 0 < g → g ≤ 1 → MinF1 δ Mc g k → ∀ (M N h s : ℕ) [NeZero M], h ≤ N → ∀ p : Par M N, p.δ = δ → p.Mc = Mc → p.c₀ = k.c₀ → 0 ≤ p.x₀ → p.x₀ * 5 ^ (N - h) ≤ k.c₂ → 2 * k.M₁ ∣ M → 4 * s + 4 ≤ side M h → 1 ≤ s →
+def CenCov [LamR] : Prop := ∀ (δ Mc g : ℝ) (k : MinC), 0 < δ → 1 ≤ Mc → 0 < g → g ≤ 1 → MinF1 δ Mc g k → ∀ (M N h s : ℕ) [NeZero M], h ≤ N → ∀ p : Par M N, p.δ = δ → p.Mc = Mc → p.c₀ = k.c₀ → 0 ≤ p.x₀ → p.x₀ * 5 ^ (N - h) ≤ k.c₂ → 2 * k.M₁ ∣ M → 4 * s + 4 ≤ side M h → 1 ≤ s →
   ∀ (lam : Si (side M h) → Circle) (y : Yy (side M h)) (y₀ : Si (side M h)), p.cF h s (gY lam y) y₀ = ⟨fun x => (lam y₀ : ℂ) * (p.cF h s y y₀).ψ x, fun x => (starRingEnd ℂ) (lam y₀ : ℂ) * (p.cF h s y y₀).ψ' x, (p.cF h s y y₀).α⟩
 
 /-- **Laws of the centre.** Under a gauge function `lam` of the lattice of height `h` the scalar labels are multiplied by `lam` of the block, the angles do not change; the labels over the block of `y₀` read `y` only at sites and bonds of the ball of radius `s` around `y₀`; they are measurable functions of `y`; the angles are small. -/
-def CenLaw : Prop := ∀ (δ Mc g : ℝ) (k : MinC), 0 < δ → 1 ≤ Mc → 0 < g → g ≤ 1 → MinF1 δ Mc g k → MinHol δ Mc k → ∃ C : ℝ, 1 ≤ C ∧ ∀ (M N h s : ℕ) [NeZero M], h < N → ∀ (p : Par M N) (c₇ : ℝ), p.CenOK δ Mc k h s c₇ →
+def CenLaw [LamR] : Prop := ∀ (δ Mc g : ℝ) (k : MinC), 0 < δ → 1 ≤ Mc → 0 < g → g ≤ 1 → MinF1 δ Mc g k → MinHol δ Mc k → ∃ C : ℝ, 1 ≤ C ∧ ∀ (M N h s : ℕ) [NeZero M], h < N → ∀ (p : Par M N) (c₇ : ℝ), p.CenOK δ Mc k h s c₇ →
   (∀ (lam : Si (side M h) → Circle) (y : Yy (side M h)), (∀ y₀, p.Rgl h s c₇ (gY lam y) y₀ ↔ p.Rgl h s c₇ y y₀) ∧ (∀ x, p.zc h s c₇ (gY lam y) x = (lam (bl (n := side M h) x) : ℂ) * p.zc h s c₇ y x) ∧ ∀ b, p.tc h s c₇ (gY lam y) b = p.tc h s c₇ y b) ∧
   (∀ (y y' : Yy (side M h)) (y₀ : Si (side M h)), (∀ x, NewLeanP5.dT x y₀ ≤ s → y.1 x = y'.1 x) → (∀ b : Bo (side M h), NewLeanP5.dT b.1 y₀ ≤ s → NewLeanP5.dT (b.1 + ev _ b.2) y₀ ≤ s → y.2 b = y'.2 b) →
     (p.Rgl h s c₇ y y₀ ↔ p.Rgl h s c₇ y' y₀) ∧ (∀ x, bl (n := side M h) x = y₀ → p.zc h s c₇ y x = p.zc h s c₇ y' x) ∧ ∀ b : frB (side M h), bl b.1.1 = y₀ → p.tc h s c₇ y b = p.tc h s c₇ y' b) ∧

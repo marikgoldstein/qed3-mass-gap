@@ -49,7 +49,7 @@ def g (i : ℕ) (y : Si (side n i)) : ℂ := c.z i y - avz (n := side n i) (c.u 
 def om (i : ℕ) (p : Pl (side n i)) : ℝ := Complex.arg (plaqU (c.u i) p)
 
 /-- kinetic energy, potential, curvature energy of the finest level and the exponents of the kernels, over a set `X` of the top lattice; `e`, `ρ` : coupling and vacuum value of the
-    TOP level, so that the finest level has `e 5^(-m/2)` and `ρ 5^(-m/2)`. -/
+    TOP level, so that the finest level has `e 5^(-m/2)` and `ρ 5^(-m/2)`. The potential has the coefficient `e²/8`, that is the ratio 1/8 of the couplings. The energy of the model with the ratio `lamR` is at least `lamLo` times `En` (`EwP.En_le` in `PaperEnlProof`). -/
 def Kin (X : Finset (Si n)) : ℝ := 1 / 2 * ∑ b ∈ bondsIn (under X m), ‖covD (c.u m) (c.z m) b‖ ^ 2
 def Pot (e ρ : ℝ) (X : Finset (Si n)) : ℝ := (e ^ 2 / 5 ^ m) / 8 * ∑ x ∈ under X m, (‖c.z m x‖ ^ 2 - ρ ^ 2 / 5 ^ m) ^ 2
 def Cur (X : Finset (Si n)) : ℝ := 1 / 2 * ∑ p ∈ plaqsIn (under X m), c.F p ^ 2

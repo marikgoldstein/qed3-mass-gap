@@ -25,16 +25,16 @@ import PaperConvProof
 namespace PaperLean
 
 /-- the pointwise bound of the region factors. -/
-theorem ptThm : PtBd := ptBd enThm interBd farTot formH locThm
+theorem ptThm [LamR] : PtBd := ptBd enThm interBd farTot formH locThm
 
 /-- Theorem C, before the sum over the shapes. -/
-theorem thmCThm : ThmC0 := thmC0 ptThm kepInt formH
+theorem thmCThm [LamR] : ThmC0 := thmC0 ptThm kepInt formH
 
 /-- the integral of the model is the sum of the integrals of the families of components. -/
-theorem intThm : IntSum := intSumR sumStrAll oneStrAll heldRd regThm startF convT
+theorem intThm [LamR] : IntSum := intSumR sumStrAll oneStrAll heldRd regThm startF convT
 
 /-- **the main theorem.** -/
-theorem mainThm (hS : LitScalar) (hG : LitGauge) : Higgs3dCurv.GoalStatement :=
+theorem mainThm [LamR] (hS : LitScalar) (hG : LitGauge) : Higgs3dCurv.GoalStatement :=
   massGap hS hG flowHF goodEx obsLaw expEx locThm intThm convT formH thmCThm priceC
 
 end PaperLean

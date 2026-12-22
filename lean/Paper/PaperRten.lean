@@ -4,10 +4,10 @@ import PaperRtwo
 /-!
 # What the main theorem says
 
-* `plain` : the theorem as one sentence of existence, with the definitions of the limits written out; no quantifier runs over an empty set.
+* `plain` : what the theorem says about one continuum limit, as one sentence of existence, with the definitions of the limits written out; no quantifier runs over an empty set.
 * `nonTriv_of_sep`, `goalInt_iff` : clause 7 (`SepKur`) contains clause 5 (`NonTriv`).
 * `zero_junk` : the functional 0, the value of a divergent integral, has the clauses 3 and 4 but neither 5 nor 7. The partition function is not 0: `R2.partition_ne_zero`.
-* `lam_tied`, `photon`, `higgs` : the quartic coupling is `e^2/8`; the bare masses of the vector field and of the scalar field are both 1 in the length unit of the sources.
+* `lam_ratio`, `photon`, `higgs` : the quartic coupling is `κ e^2`; in the length unit of the sources the bare mass of the vector field is 1 and the square of the bare mass of the scalar field is `8 κ`.
 * `smaller` : the bound `delta0 <= 10^(-399)` in the statement is a bound of the number `δbar`, not a claim for all `delta0` below it.
 -/
 
@@ -64,7 +64,7 @@ theorem nonTriv_of_sep {Z : Source → ℂ} (hI : TimeInvariant Z) (hs : R6.SepK
   · rw [zero_of_empty n1, smul_zero, zero_add, z0, one_mul]
 
 /-- the statement without clause 5. -/
-def GoalInt6 : Prop :=
+def GoalInt6 [LamR] : Prop :=
     ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar →
     ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ →
     ∃ (N₀ j : ℕ) (C m : ℝ) (δm : ℕ → ℕ → ℝ),
@@ -76,7 +76,7 @@ def GoalInt6 : Prop :=
             ReflectionPositive Z ∧ Gap (m / δ₀) Z ∧ R6.Kur Z ∧ R6.SepKur Z)
 
 /-- **clause 5 can be left out**: the statement without it is the same statement. -/
-theorem goalInt_iff : R6.GoalInt ↔ GoalInt6 := by
+theorem goalInt_iff [LamR] : R6.GoalInt ↔ GoalInt6 := by
   constructor
   · rintro ⟨δbar, h0, h1, H⟩
     refine ⟨δbar, h0, h1, fun δ₀ hδ hle => ?_⟩
@@ -94,9 +94,9 @@ theorem goalInt_iff : R6.GoalInt ↔ GoalInt6 := by
     obtain ⟨-, -, -, hTI, -⟩ := id hZ
     exact ⟨p1, p2, nonTriv_of_sep hTI p4, p3, p4⟩
 
-/-! ## the theorem in one sentence -/
+/-! ## one continuum limit, in one sentence -/
 
-theorem plain : ∃ δbar : ℝ, 0 < δbar ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar → ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ →
+theorem plain [LamR] : ∃ δbar : ℝ, 0 < δbar ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar → ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ →
     ∃ (C m : ℝ) (δm : ℕ → ℕ → ℝ) (Nk : ℕ → ℕ) (nk : ℕ → ℕ → ℕ) (Zk : ℕ → Source → ℂ) (Z : Source → ℂ),
       0 < m ∧ (∀ N n, |δm N n| ≤ C / 5 ^ N) ∧ StrictMono Nk ∧ (∀ k, Tendsto (nk k) atTop atTop) ∧ (∀ k i, nk k i ≠ 0 ∧ Even (nk k i)) ∧
       (∀ k f, IsTest f → Tendsto (fun i => Zbox δ₀ ℓ (δm (Nk k) (nk k i)) (Nk k) (nk k i) f) atTop (𝓝 (Zk k f))) ∧
@@ -130,12 +130,8 @@ theorem zero_junk (μ : ℝ) : ReflectionPositive (fun _ => 0) ∧ Gap μ (fun _
 
 /-! ## the parameters of the model -/
 
-/-- the quartic coupling is tied to the charge. -/
-theorem lam_tied (ℓ : ℝ) (N : ℕ) : lamf ℓ N = ef ℓ N ^ 2 / 8 := by
-  unfold lamf ef
-  rw [div_pow, Real.sq_sqrt (by positivity), ← Real.exp_nat_mul]
-  have : ((2 : ℕ) : ℝ) * -ℓ = -2 * ℓ := by push_cast; ring
-  rw [this]; field_simp
+/-- the quartic coupling is `κ` times the square of the charge, `κ = lamR`. -/
+theorem lam_ratio [LamR] (ℓ : ℝ) (N : ℕ) : lamf ℓ N = lamR * ef ℓ N ^ 2 := PaperLean.lamf_eq ℓ N
 
 /-- the bare photon mass squared in lattice units is the square of the spacing: photon mass 1. -/
 theorem photon (δ₀ ℓ : ℝ) (N : ℕ) : ef ℓ N ^ 2 * rhof2 δ₀ ℓ N = eps δ₀ N ^ 2 := by
@@ -146,12 +142,12 @@ theorem photon (δ₀ ℓ : ℝ) (N : ℕ) : ef ℓ N ^ 2 * rhof2 δ₀ ℓ N = 
   calc _ = δ₀ ^ 2 * (Real.exp (((2 : ℕ) : ℝ) * -ℓ) * Real.exp (2 * ℓ)) := by push_cast; ring
     _ = _ := by rw [this, mul_one]
 
-/-- the bare Higgs mass squared `8 λ_f ρ_f²` is the same. -/
-theorem higgs (δ₀ ℓ : ℝ) (N : ℕ) : 8 * lamf ℓ N * rhof2 δ₀ ℓ N = eps δ₀ N ^ 2 := by
-  rw [← photon, lam_tied]; ring
+/-- the bare Higgs mass squared `8 λ_f ρ_f²` is `8 κ` times the bare photon mass squared. -/
+theorem higgs [LamR] (δ₀ ℓ : ℝ) (N : ℕ) : 8 * lamf ℓ N * rhof2 δ₀ ℓ N = 8 * lamR * eps δ₀ N ^ 2 := by
+  rw [← photon δ₀ ℓ N, lam_ratio]; ring
 
 /-- the smallness of `δ₀` is `δ₀ ≤ δbar` with a `δbar` that is not computed; the statement does not cover all `δ₀ ≤ 10^(-399)`: any smaller `δbar` proves it as well. -/
-theorem smaller (h : R6.GoalInt) : ∀ d : ℝ, 0 < d → ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ d ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar →
+theorem smaller [LamR] (h : R6.GoalInt) : ∀ d : ℝ, 0 < d → ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ d ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar →
     ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ →
     ∃ (N₀ j : ℕ) (C m : ℝ) (δm : ℕ → ℕ → ℝ), 0 < j ∧ Even j ∧ 0 < m ∧ (∀ N n, |δm N n| ≤ C / 5 ^ N) ∧
       ∃ Zlev : ℕ → Source → ℂ, (∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N)) ∧ (∃ Z : Source → ℂ, IsContinuumLimit Zlev Z) ∧
@@ -165,6 +161,6 @@ end R10
 #print axioms R10.plain
 #print axioms R10.goalInt_iff
 #print axioms R10.zero_junk
-#print axioms R10.lam_tied
+#print axioms R10.lam_ratio
 #print axioms R10.photon
 #print axioms R10.higgs

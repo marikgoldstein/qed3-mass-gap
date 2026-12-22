@@ -123,12 +123,12 @@ variable {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) (K : ℝ) (n : ℕ
 /-- the variables of a step; the fields of the family; the path. -/
 def Ta (i : ℕ) : TT (HO σ) i := exT (TT (HO σ)) (t00 (HO σ)) (n + 1) (zp σ (q, v)) i
 def Va (i : ℕ) : Lb (side M i) → ℝ := exL (exT (fun i => LX i (HO σ i)) (l00 σ) (n + 1) v i)
-def Ya (i : ℕ) : Yy (side M i) := P.fldV σ (glu n σ w) y (Va n σ v) i
-def Pa (i : ℕ) : Yy (side M i) := pth (fun i => Yy (side M i)) (TT (HO σ)) (phi P (HO σ) (n + 1)) y (exT (TT (HO σ)) (t00 (HO σ)) (n + 1) (zp σ (q, v))) i
+def Ya [LamR] (i : ℕ) : Yy (side M i) := P.fldV σ (glu n σ w) y (Va n σ v) i
+def Pa [LamR] (i : ℕ) : Yy (side M i) := pth (fun i => Yy (side M i)) (TT (HO σ)) (phi P (HO σ) (n + 1)) y (exT (TT (HO σ)) (t00 (HO σ)) (n + 1) (zp σ (q, v))) i
 
 variable {P K n X σ y w q v}
 
-theorem cnX_Ya (hq : ∀ h : Fin (n + 1), exH (q h) = glu n σ w h) {i : ℕ} (hi : i < n + 1) : P.cnX i (HO σ i) (Ya P n σ y w v i) (Ta n σ q v i) = Ya P n σ y w v (i + 1) := by
+theorem cnX_Ya [LamR] (hq : ∀ h : Fin (n + 1), exH (q h) = glu n σ w h) {i : ℕ} (hi : i < n + 1) : P.cnX i (HO σ i) (Ya P n σ y w v i) (Ta n σ q v i) = Ya P n σ y w v (i + 1) := by
   have h1 : Ya P n σ y w v (i + 1) = P.cn i σ (Ya P n σ y w v i) (glu n σ w) (exL (exT (fun i => LX i (HO σ i)) (l00 σ) (n + 1) v i)) := rfl
   rw [h1, cn_eq]
   have h2 : Ta n σ q v i = (exT (fun i => HX i (HO σ i)) (h00 σ) (n + 1) q i, exT (fun i => LX i (HO σ i)) (l00 σ) (n + 1) v i) := exT_zp σ (q, v) i
@@ -138,7 +138,7 @@ theorem cnX_Ya (hq : ∀ h : Fin (n + 1), exH (q h) = glu n σ w h) {i : ℕ} (h
     exact (congrArg reH h5.symm).trans (reH_exH _)
   rw [h2, h3, h4]
 
-theorem Pa_Ya (hq : ∀ h : Fin (n + 1), exH (q h) = glu n σ w h) : ∀ i, i ≤ n + 1 → Pa P n σ y q v i = Ya P n σ y w v i := by
+theorem Pa_Ya [LamR] (hq : ∀ h : Fin (n + 1), exH (q h) = glu n σ w h) : ∀ i, i ≤ n + 1 → Pa P n σ y q v i = Ya P n σ y w v i := by
   intro i
   induction i with
   | zero => intro _; rfl
@@ -153,25 +153,25 @@ theorem Pa_Ya (hq : ∀ h : Fin (n + 1), exH (q h) = glu n σ w h) : ∀ i, i �
 variable (P K n σ y w)
 
 /-- the products over the components. -/
-def tP (i : ℕ) : ℝ := ∏ c : ↥σ, P.tC n c.1 y (w c) K i
-def kP (i : ℕ) : ℝ := ∏ c : ↥σ, P.kC n c.1 y (w c) i
-def Dt : ℝ := (∏ h ∈ range (n + 1), kP P n σ y w h) * ∏ h ∈ range n, tP P K n σ y w h
+def tP [LamR] (i : ℕ) : ℝ := ∏ c : ↥σ, P.tC n c.1 y (w c) K i
+def kP [LamR] (i : ℕ) : ℝ := ∏ c : ↥σ, P.kC n c.1 y (w c) i
+def Dt [LamR] : ℝ := (∏ h ∈ range (n + 1), kP P n σ y w h) * ∏ h ∈ range n, tP P K n σ y w h
 def e0 : ℝ := Real.exp (-P.μ₀ * P.p.x₀ ^ 2 * Fintype.card (Si (5 * side M n)))
-def bT (i : ℕ) : ℝ := brT P σ (n + 1) i (Ya P n σ y w v i) (Ta n σ q v i)
+def bT [LamR] (i : ℕ) : ℝ := brT P σ (n + 1) i (Ya P n σ y w v i) (Ta n σ q v i)
 
 variable {P K n σ y w}
 
-theorem kP_nn (i : ℕ) : 0 ≤ kP P n σ y w i := prod_nonneg fun c _ => prod_nonneg fun _ _ => by positivity
+theorem kP_nn [LamR] (i : ℕ) : 0 ≤ kP P n σ y w i := prod_nonneg fun c _ => prod_nonneg fun _ _ => by positivity
 theorem cst_nn (he : ∀ i, 0 ≤ P.p.eh i) (h : ℕ) (R : Finset (Si (side M h))) : 0 ≤ cst P h R := pow_nonneg (div_nonneg (he _) (by positivity)) _
 
-theorem bT_eq (hq : ∀ h : Fin (n + 1), exH (q h) = glu n σ w h) {i : ℕ} (hi : i < n + 1) : bT P n σ y w (q := q) (v := v) i =
+theorem bT_eq [LamR] (hq : ∀ h : Fin (n + 1), exH (q h) = glu n σ w h) {i : ℕ} (hi : i < n + 1) : bT P n σ y w (q := q) (v := v) i =
     P.wnG i (HO σ i) (Ya P n σ y w v i) (exL (Ta n σ q v i).2) * ∏ y₁ ∈ univ \ RR σ i, (Real.pi⁻¹ * Real.exp (-kerX (n := side M i) (Ya P n σ y w v i) (Ya P n σ y w v (i + 1)) y₁)) := by
   let f2 : Yy (side M (i + 1)) → ℝ := fun Z => P.wnG i (HO σ i) (Ya P n σ y w v i) (exL (Ta n σ q v i).2) * ∏ y₁ ∈ univ \ RR σ i, (Real.pi⁻¹ * Real.exp (-kerX (n := side M i) (Ya P n σ y w v i) Z y₁))
   have h1 : bT P n σ y w (q := q) (v := v) i = f2 (P.cnX i (HO σ i) (Ya P n σ y w v i) (Ta n σ q v i)) := if_pos hi
   rw [h1, cnX_Ya hq hi]
 
 /-- where the windows of `GG` are not 0 the others are 1. -/
-theorem win_mul (hW : ∀ i, i < n + 1 → ∀ (y : Yy (side M i)) (p : HX i (HO σ i) × LX i (HO σ i)), P.wnG i (HO σ i) y (exL p.2) ≠ 0 → P.wnS K i (HO σ i) (P.cnX i (HO σ i) y p) y = 1)
+theorem win_mul [LamR] (hW : ∀ i, i < n + 1 → ∀ (y : Yy (side M i)) (p : HX i (HO σ i) × LX i (HO σ i)), P.wnG i (HO σ i) y (exL p.2) ≠ 0 → P.wnS K i (HO σ i) (P.cnX i (HO σ i) y p) y = 1)
     (hq : ∀ h : Fin (n + 1), exH (q h) = glu n σ w h) {i : ℕ} (hi : i < n + 1) :
     P.wnS K i (HO σ i) (Ya P n σ y w v (i + 1)) (Ya P n σ y w v i) * P.wnG i (HO σ i) (Ya P n σ y w v i) (exL (Ta n σ q v i).2) = P.wnG i (HO σ i) (Ya P n σ y w v i) (exL (Ta n σ q v i).2) := by
   by_cases h0 : P.wnG i (HO σ i) (Ya P n σ y w v i) (exL (Ta n σ q v i).2) = 0
@@ -182,13 +182,13 @@ theorem win_mul (hW : ∀ i, i < n + 1 → ∀ (y : Yy (side M i)) (p : HX i (HO
 
 variable (θ : ∀ i, Yy (5 * side M i) → Yy (side M i) → ℂ) (Θ : ∀ i, Yy (5 * side M i) → Yy (side M i) → ℝ≥0∞)
 
-theorem gg_eq (hq : ∀ h : Fin (n + 1), exH (q h) = glu n σ w h) {i : ℕ} (hi : i < n + 1) : gg P (HO σ) (RR σ) θ (n + 1) i (Ya P n σ y w v i) (Ta n σ q v i) =
+theorem gg_eq [LamR] (hq : ∀ h : Fin (n + 1), exH (q h) = glu n σ w h) {i : ℕ} (hi : i < n + 1) : gg P (HO σ) (RR σ) θ (n + 1) i (Ya P n σ y w v i) (Ta n σ q v i) =
     (cst P i (RR σ i) : ℂ) * (θ i (Ya P n σ y w v (i + 1)) (Ya P n σ y w v i) * (kr (n := side M i) (Ya P n σ y w v (i + 1)) (Ya P n σ y w v i) : ℂ) * (P.wnG i (HO σ i) (Ya P n σ y w v i) (exL (Ta n σ q v i).2) : ℂ)) := by
   let f : Yy (side M (i + 1)) → ℂ := fun Z => (cst P i (RR σ i) : ℂ) * (θ i Z (Ya P n σ y w v i) * (kr (n := side M i) Z (Ya P n σ y w v i) : ℂ) * (P.wnG i (HO σ i) (Ya P n σ y w v i) (exL (Ta n σ q v i).2) : ℂ))
   have h1 : gg P (HO σ) (RR σ) θ (n + 1) i (Ya P n σ y w v i) (Ta n σ q v i) = f (P.cnX i (HO σ i) (Ya P n σ y w v i) (Ta n σ q v i)) := if_pos hi
   rw [h1, cnX_Ya hq hi]
 
-theorem GG_eq (hq : ∀ h : Fin (n + 1), exH (q h) = glu n σ w h) {i : ℕ} (hi : i < n + 1) : GG' P (HO σ) (RR σ) Θ (n + 1) i (Ya P n σ y w v i) (Ta n σ q v i) =
+theorem GG_eq [LamR] (hq : ∀ h : Fin (n + 1), exH (q h) = glu n σ w h) {i : ℕ} (hi : i < n + 1) : GG' P (HO σ) (RR σ) Θ (n + 1) i (Ya P n σ y w v i) (Ta n σ q v i) =
     ENNReal.ofReal (cst P i (RR σ i)) * (Θ i (Ya P n σ y w v (i + 1)) (Ya P n σ y w v i) * ENNReal.ofReal (kr (n := side M i) (Ya P n σ y w v (i + 1)) (Ya P n σ y w v i)) * ENNReal.ofReal (P.wnG i (HO σ i) (Ya P n σ y w v i) (exL (Ta n σ q v i).2))) := by
   let f : Yy (side M (i + 1)) → ℝ≥0∞ := fun Z => ENNReal.ofReal (cst P i (RR σ i)) * (Θ i Z (Ya P n σ y w v i) * ENNReal.ofReal (kr (n := side M i) Z (Ya P n σ y w v i)) * ENNReal.ofReal (P.wnG i (HO σ i) (Ya P n σ y w v i) (exL (Ta n σ q v i).2)))
   have h1 : GG' P (HO σ) (RR σ) Θ (n + 1) i (Ya P n σ y w v i) (Ta n σ q v i) = f (P.cnX i (HO σ i) (Ya P n σ y w v i) (Ta n σ q v i)) := if_pos hi

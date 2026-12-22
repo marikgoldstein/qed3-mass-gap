@@ -101,21 +101,21 @@ open Classical
 
 variable {δ₀ : ℝ} {hδ : 0 < δ₀} {j : ℕ}
 
-def D3PosAtCl (Cl : (Cfg ℤ → ℂ) → Prop) (Fam : A0Family δ₀ hδ j) (ℓ m : ℝ) : Prop :=
+def D3PosAtCl [LamR] (Cl : (Cfg ℤ → ℂ) → Prop) (Fam : A0Family δ₀ hδ j) (ℓ m : ℝ) : Prop :=
   ∀ N : ℕ, Fam.N₀ ℓ ≤ N → ∀ F : Cfg ℤ → ℂ, IsBBL F → Cl F → IsPosTime F →
     ∃ K : ℝ, 1 ≤ K ∧ ∀ q : ℕ, 0 < q → ∃ M₁ : ℕ, ∀ (M : ℕ) [NeZero M], j ∣ M → M₁ ≤ M → Fam.M₀ ℓ N ≤ M →
       ‖torusCov (cf δ₀ ℓ hδ N (Fam.δm ℓ N (M * 5 ^ N))) (M * 5 ^ N)
           (Theta0 F) (tauF ((q * j * 5 ^ N : ℕ) : ℤ) F)‖
         ≤ K * Real.exp (-m * ((q : ℝ) * (j : ℝ) - 1))
 
-def D3AllAtCl (Cl : (Cfg ℤ → ℂ) → Prop) (Fam : A0Family δ₀ hδ j) (ℓ m : ℝ) : Prop :=
+def D3AllAtCl [LamR] (Cl : (Cfg ℤ → ℂ) → Prop) (Fam : A0Family δ₀ hδ j) (ℓ m : ℝ) : Prop :=
   ∀ N : ℕ, Fam.N₀ ℓ ≤ N → ∀ F : Cfg ℤ → ℂ, IsBBL F → Cl F →
     ∃ K : ℝ, 1 ≤ K ∧ ∀ q : ℕ, 0 < q → ∃ M₁ : ℕ, ∀ (M : ℕ) [NeZero M], j ∣ M → M₁ ≤ M → Fam.M₀ ℓ N ≤ M →
       ‖torusCov (cf δ₀ ℓ hδ N (Fam.δm ℓ N (M * 5 ^ N))) (M * 5 ^ N)
           (Theta0 F) (tauF ((q * j * 5 ^ N : ℕ) : ℤ) F)‖
         ≤ K * Real.exp (-m * ((q : ℝ) * (j : ℝ) - 1))
 
-theorem d3All_of_d3PosCl (Cl : (Cfg ℤ → ℂ) → Prop) (hτ : ∀ (s : ℤ) (F : Cfg ℤ → ℂ), Cl F → Cl (tauF s F))
+theorem d3All_of_d3PosCl [LamR] (Cl : (Cfg ℤ → ℂ) → Prop) (hτ : ∀ (s : ℤ) (F : Cfg ℤ → ℂ), Cl F → Cl (tauF s F))
     (Fam : A0Family δ₀ hδ j) (hj0 : 0 < j) (ℓ m : ℝ)
     (h : D3PosAtCl Cl Fam ℓ m) : D3AllAtCl Cl Fam ℓ m := by
   intro N hN F hF hCl
@@ -239,7 +239,7 @@ theorem curvComb_tauF (s : ℤ) (F : HiggsIF.Cfg ℤ → ℂ) (hF : PR31CC.CurvC
     PR31CC.CurvComb (NewLeanGen.tauF s F) :=
   curvComb_comp (HiggsIF.pull (NewLeanGen.shiftT s)) (pull_fst_rep (NewLeanGen.shiftT s)) F hF
 
-theorem d3All_of_d3PosCC (Fam : A0Family δ₀ hδ j) (hj0 : 0 < j) (ℓ m : ℝ) (h : D3PosAtCl PR31CC.CurvComb Fam ℓ m) :
+theorem d3All_of_d3PosCC [LamR] (Fam : A0Family δ₀ hδ j) (hj0 : 0 < j) (ℓ m : ℝ) (h : D3PosAtCl PR31CC.CurvComb Fam ℓ m) :
     D3AllAtCl PR31CC.CurvComb Fam ℓ m :=
   d3All_of_d3PosCl PR31CC.CurvComb curvComb_tauF Fam hj0 ℓ m h
 
@@ -371,7 +371,7 @@ end XN4W2
 
 end NewLeanAsm1207
 
-theorem EG13T1.torusCov_eq_tmE (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] (x : ℝ)
+theorem EG13T1.torusCov_eq_tmE [LamR] (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] (x : ℝ)
     (F G : HiggsIF.Cfg ℤ → ℂ) :
     NewLeanGen.torusCov (NewLeanP5.cf δ₀ ℓ hδ N x) n F G =
       NewLeanTop.tmE δ₀ ℓ N n x (F * G) - NewLeanTop.tmE δ₀ ℓ N n x F * NewLeanTop.tmE δ₀ ℓ N n x G := by
@@ -380,7 +380,7 @@ theorem EG13T1.torusCov_eq_tmE (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [
   simp only [dif_pos h]
   all_goals rfl
 
-theorem EG13T1.fsE_pair_le (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj : 0 < j) (δm : ℕ → ℕ → ℝ)
+theorem EG13T1.fsE_pair_le [LamR] (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj : 0 < j) (δm : ℕ → ℕ → ℝ)
     (A B C : HiggsIF.Cfg ℤ → ℂ)
     (hAm : Measurable A) (hAb : ∃ c, ∀ ω : HiggsIF.Cfg ℤ, ‖A ω‖ ≤ c)
     (hBm : Measurable B) (hBb : ∃ c, ∀ ω : HiggsIF.Cfg ℤ, ‖B ω‖ ≤ c)
@@ -399,7 +399,7 @@ theorem EG13T1.fsE_pair_le (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j N : ℕ) (hj :
       Nat.cofinite_eq_atTop.le
   exact le_of_tendsto hT (Filter.Eventually.filter_mono hUE hev)
 
-theorem EG13T1.fineClustering_of_D3PosAtCC (D : HiggsBridge.PaperData) (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) {j : ℕ}
+theorem EG13T1.fineClustering_of_D3PosAtCC [LamR] (D : HiggsBridge.PaperData) (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) {j : ℕ}
     (Fam : NewLeanP5.A0Family δ₀ hδ j) (hj : 0 < j) (m : ℝ) (hm : 0 < m)
     (hD3 : PR83CC.D3PosAtCl PR31CC.CurvComb Fam ℓ m)
     (hDj : D.j δ₀ = j) (hDN : D.N₀ δ₀ ℓ = Fam.N₀ ℓ) (hDm : D.m δ₀ ℓ = m)

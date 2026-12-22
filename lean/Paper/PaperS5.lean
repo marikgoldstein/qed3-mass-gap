@@ -359,7 +359,7 @@ theorem ZB_rescale (E : Expo K) {Λ : ℝ} (hΛ : 0 < Λ) (_hs : E.Hs.PosDef) (D
 /-- what Sections 4 to 9 deliver for one pair `δ₀, ℓ`: for every number `N ≥ N₀` of steps, every observable, every time shift and every large
     torus there are components and factors with the bounds of `Expo.Bounds`, such that the three expectations of Theorem A are the
     quotients of the sums over the structures. -/
-def UnitScale (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ) (μ Λ Kd ν κ' Cq κ₀ η τ : ℝ) : Prop :=
+def UnitScale [LamR] (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ) (μ Λ Kd ν κ' Cq κ₀ η τ : ℝ) : Prop :=
   ∃ (N₀ : ℕ) (M₀ : ℕ → ℕ) (δm : ℕ → ℕ → ℝ) (Cm : ℝ), (∀ N n : ℕ, |δm N n| ≤ Cm / 5 ^ N) ∧
     ∀ N : ℕ, N₀ ≤ N → ∀ F : HiggsIF.Cfg ℤ → ℂ, HiggsIF.IsBBL F → PR31CC.CurvComb F → IsPosTime F →
       ∃ (cm : Fin 2 → ℝ) (v s : ℕ), ∀ q : ℕ, s < q * j → ∃ M₁ : ℕ, ∀ (M : ℕ) [NeZero M], j ∣ M → M₁ ≤ M → M₀ N ≤ M →

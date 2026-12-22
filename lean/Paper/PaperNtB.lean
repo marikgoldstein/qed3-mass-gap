@@ -27,7 +27,7 @@ variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {K : ℝ} {n sR : 
 
 include hσ in
 /-- **the integral of one family, with a bounded function `u` of all labels** (the proof of `fam_int` with one more factor). -/
-theorem fam_intU {κ' Ck γ : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ck X L E) (hC : E.Conv) (hN : g.N = n + 1) (hQ : Nums P K) (he : ∀ i, 0 < P.p.eh i)
+theorem fam_intU [LamR] {κ' Ck γ : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ck X L E) (hC : E.Conv) (hN : g.N = n + 1) (hQ : Nums P K) (he : ∀ i, 0 < P.p.eh i)
     (hread : ∀ c : Str g.p, IsComp g c → ∀ (y y' : Yy (side M 0)) (w : HV n c), (∀ x, (∃ z ∈ ovR 0 c, dT x z ≤ P.s 0 + 1) → agr y y' x) → P.Rgc n c y w K X = P.Rgc n c y' w K X)
     (hup : ∀ c ∈ σ, ∀ i, i < g.N → ∀ q₁ ∈ HO (g := g) {c.1} i, up M (i + 1) q₁ ∈ RR (g := g) {c.1} 0)
     (hid : ∀ (z : A0Var M → ℝ), (∀ q, -P.rho < z (Sum.inl q)) → (∀ u, u ∉ (famS P n σ).biUnion (fun c => lab (c.RN g.N g.bx g.ρf)) → |z u| ≤ P.Pw) → ∀ w : ∀ c : ↥(famS P n σ), HV n c.1,

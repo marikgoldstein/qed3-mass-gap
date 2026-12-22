@@ -34,7 +34,7 @@ def NonGauss (Z : Source → ℂ) : Prop :=
   ∃ g : Source, IsTest g ∧ ¬ ∃ m b : ℝ, ∀ s : ℝ, Z (s • g) = Complex.exp (((m * s : ℝ) : ℂ) * Complex.I - ((b * s ^ 2 / 2 : ℝ) : ℂ))
 
 /-- **the goal, with a limit that is neither empty nor Gaussian**: `GoalNT` with the clause `NonGauss Z`. -/
-def GoalNG : Prop :=
+def GoalNG [LamR] : Prop :=
     ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar →
     ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ →
     ∃ (N₀ j : ℕ) (C m : ℝ) (δm : ℕ → ℕ → ℝ),
@@ -46,7 +46,7 @@ def GoalNG : Prop :=
             ReflectionPositive Z ∧ Gap (m / δ₀) Z ∧ NonTriv Z ∧ NonGauss Z)
 
 /-- the new statement contains the old one. -/
-theorem goalNT_of_goalNG (h : GoalNG) : GoalNT := by
+theorem goalNT_of_goalNG [LamR] (h : GoalNG) : GoalNT := by
   obtain ⟨δbar, h0, h1, H⟩ := h
   refine ⟨δbar, h0, h1, fun δ₀ hδ hle => ?_⟩
   obtain ⟨ℓmin, H⟩ := H δ₀ hδ hle
@@ -57,26 +57,26 @@ theorem goalNT_of_goalNG (h : GoalNG) : GoalNT := by
 /-- **the lattice input at the level `N`** for the counterterm `dm` (a function of the side): for every admissible
 side `n ≥ n₀` there are moments `μ`, bounded by `C`, with fourth cumulant at least `c`, such that the box functional
 at `s • g` is their Taylor polynomial of order 4 up to `C |s|^5`, for every real `s`. -/
-def KapAt (δ₀ ℓ : ℝ) (j N : ℕ) (dm : ℕ → ℝ) (n₀ : ℕ) (g : Source) (c C : ℝ) : Prop :=
+def KapAt [LamR] (δ₀ ℓ : ℝ) (j N : ℕ) (dm : ℕ → ℝ) (n₀ : ℕ) (g : Source) (c C : ℝ) : Prop :=
   ∀ n : ℕ, Admissible j N n → n₀ ≤ n → ∃ μ : Fin 5 → ℝ, (∀ k, |μ k| ≤ C) ∧ c ≤ cum4 μ ∧
     ∀ s : ℝ, ‖Zbox δ₀ ℓ (dm n) N n (s • g) - tay4 μ s‖ ≤ C * |s| ^ 5
 
 /-- **the limit argument**: if `KapAt` holds at all levels `N ≥ N₀` with the same `g`, `c > 0`, `C`, then every
 continuum limit of the level limits is not Gaussian. -/
-def LimNG : Prop := ∀ (δ₀ ℓ : ℝ) (j : ℕ) (δm : ℕ → ℕ → ℝ) (N₀ : ℕ) (Zlev : ℕ → Source → ℂ),
+def LimNG [LamR] : Prop := ∀ (δ₀ ℓ : ℝ) (j : ℕ) (δm : ℕ → ℕ → ℝ) (N₀ : ℕ) (Zlev : ℕ → Source → ℂ),
   (∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N)) →
   ∀ (g : Source) (c C : ℝ), IsTest g → 0 < c → (∀ N, N₀ ≤ N → ∃ n₀ : ℕ, KapAt δ₀ ℓ j N (δm N) n₀ g c C) →
   ∀ Z : Source → ℂ, IsContinuumLimit Zlev Z → NonGauss Z
 
 /-- **the uniform estimates with the fourth cumulant**: `UniformNT`, and after `ℓ` (before `N`) a test source `g` and
 numbers `cK > 0`, `CK` such that every level `N ≥ 1` has `KapAt` for the SAME counterterm `dm` and the same `n₀`. -/
-def UniformNG (δbar : ℝ) : Prop := ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → ∃ (j : ℕ) (m C₁ ℓmin : ℝ), 0 < j ∧ Even j ∧ 0 < m ∧
+def UniformNG [LamR] (δbar : ℝ) : Prop := ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → ∃ (j : ℕ) (m C₁ ℓmin : ℝ), 0 < j ∧ Even j ∧ 0 < m ∧
   ∀ ℓ : ℝ, ℓmin ≤ ℓ → ∃ (c₁ : ℝ) (g : Source) (cK CK : ℝ), 0 < c₁ ∧ IsTest g ∧ 0 < cK ∧
     ∀ N : ℕ, 1 ≤ N → ∃ (dm : ℕ → ℝ) (n₀ : ℕ), (∀ n, |dm n| ≤ C₁ * Real.exp (-2 * ℓ) / 5 ^ N) ∧ R2.GapAt δ₀ hδ ℓ j N dm m ∧
       FlucAt δ₀ hδ ℓ j N dm n₀ c₁ ∧ KapAt δ₀ ℓ j N dm n₀ g cK CK
 
 /-- the target of the middle layer: the uniform estimates with the fourth cumulant from the two printed inputs. -/
-def UniformNGLit : Prop := LitScalar → LitGauge → ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ UniformNG δbar
+def UniformNGLit [LamR] : Prop := LitScalar → LitGauge → ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ UniformNG δbar
 
 /-! ## tests of the statements -/
 
@@ -112,7 +112,7 @@ theorem dirac_nonGauss (g : Source) (hg : IsTest g) (h0 : g ≠ 0) :
 /-! ## the assembly -/
 
 /-- **the goal from the uniform estimates**: the proof of `goalNT_of` with the clause `NonGauss`. -/
-theorem goalNG_of (hC : SrcCont) (hD : SrcDeriv) (hL : LimNT) (hLow : SrcLow) (hLG : LimNG) (δbar : ℝ) (h0 : 0 < δbar)
+theorem goalNG_of [LamR] (hC : SrcCont) (hD : SrcDeriv) (hL : LimNT) (hLow : SrcLow) (hLG : LimNG) (δbar : ℝ) (h0 : 0 < δbar)
     (h1 : δbar ≤ (10 : ℝ) ^ (-399 : ℤ)) (H : UniformNG δbar) : GoalNG := by
   classical
   have g1 : ∀ δ₀ : ℝ, ∃ (j : ℕ) (m C₁ ℓmin : ℝ), ∀ hδ : 0 < δ₀, δ₀ ≤ δbar → 0 < j ∧ Even j ∧ 0 < m ∧ ∀ ℓ : ℝ, ℓmin ≤ ℓ →
@@ -179,7 +179,7 @@ theorem goalNG_of (hC : SrcCont) (hD : SrcDeriv) (hL : LimNT) (hLow : SrcLow) (h
         (fun N hN => ⟨n₀ δ₀ ℓ N, (q3 N hN).2.2⟩) Z hZ⟩⟩
 
 /-- **the main theorem with a limit that is not Gaussian**, from the middle layer, the limit argument and the two printed inputs. -/
-theorem mainNG_of (hU : UniformNGLit) (hLG : LimNG) (hS : LitScalar) (hG : LitGauge) : GoalNG := by
+theorem mainNG_of [LamR] (hU : UniformNGLit) (hLG : LimNG) (hS : LitScalar) (hG : LitGauge) : GoalNG := by
   obtain ⟨δbar, h0, h1, H⟩ := hU hS hG
   exact goalNG_of srcCont srcDeriv limNT srcLow hLG δbar h0 h1 H
 

@@ -36,7 +36,7 @@ structure Nums (P : RPar g) (K : ℝ) : Prop where
   s_le : P.s 0 + 1 ≤ g.ρw
 
 /-- the identity (C0) at the held data of a family where no region factor vanishes. -/
-theorem idC_of (hQ : Nums P K) (hN0 : 0 < g.N) {S : Fam g} (hS : IsFam g S)
+theorem idC_of [LamR] (hQ : Nums P K) (hN0 : 0 < g.N) {S : Fam g} (hS : IsFam g S)
     (hheld : ∀ (y : Yy (side M 0)) (w : ∀ c : ↥S, HV n c.1), (∀ e : EC (side M 0), (∃ z ∈ crn e, ∃ c ∈ S, ∃ z' ∈ ovR 0 c, dT z z' ≤ P.s 0 + 2) → Disjoint (crn e) (dpS S 0) → P.cdc 0 (2 * K * P.pk 1) y e) →
       (∀ c : ↥S, P.Rgc n c.1 y (w c) K X ≠ 0) → P.OKw K S (glu n S w) g.N 0 y ∧ P.OKz K S y)
     (hstart : ∀ (w : Wd M) (z : A0Var M → ℝ), (∀ u, u ∉ S.biUnion (fun c => lab (c.RN g.N g.bx g.ρf)) → |z u| ≤ P.Pw) → P.OKw K S w g.N 0 (conf (P.p.eh 0) P.rho z) → P.OKz K S (conf (P.p.eh 0) P.rho z) → P.IdC 0 S w (conf (P.p.eh 0) P.rho z))

@@ -24,7 +24,7 @@ noncomputable section
 /-! ## Sections 7 and 10 -/
 
 /-- **Theorem A from the facts at unit scale** (Sections 7 and 10). -/
-theorem gasExpansion_of_unitScale {μ Λ Kd ν κ' Cq κ₀ η ε : ℝ} (hμ : 0 < μ) (hμΛ : μ ≤ Λ) (hΛ : 1 ≤ Λ) (hν : 0 < ν) (hκ' : 0 < κ')
+theorem gasExpansion_of_unitScale [LamR] {μ Λ Kd ν κ' Cq κ₀ η ε : ℝ} (hμ : 0 < μ) (hμΛ : μ ≤ Λ) (hΛ : 1 ≤ Λ) (hν : 0 < ν) (hκ' : 0 < κ')
     (hCq : 1 ≤ Cq) (hκ₀ : 0 < κ₀) (hκ₀' : κ₀ ≤ κ' / 16) (hη : 0 < η) (hη' : η ≤ 1 / 2) (hε : 0 < ε) (D : ℕ) :
     ∃ τ : ℝ, 0 < τ ∧ ∀ (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ), UnitScale δ₀ hδ ℓ j μ Λ Kd ν κ' Cq κ₀ η τ →
       ShipMain.GasExpansion δ₀ hδ ℓ j (μ / Λ) (Λ * Kd) ν κ₀ η ε D := by
@@ -53,13 +53,13 @@ theorem gasExpansion_of_unitScale {μ Λ Kd ν κ' Cq κ₀ η ε : ℝ} (hμ : 
   · rw [e01]; exact key univ
 
 /-- **What is left of the paper after Sections 7 and 10**: for every small `δ₀` there are an even `j` and constants such that for every size `τ` the facts at unit scale hold for all large `ℓ`. -/
-def Sections2347 (δbar : ℝ) : Prop :=
+def Sections2347 [LamR] (δbar : ℝ) : Prop :=
   ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → ∃ j : ℕ, 0 < j ∧ Even j ∧ ∃ μ Λ Kd ν κ' Cq κ₀ η : ℝ,
     0 < μ ∧ μ ≤ Λ ∧ 1 ≤ Λ ∧ 0 < ν ∧ 0 < κ' ∧ 1 ≤ Cq ∧ 0 < κ₀ ∧ κ₀ ≤ κ' / 16 ∧ 0 < η ∧ η ≤ 1 / 2 ∧
       ∀ τ : ℝ, 0 < τ → ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ → UnitScale δ₀ hδ ℓ j μ Λ Kd ν κ' Cq κ₀ η τ
 
 /-- the mass gap from what is left. -/
-theorem mass_gap_of_sections (h : ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ Sections2347 δbar) :
+theorem mass_gap_of_sections [LamR] (h : ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ Sections2347 δbar) :
     Higgs3dCurv.GoalStatement := by
   obtain ⟨δbar, h0, h1, hS⟩ := h
   refine ShipMain.continuum_mass_gap_of_gas_expansion δbar h0 h1 fun δ₀ hδ hle => ?_
@@ -72,7 +72,7 @@ theorem mass_gap_of_sections (h : ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 :
 /-! ## the common form with a general parameter -/
 
 /-- the common form `TPre` with a parameter `θ` in place of the two numbers. -/
-def TG (Θ : Type) (C : ∀ (_A : RBase) (_K _cR _Ct : ℝ) (_θ : Θ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop) : Prop :=
+def TG [LamR] (Θ : Type) (C : ∀ (_A : RBase) (_K _cR _Ct : ℝ) (_θ : Θ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop) : Prop :=
   ∀ (δ Mc gM : ℝ) (k : MinC), 0 < δ → 1 ≤ Mc → 0 < gM → gM ≤ 1 → MinF1 δ Mc gM k → MinF3 δ Mc gM k → MinHol δ Mc k → ∃ γ₀ : ℝ, 0 < γ₀ ∧
     ∀ A : RBase, A.OK → A.δ = δ → A.Mc = Mc → A.gM = gM → A.k = k → A.γ ≤ γ₀ → ∃ K₀ : ℝ, 1 ≤ K₀ ∧ ∀ K : ℝ, K₀ ≤ K → ∃ cR₀ : ℝ, 0 < cR₀ ∧ ∀ cR : ℝ, 0 < cR → cR ≤ cR₀ → ∃ η₀ : ℝ, 0 < η₀ ∧
       ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ η₀ → ∃ C₀ : ℝ, 1 ≤ C₀ ∧ ∀ Ct : ℝ, C₀ ≤ Ct → ∀ θ : Θ, ∃ l₀ : ℝ, ∀ (M κ : ℕ) [NeZero M] (g : Geom M κ) (P : RPar g), P.Good A K cR η₀ → P.p.xh 0 = δ₀ → l₀ ≤ P.LL 0 → C A K cR Ct θ P
@@ -80,7 +80,7 @@ def TG (Θ : Type) (C : ∀ (_A : RBase) (_K _cR _Ct : ℝ) (_θ : Θ) {M κ : �
 /-- two positive numbers. -/
 abbrev PP : Type := {p : ℝ × ℝ // 0 < p.1 ∧ 0 < p.2}
 
-theorem TPre.tg {C : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h : TPre C) :
+theorem TPre.tg [LamR] {C : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h : TPre C) :
     TG PP fun A K cR Ct θ => fun {_ _} _ {_} P => C A K cR Ct θ.1.1 θ.1.2 P := by
   intro δ Mc gM k hδ hMc h0 h1 F1 F3 hol
   obtain ⟨γ₀, a1, H⟩ := h δ Mc gM k hδ hMc h0 h1 F1 F3 hol
@@ -94,7 +94,7 @@ theorem TPre.tg {C : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZ
   obtain ⟨C₀, a5, H⟩ := H δ₀ hd hd'
   exact ⟨C₀, a5, fun Ct hCt θ => H Ct hCt θ.1.1 θ.1.2 θ.2.1 θ.2.2⟩
 
-theorem TG.and {Θ₁ Θ₂ : Type} {C₁ : ∀ (_A : RBase) (_K _cR _Ct : ℝ) (_θ : Θ₁) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop}
+theorem TG.and [LamR] {Θ₁ Θ₂ : Type} {C₁ : ∀ (_A : RBase) (_K _cR _Ct : ℝ) (_θ : Θ₁) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop}
     {C₂ : ∀ (_A : RBase) (_K _cR _Ct : ℝ) (_θ : Θ₂) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h₁ : TG Θ₁ C₁) (h₂ : TG Θ₂ C₂) :
     TG (Θ₁ × Θ₂) fun A K cR Ct θ => fun {_ _} _ {_} P => C₁ A K cR Ct θ.1 P ∧ C₂ A K cR Ct θ.2 P := by
   intro δ Mc gM k hδ hMc h0 h1 F1 F3 hol
@@ -121,7 +121,7 @@ theorem TG.and {Θ₁ Θ₂ : Type} {C₁ : ∀ (_A : RBase) (_K _cR _Ct : ℝ) 
 /-! ## small facts -/
 
 /-- a function that is local for a rate is local for every smaller rate. -/
-theorem Loc.rate {M N : ℕ} [NeZero M] {p : Par M N} {g g' cD : ℝ} {l : ℕ} {f : Si (side M l) → FF M N → ℂ} {B : ℝ} (h : Loc p g cD l f B) (hg : g' ≤ g) : Loc p g' cD l f B :=
+theorem Loc.rate [LamR] {M N : ℕ} [NeZero M] {p : Par M N} {g g' cD : ℝ} {l : ℕ} {f : Si (side M l) → FF M N → ℂ} {B : ℝ} (h : Loc p g cD l f B) (hg : g' ≤ g) : Loc p g' cD l f B :=
   { h with
     bd := fun s hs F hF hb x => h.bd s (fun q q' T => (hs q q' T).trans (by
       have h1 : 0 ≤ s.wt q' T := zero_le_one.trans (s.one_le q' T)
@@ -129,7 +129,7 @@ theorem Loc.rate {M N : ℕ} [NeZero M] {p : Par M N} {g g' cD : ℝ} {l : ℕ} 
       rw [one_mul, one_mul]
       refine Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hg (by positivity)) (Nat.cast_nonneg _)))) F hF hb x }
 
-theorem flowA_of (δ Mc gM : ℝ) (k : MinC) {g cD Cw ε₁ Pm γ : ℝ} (hε : 0 < ε₁) (hP : 1 ≤ Pm) (hγ : γ ≤ g)
+theorem flowA_of [LamR] (δ Mc gM : ℝ) (k : MinC) {g cD Cw ε₁ Pm γ : ℝ} (hε : 0 < ε₁) (hP : 1 ≤ Pm) (hγ : γ ≤ g)
     (H : ∀ (M N : ℕ) [NeZero M] (p : Par M N) (P₀ : ℕ → ℝ), (∀ h, h < N → p.StepOK δ Mc k cD h (P₀ h) ∧ Pm ≤ P₀ h ∧ P₀ h ^ 3 * p.ek h ≤ ε₁) →
       ∃ μ₀ : ℝ, |μ₀| ≤ Cw ∧ p.mm μ₀ 0 = 0 ∧ ∀ h, h ≤ N → Loc p g cD h (p.WW μ₀ h) Cw ∧ ‖p.mm μ₀ h‖ ≤ Cw * 25 ^ (N - h)) : FlowA ⟨δ, Mc, gM, k, γ, cD, Cw⟩ := by
   refine ⟨ε₁, Pm, hε, hP, fun M N _ p P₀ h => ?_⟩
@@ -157,7 +157,7 @@ section Torus
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) {n : ℕ} {hB : GeomB g (40 * g.r)}
 
 /-- **the bounds of Section 10 on one torus**, from the statements of the last part. -/
-theorem bounds_of {A : RBase} {K Ct κ' Cq κ₀ τ : ℝ} (hCt : 2 ≤ Ct) (hκ' : 0 < κ') (hCq : 1 ≤ Cq) (hτ : 0 < τ) (hN : g.N = n + 1)
+theorem bounds_of [LamR] {A : RBase} {K Ct κ' Cq κ₀ τ : ℝ} (hCt : 2 ≤ Ct) (hκ' : 0 < κ') (hCq : 1 ≤ Cq) (hτ : 0 < τ) (hN : g.N = n + 1)
     (hS6 : ∀ (R : ℕ) [NeZero R] (K : Comps R) (L : Local K) (adm : Finset K.C → (A0Var R → ℝ) → (∀ c, K.Om c) → Prop) (P θ : ℝ), 0 ≤ P → 0 ≤ θ → θ ≤ 1 → IsAdm K P adm → L.Hyp adm P (4 * Ct) θ (A.γ / 4000) 1 →
         (∀ A, A.Nonempty → ∀ x, (∀ u ∈ lab A, |x u| ≤ P) → |Sec6.dRes L A x| ≤ (Cq * θ) ^ A.card * Real.exp (-κ' * (treeLen A : ℝ))) ∧
         ∀ σ q A, K.Sep σ → K.IsTie σ q A → ∀ x w, adm σ x w → (∀ u ∈ lab A, |x u| ≤ P) →
@@ -167,21 +167,21 @@ theorem bounds_of {A : RBase} {K Ct κ' Cq κ₀ τ : ℝ} (hCt : 2 ≤ Ct) (hκ
     (hl0 : 0 ≤ P.LL 0) (he : 0 ≤ P.p.eh 0) (hPw : 1 / τ ≤ P.Pw) (hr : 1 / τ ≤ (g.r : ℝ)) (hth : Cq * P.tht Ct ≤ τ) (hth1 : P.tht Ct ≤ 1)
     (H4 : IsAdm (P.cmp n (40 * g.r) hB) (P.PL Ct) (admF P n K (P.PL Ct)) ∧ L.Hyp (admF P n K (P.PL Ct)) (P.PL Ct) (4 * Ct) (P.tht Ct) (A.γ / 4000) 1 ∧
       ∀ σ, (P.cmp n (40 * g.r) hB).Sep σ → ∀ x w, (∀ c ∈ σ, E.Phi c x (w c) ≠ 0) → admF P n K (P.PL Ct) σ x w)
-    (H7 : P.HsF.IsSymm ∧ (∀ y : A0Var M → ℝ, P.p.xh 0 ^ 2 / 150 * (y ⬝ᵥ y) ≤ y ⬝ᵥ (P.HsF *ᵥ y)) ∧ (∀ y : A0Var M → ℝ, y ⬝ᵥ (P.HsF *ᵥ y) ≤ Ct * (y ⬝ᵥ y)) ∧
+    (H7 : P.HsF.IsSymm ∧ (∀ y : A0Var M → ℝ, lamLo * P.p.xh 0 ^ 2 / 150 * (y ⬝ᵥ y) ≤ y ⬝ᵥ (P.HsF *ᵥ y)) ∧ (∀ y : A0Var M → ℝ, y ⬝ᵥ (P.HsF *ᵥ y) ≤ Ct * (y ⬝ᵥ y)) ∧
       ∀ u v, |P.HsF⁻¹ u v| ≤ Ct * Real.exp (-(1 / Ct) * (RecB.GenPK80.GTiIface.dVar u v : ℝ)))
     (H8 : (∀ σ q B, (P.cmp n (40 * g.r) hB).Sep σ → (P.cmp n (40 * g.r) hB).IsTie σ q B → ∀ x w, admF P n K (P.PL Ct) σ x w → (∀ u ∈ lab B, |x u| ≤ P.PL Ct) →
         |E.gT q B ((P.cmp n (40 * g.r) hB).hit σ q) x w| ≤ Cq⁻¹⁻¹ ^ q.card * (Cq⁻¹⁻¹ * P.tht Ct) ^ B.card * Real.exp (-κ' * (treeLen (q ∪ B) : ℝ))) →
       ∀ σ, (P.cmp n (40 * g.r) hB).Sep σ → ∀ lam : ℝ, 1 ≤ lam → lam ≤ 1 + 2 / Ct →
         pinMass E.Hs (lab ((P.cmp n (40 * g.r) hB).WW σ)) ((P.cmp n (40 * g.r) hB).HH σ) lam (fun x => ∏ c ∈ σ, E.fc c x) ≤
-          (∏ c ∈ σ, ∏ i ∈ c.1.mks, max 1 cX) * Real.exp (-(∑ h ∈ range g.N, 15 / 56000 * P.pk (h + 1) ^ 2 * nor P n σ h) - P.p.xh 0 ^ 2 / 600 * P.Pw ^ 2 * (flF P n σ).card + Ct ^ 12 * costF P n σ))
+          (∏ c ∈ σ, ∏ i ∈ c.1.mks, max 1 cX) * Real.exp (-(∑ h ∈ range g.N, lamLo * (15 / 56000) * P.pk (h + 1) ^ 2 * nor P n σ h) - lamLo * P.p.xh 0 ^ 2 / 600 * P.Pw ^ 2 * (flF P n σ).card + Ct ^ 12 * costF P n σ))
     (H9 : (∀ σ, (P.cmp n (40 * g.r) hB).Sep σ → ∀ lam : ℝ, 1 ≤ lam → lam ≤ 1 + 2 / Ct →
         pinMass E.Hs (lab ((P.cmp n (40 * g.r) hB).WW σ)) ((P.cmp n (40 * g.r) hB).HH σ) lam (fun x => ∏ c ∈ σ, E.fc c x) ≤
-          (∏ c ∈ σ, ∏ i ∈ c.1.mks, max 1 cX) * Real.exp (-(∑ h ∈ range g.N, 15 / 56000 * P.pk (h + 1) ^ 2 * nor P n σ h) - P.p.xh 0 ^ 2 / 600 * P.Pw ^ 2 * (flF P n σ).card + Ct ^ 12 * costF P n σ)) →
+          (∏ c ∈ σ, ∏ i ∈ c.1.mks, max 1 cX) * Real.exp (-(∑ h ∈ range g.N, lamLo * (15 / 56000) * P.pk (h + 1) ^ 2 * nor P n σ h) - lamLo * P.p.xh 0 ^ 2 / 600 * P.Pw ^ 2 * (flF P n σ).card + Ct ^ 12 * costF P n σ)) →
       ∃ (pc : (P.cmp n (40 * g.r) hB).C → ℝ) (len : (P.cmp n (40 * g.r) hB).C → ℕ), (∀ c, 0 ≤ pc c) ∧
         (∀ σ, (P.cmp n (40 * g.r) hB).Sep σ → ∀ lam : ℝ, 1 ≤ lam → lam ≤ 1 + 2 * (1 / Ct) → pinMass E.Hs (lab ((P.cmp n (40 * g.r) hB).WW σ)) ((P.cmp n (40 * g.r) hB).HH σ) lam (fun x => ∏ c ∈ σ, E.fc c x) ≤ ∏ c ∈ σ, ((∏ i ∈ (P.cmp n (40 * g.r) hB).mark c, P.cmB (fun _ => cX) v i) * pc c)) ∧
         (∀ c, ∃ G : Finset (Cube M × Cube M), ∑ e ∈ G, dT e.1 e.2 ≤ len c ∧ ∀ z ∈ (P.cmp n (40 * g.r) hB).S c, ∀ y ∈ (P.cmp n (40 * g.r) hB).S c, Relation.ReflTransGen (fun s t => (s, t) ∈ G ∨ (t, s) ∈ G) z y) ∧
         ∀ z : Cube M, ∑ c with z ∈ (P.cmp n (40 * g.r) hB).S c, pc c * (1 + 2 * (1 / Ct)) ^ (2 * ((P.cmp n (40 * g.r) hB).W c).card) * Real.exp (κ₀ * ((((P.cmp n (40 * g.r) hB).S c).card : ℝ) + (len c : ℝ))) ≤ τ) :
-    E.Bounds (P.p.xh 0 ^ 2 / 150) Ct Ct (1 / Ct) κ' Cq κ₀ (1 / Ct) τ (P.cmB (fun _ => cX) v) := by
+    E.Bounds (lamLo * P.p.xh 0 ^ 2 / 150) Ct Ct (1 / Ct) κ' Cq κ₀ (1 / Ct) τ (P.cmB (fun _ => cX) v) := by
   have hCt0 : 0 < Ct := by linarith
   have hCq0 : 0 < Cq := by linarith
   have hPw0 : 0 ≤ P.Pw := by unfold RPar.Pw; positivity
@@ -226,8 +226,8 @@ theorem ef_sq (ℓ : ℝ) (N : ℕ) : Higgs3dCurv.ef ℓ N ^ 2 = Real.exp (-2 * 
   rw [div_pow, Real.sq_sqrt (by positivity), ← Real.exp_nat_mul]
   congr 2; push_cast; ring
 
-theorem lamf_eq (ℓ : ℝ) (N : ℕ) : Higgs3dCurv.lamf ℓ N = Higgs3dCurv.ef ℓ N ^ 2 / 8 := by
-  rw [ef_sq]; unfold Higgs3dCurv.lamf; rw [div_div, mul_comm (5 ^ N : ℝ) 8]
+theorem lamf_eq [LamR] (ℓ : ℝ) (N : ℕ) : Higgs3dCurv.lamf ℓ N = lamR * Higgs3dCurv.ef ℓ N ^ 2 := by
+  rw [ef_sq]; unfold Higgs3dCurv.lamf; ring
 
 theorem rho_eq (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (N : ℕ) (x₀ : ℝ) (hx : x₀ * 5 ^ N = δ₀) : Real.sqrt (Higgs3dCurv.rhof2 δ₀ ℓ N) = x₀ / Higgs3dCurv.ef ℓ N := by
   have h5 : (0 : ℝ) < 5 ^ N := by positivity
@@ -244,7 +244,7 @@ theorem rho_eq (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (N : ℕ) (x₀ : ℝ) (hx : 
 theorem ten_le : (10 : ℝ) ^ (-399 : ℤ) ≤ 1 := zpow_le_one_of_nonpos₀ (by norm_num) (by norm_num)
 
 /-- the couplings, the window, the factor of one label difference and the separation, in terms of `ℓ`. -/
-theorem coup {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) {A : RBase} {K cR η : ℝ} (hGd : P.Good A K cR η) (hK1 : 1 ≤ K) {n : ℕ} (hN : g.N = n + 1) (ℓ : ℝ) (hl0 : P.LL 0 = ℓ) (Ct : ℝ) :
+theorem coup [LamR] {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) {A : RBase} {K cR η : ℝ} (hGd : P.Good A K cR η) (hK1 : 1 ≤ K) {n : ℕ} (hN : g.N = n + 1) (ℓ : ℝ) (hl0 : P.LL 0 = ℓ) (Ct : ℝ) :
     0 < P.p.eh 0 ∧ P.Pw = ℓ ^ 4 ∧ P.tht Ct = Ct ^ 2 * (Real.exp (-ℓ) ^ (1 / 3 : ℝ) * ℓ ^ 4) ∧ (1 ≤ ℓ → ℓ ≤ (g.r : ℝ)) := by
   have he := hGd.e_pos
   have he0 : 0 < P.p.eh 0 := by unfold Par.eh; positivity
@@ -274,7 +274,7 @@ theorem coup {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) {A : RBase} {K
 
 set_option maxHeartbeats 3200000 in
 /-- **the mass gap**, from the printed inputs of the literature, the flow without regions, and the statements of the last part. -/
-theorem massGap (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) (h2 : ObsLaw) (h3 : ExpEx) (h4 : LocHyp) (h5 : IntSum) (h6 : ConvT) (h7 : FormH)
+theorem massGap [LamR] (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) (h2 : ObsLaw) (h3 : ExpEx) (h4 : LocHyp) (h5 : IntSum) (h6 : ConvT) (h7 : FormH)
     (h8 : ThmC0) (h9 : PriceC) : Higgs3dCurv.GoalStatement := by
   obtain ⟨M₁', δ, Mc, hM₁', hδ, hMc, hK⟩ := hG
   obtain ⟨g₀, hg₀, hmin⟩ := minAllHol hS δ Mc hδ hMc
@@ -312,8 +312,8 @@ theorem massGap (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) (h2
   obtain ⟨κ', Cq, hκ', hCq, hS6⟩ := section6E (C₀ := 4 * Ct) (c₀ := A.γ / 4000) (κ := 1) (by linarith) (by positivity) one_pos
   have hCq0 : 0 < Cq := by linarith
   have hk1 : 0 < k.M₁ := k.M₁_pos
-  refine ⟨50 * k.M₁, by omega, ⟨25 * k.M₁, by ring⟩, δ₀ ^ 2 / 150, Ct, Ct, 1 / Ct, κ', Cq, κ' / 16, 1 / Ct, by positivity, ?_, by linarith, by positivity, hκ', hCq, by positivity, le_rfl, by positivity, ?_, fun τ hτ => ?_⟩
-  · nlinarith
+  refine ⟨50 * k.M₁, by omega, ⟨25 * k.M₁, by ring⟩, lamLo * δ₀ ^ 2 / 150, Ct, Ct, 1 / Ct, κ', Cq, κ' / 16, 1 / Ct, by positivity, ?_, by linarith, by positivity, hκ', hCq, by positivity, le_rfl, by positivity, ?_, fun τ hτ => ?_⟩
+  · nlinarith [mul_le_of_le_one_left (sq_nonneg δ₀) lamLo_le_one]
   · exact one_div_le_one_div_of_le (by norm_num) hCt2
   let u1 : PP := ⟨(1, 1), one_pos, one_pos⟩
   obtain ⟨l₂, H⟩ := H (((((( u1, u1), u1), u1), u1), ⟨(κ', Cq⁻¹), hκ', inv_pos.2 hCq0⟩), ⟨(κ' / 16, τ), by positivity, hτ⟩)
@@ -381,7 +381,7 @@ theorem massGap (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) (h2
     rw [a1, if_pos ⟨by omega, NeZero.pos M, hj, hM0⟩, hμ, he₀]
   obtain ⟨e0, e1, e01⟩ := x6 δ₀ ℓ (δm (n + 1) (M * 5 ^ (n + 1))) hδ₀
   have hI : ∀ G : (Pl (5 * side M n) → ℝ) → ℂ, int0 (n := 5 * side M n) (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).γ (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).lam
-      (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).ρ0 (δm (n + 1) (M * 5 ^ (n + 1))) G = int0 (n := 5 * side M n) P.p.e₀ (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) G := by
+      (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).ρ0 (δm (n + 1) (M * 5 ^ (n + 1))) G = int0 (n := 5 * side M n) P.p.e₀ (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) G := by
     intro G
     show int0 (n := 5 * side M n) (Higgs3dCurv.ef ℓ (n + 1)) (Higgs3dCurv.lamf ℓ (n + 1)) (Real.sqrt (Higgs3dCurv.rhof2 δ₀ ℓ (n + 1))) (δm (n + 1) (M * 5 ^ (n + 1))) G = _
     rw [hdm, lamf_eq, rho_eq δ₀ ℓ hδ₀ (n + 1) P.p.x₀ hx0', he₀]

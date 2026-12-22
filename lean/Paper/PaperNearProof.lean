@@ -36,6 +36,7 @@ attribute [local implicit_reducible] side
 /-! # Part A: the hole-free side in the labels of the step, for local functions of any rate -/
 
 section
+variable [LamR]
 variable {M N h : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c : ℝ} {s : Sys (Si (side M N))}
 
 /-- the weights of the labels. -/
@@ -148,6 +149,7 @@ theorem dat_g (C : Cm8 p k gM cs Cd Cc c₁ g' h t Rc c) (hs : SysH N (h + 1) g'
 end
 
 section
+variable [LamR]
 variable {M N i : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM : ℝ}
 
 theorem fo_holg (B : Ba p k gM i) {gf cf BB : ℝ} {f : Si (side M i) → FF M N → ℂ} (hf : Loc p gf cf i f BB) {s₁ : ℕ} (q : Si (side M i)) {L : Type} [Fintype L] (ζ ζ' : Sc M i) (a : Bf M i) (Dz Dz' : (L → ℂ) →ₗ[ℂ] Sc M i) (Db : (L → ℂ) →ₗ[ℂ] Bf M i)
@@ -194,7 +196,7 @@ theorem fo_realg (B : Ba p k gM i) {gf cf BB : ℝ} {f : Si (side M i) → FF M 
 end
 
 /-- what is used of `Compar`: any rates, no gauge function. -/
-def CmpG (δ Mc gM : ℝ) (k : MinC) (C c₁ : ℝ) : Prop := ∀ (M N i : ℕ) [NeZero M], i ≤ N → ∀ p : Par M N, p.δ = δ → p.Mc = Mc → p.c₀ = k.c₀ → 2 * k.M₁ ∣ M → 0 ≤ p.x₀ →
+def CmpG [LamR] (δ Mc gM : ℝ) (k : MinC) (C c₁ : ℝ) : Prop := ∀ (M N i : ℕ) [NeZero M], i ≤ N → ∀ p : Par M N, p.δ = δ → p.Mc = Mc → p.c₀ = k.c₀ → 2 * k.M₁ ∣ M → 0 ≤ p.x₀ →
   ∀ (gf g₂ cR κd : ℝ), 0 < g₂ → g₂ ≤ gf → gf ≤ gM → 0 < cR → C * cR ≤ c₁ → p.x₀ * 5 ^ (N - i) ≤ cR → 0 ≤ κd → κd ≤ cR →
     ∀ s : Sys (Si (side M N)), SysH N i (gf - g₂) s → ∀ (fld : Si (side M N) → Si (side M N)) (q : Si (side M i)) (R : ℕ), (∀ x x', dT (fld x) (fld x') ≤ dT x x') → (∀ x, dT (prj N i x) q ≤ 2 * R → fld x = x) →
       ∀ F₁ F₂ : s.Om → FF M N, (∀ ω, p.CritF i (F₁ ω)) → (∀ ω, p.CritF i (F₂ ω)) → FBd N i s F₁ cR → FBd N i (s.comap fld) F₂ cR →
@@ -203,7 +205,7 @@ def CmpG (δ Mc gM : ℝ) (k : MinC) (C c₁ : ℝ) : Prop := ∀ (M N i : ℕ) 
           ∀ μ, dT (prj N i x + ev _ μ) q ≤ 2 * R → s.NB x (fun ω => Qb N i (F₂ ω).α (prj N i x, μ) - Qb N i (F₁ ω).α (prj N i x, μ)) (κd * (1 / 5 : ℝ) ^ (N - i))) →
         ∀ (cD B : ℝ) (f : Si (side M i) → FF M N → ℂ), C * cR ≤ cD → cD ≤ k.c₂ → Loc p gf cD i f B → ∀ x, prj N i x = q → s.NB x (fun ω => f q (F₁ ω) - f q (F₂ ω)) (C * B * (Real.exp (-g₂ * R) + κd / cR))
 
-theorem cmpG {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0 < gM) (hg1 : gM ≤ 1) (hF1 : MinF1 δ Mc gM k) : ∃ C c₁ : ℝ, 1 ≤ C ∧ 0 < c₁ ∧ c₁ ≤ k.c₂ ∧ CmpG δ Mc gM k C c₁ := by
+theorem cmpG [LamR] {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0 < gM) (hg1 : gM ≤ 1) (hF1 : MinF1 δ Mc gM k) : ∃ C c₁ : ℝ, 1 ≤ C ∧ 0 < c₁ ∧ c₁ ≤ k.c₂ ∧ CmpG δ Mc gM k C c₁ := by
   obtain ⟨C, c₁, h1, h2, h3, H⟩ := compar δ Mc gM k hδ hMc hg hg1 hF1
   refine ⟨C, c₁, h1, h2, h3, ?_⟩
   intro M N i _ hi p e1 e2 e3 hd hx gf g₂ cR κd hg2 hgf hgfM hc hc1 hxc hκ hκc s hs fld q R f1 f2 F₁ F₂ c1 c2 b1 b2 hcl cD B f d1 d2 hf x hx'
@@ -212,6 +214,7 @@ theorem cmpG {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0
   refine ⟨a1.congr fun ω => ?_, a2.congr fun ω => ?_, fun μ hμ => (a3 μ hμ).congr fun ω => ?_⟩ <;> simp
 
 section
+variable [LamR]
 variable {M N i : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM : ℝ}
 
 theorem fo_cmpg (B : Ba p k gM i) {Cp c₁ : ℝ} (hCp : 1 ≤ Cp) (hc₁ : c₁ ≤ k.c₂) (hcm : CmpG p.δ p.Mc gM k Cp c₁) {gf g₂ cf BB : ℝ} (hg20 : 0 < g₂) (hg2f : g₂ ≤ gf) (hgfM : gf ≤ gM) {f : Si (side M i) → FF M N → ℂ} (hf : Loc p gf cf i f BB) (hcf : cf ≤ k.c₂) {s₁ : ℕ} (hs1 : 1 ≤ s₁) (hn : 4 * s₁ + 4 ≤ side M i) (q : Si (side M i))
@@ -246,6 +249,7 @@ theorem fo_cmpg (B : Ba p k gM i) {Cp c₁ : ℝ} (hCp : 1 ≤ Cp) (hc₁ : c₁
 end
 
 section
+variable [LamR]
 variable {M N h : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c : ℝ} {s : Sys (Si (side M N))}
 
 /-- the numbers of the height `h+1` for a local function of the rate `gf`; `g₂` : the rate of the comparison. -/
@@ -309,6 +313,7 @@ theorem PgPh (C : Cm8 p k gM cs Cd Cc c₁ g' h t Rc c) (Q : N7g p k gM Cd Cc c 
 end
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c c₇ Ω : ℝ} {ρ gL gf g₂ cf cb Cp c₂' BB : ℝ} {s₁ : ℕ}
 
 theorem Ph_realg (hL : EffLin) (hC : EffCen) (C : Cm8 P.p k gM cs Cd Cc c₁ g' h t Rc c) (Q : N7g P.p k gM Cd Cc c ρ g' gL gf g₂ cf cb Cp c₂' h Rc s₁) (hgL : 0 ≤ gL) {cR : ℝ} (C₀ : Cm8 P.p k gM cs Cd Cc c₁ g' h t Rc cR) (C' : C7 P.p k cs Cd t cR c₇ Ω)
@@ -447,6 +452,7 @@ attribute [local implicit_reducible] side
 /-! # Part B: energy and kernel -/
 
 section
+variable [LamR]
 variable {M N h : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c : ℝ} {s : Sys (Si (side M N))}
 
 /-- the exponent of the kernel at the displaced reference. -/
@@ -1035,7 +1041,7 @@ theorem mG_ph (hh : h < g.N) {F : FF M g.N} (hF : F.Real) (lam : Si (side M h) �
   simp [Complex.conj_ofReal]
 
 /-- at real labels the rotation is the rotation by the phases. -/
-theorem Rg_ro (hh : h < g.N) {F : FF M g.N} (hF : F.Real) (lam : Si (side M h) → ℝ) (η : Lb (side M h) → ℝ) :
+theorem Rg_ro [LamR] (hh : h < g.N) {F : FF M g.N} (hF : F.Real) (lam : Si (side M h) → ℝ) (η : Lb (side M h) → ℝ) :
     Rg h F lam (fun u => (η u : ℂ)) = fun u => ((LaP.Ro (n := side M h) (P.phR h lam F) η u : ℝ) : ℂ) := by
   funext u
   rcases u with ⟨x, i⟩ | b
@@ -1055,11 +1061,11 @@ theorem Rg_ro (hh : h < g.N) {F : FF M g.N} (hF : F.Real) (lam : Si (side M h) �
       rw [m1, m2, ← hz, ← hz']; linear_combination (-(b : ℂ)) * hI
   · rfl
 
-theorem eH_TG (hh : h < g.N) {F : FF M g.N} (hF : F.Real) (lam : Si (side M h) → ℝ) (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : P.eH h lam F q η = (TG P.p h F lam q fun u => (η u : ℂ)).re := by
+theorem eH_TG [LamR] (hh : h < g.N) {F : FF M g.N} (hF : F.Real) (lam : Si (side M h) → ℝ) (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : P.eH h lam F q η = (TG P.p h F lam q fun u => (η u : ℂ)).re := by
   unfold RPar.eH
   rw [TG_ff, Rg_ro (P := P) hh hF]
 
-theorem wH_Pg (hh : h < g.N) {F : FF M g.N} (hF : F.Real) (lam : Si (side M h) → ℝ) (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : P.wH h lam F q η = (Pg P.p h (P.p.WW P.μ₀ (h + 1)) F lam q fun u => (η u : ℂ)).re := by
+theorem wH_Pg [LamR] (hh : h < g.N) {F : FF M g.N} (hF : F.Real) (lam : Si (side M h) → ℝ) (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) : P.wH h lam F q η = (Pg P.p h (P.p.WW P.μ₀ (h + 1)) F lam q fun u => (η u : ℂ)).re := by
   unfold RPar.wH Pg
   obtain ⟨e1, e2, e3⟩ := Rg_ds (p := P.p) F lam fun u => (η u : ℂ)
   rw [← e1, ← e2, ← e3, Rg_ro (P := P) hh hF]
@@ -1095,7 +1101,7 @@ section
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ}
 
 /-- what is given at one step near the site `x₁`. -/
-structure Ct (P : RPar g) (A : RBase) (B : Cs) (K cR : ℝ) (h : ℕ) (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (Y : s.Om → (↥J → Bool) → Yy (side M h)) (x₁ : Si (side M (h + 1))) (lam : Si (side M h) → ℝ) (F : s.Om → FF M g.N) : Prop where
+structure Ct [LamR] (P : RPar g) (A : RBase) (B : Cs) (K cR : ℝ) (h : ℕ) (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (Y : s.Om → (↥J → Bool) → Yy (side M h)) (x₁ : Si (side M (h + 1))) (lam : Si (side M h) → ℝ) (F : s.Om → FF M g.N) : Prop where
   al : Al P B (9 / 10 * A.γ) K cR h
   gd : P.Good A K cR 1
   hF : IsFam g (K₁ ∪ J)
@@ -1106,6 +1112,7 @@ structure Ct (P : RPar g) (A : RBase) (B : Cs) (K cR : ℝ) (h : ℕ) (K₁ J : 
   rf : P.RefH K cR h J s Y lam F (bl (n := side M h) x₁)
   r2 : 100 * P.rh (h + 1) ≤ 203 * P.rh h
 
+variable [LamR]
 variable {P : RPar g} {A : RBase} {B : Cs} {K cR : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))} {Y : s.Om → (↥J → Bool) → Yy (side M h)} {x₁ : Si (side M (h + 1))} {lam : Si (side M h) → ℝ} {F : s.Om → FF M g.N}
 
 /-- the cubes near `x₁`. -/
@@ -1214,7 +1221,7 @@ section
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ}
 
 /-- the numbers of the comparison with the hole-free side, for the energies and for the interactions. -/
-structure Ng (P : RPar g) (A : RBase) (B : Cs) (K cR ρ cf cb Cq cq : ℝ) (h : ℕ) : Prop where
+structure Ng [LamR] (P : RPar g) (A : RBase) (B : Cs) (K cR ρ cf cb Cq cq : ℝ) (h : ℕ) : Prop where
   QE : N7g P.p B.k B.gM B.Cd B.Cc cR ρ (9 / 10 * A.γ) (B.gM / 2) B.gM (B.gM / 4) cf cb Cq cq h (Rcc P h) (P.rh (h + 1) / 4)
   QW : N7g P.p B.k B.gM B.Cd B.Cc cR ρ (9 / 50 * A.γ) (7 / 10 * A.γ) A.γ (3 / 25 * A.γ) cf cb Cq cq h (Rcc P h) (P.rh (h + 1) / 4)
   CW : Cm8 P.p B.k B.gM B.cs B.Cd B.Cc B.c₁ (9 / 50 * A.γ) h (P.s h) (Rcc P h) cR
@@ -1228,6 +1235,7 @@ structure Ng (P : RPar g) (A : RBase) (B : Cs) (K cR ρ cf cb Cq cq : ℝ) (h : 
   PT : P.PP h ≤ TT0 P K h
   PP0 : 0 < P.PP h
 
+variable [LamR]
 variable {P : RPar g} {A : RBase} {B : Cs} {K cR ρ cf cb Cq cq : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))} {Y : s.Om → (↥J → Bool) → Yy (side M h)} {x₁ : Si (side M (h + 1))} {lam : Si (side M h) → ℝ} {F : s.Om → FF M g.N}
 
 /-- the energy with the kernel of the step near `x₁`, at the real labels. -/
@@ -1328,6 +1336,7 @@ end
 
 section
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ}
+variable [LamR]
 variable {P : RPar g} {A : RBase} {B : Cs} {K cR ρ cf cb Cq cq : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))} {Y : s.Om → (↥J → Bool) → Yy (side M h)} {x₁ : Si (side M (h + 1))} {lam : Si (side M h) → ℝ} {F : s.Om → FF M g.N}
 
 /-- the sizes of the differences. -/
@@ -1490,6 +1499,7 @@ attribute [local implicit_reducible] side
 section
 open VeP (Mix cbh labS labS_le labS_cut wa wa_ge mz mz_nn mz_le card5 cl0 C2k_pos Mix_z0 step_adm swW swW_low mix0 wt_bd nq sum_abs_nn)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR Cc : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r} {Y : s.Om → (↥J → Bool) → Yy (side M h)}
 
 theorem sw_bdR (D : VeP.Dat P A K cR Cc h K₁ J w s r hr Y) {S : (↥J → Bool) → Lb (side M h) → ℝ} (hS : P.ShOK K h K₁ J S) (hSe : ∀ ω k, P.shf h (stK K₁ J k) (Y ω k) w = S k) (hsm : K * (5 * P.PP h) ≤ cl0 P A cR h) (hP : 0 < P.PP h) (hr' : 0 ≤ A.γ / 80)
@@ -1533,6 +1543,7 @@ theorem sw_bdR (D : VeP.Dat P A K cR Cc h K₁ J w s r hr Y) {S : (↥J → Bool
 end
 
 section
+variable [LamR]
 variable {M N i : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM : ℝ}
 
 /-- a local function at the critical configuration of small folded data is invariant under gauge functions. -/
@@ -1559,6 +1570,7 @@ end
 section
 open VeP (Mix Eb cbh cl0 nq reg_cov eL_gY RG RW RM RT)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {B : Cs} {K cR Cc ρ cf cb Cq cq : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r} {Y : s.Om → (↥J → Bool) → Yy (side M h)} {x₁ : Si (side M (h + 1))} {lam : Si (side M h) → ℝ} {F : s.Om → FF M g.N} {S : (↥J → Bool) → Lb (side M h) → ℝ}
 
 /-- further numbers. -/
@@ -1669,6 +1681,7 @@ end
 
 section
 open VeP (Mix Eb cbh nq RG Mix_zero cut cut_abs sum_abs_nn)
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {B : Cs} {K cR Cc ρ cf cb Cq cq : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r} {Y : s.Om → (↥J → Bool) → Yy (side M h)} {x₁ : Si (side M (h + 1))} {lam : Si (side M h) → ℝ} {F : s.Om → FF M g.N} {S : (↥J → Bool) → Lb (side M h) → ℝ}
 
 /-- **the first order at a label near `x₁`** is very small, for every state. -/
@@ -1812,6 +1825,7 @@ attribute [local implicit_reducible] side
 section
 open VeP (Mix Eb cbh cl0 nq RG RW RM RT Rq fq T2 cut nearQ exK onK reK ex_re stK_ex dat_res inJ sysJ_res bit_one sum_abs_nn)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {B : Cs} {K cR Cc ρ cf cb Cq cq : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r} {Y : s.Om → (↥J → Bool) → Yy (side M h)} {x₁ : Si (side M (h + 1))} {lam : Si (side M h) → ℝ} {F : s.Om → FF M g.N} {S : (↥J → Bool) → Lb (side M h) → ℝ}
 
 theorem RR_prj (σ : Fam g) {n : ℕ} (hn : n ≤ g.N) {z : Si (side M n)} (hz : z ∈ RR σ n) : ∀ d m, m + d = n → prj (M := M) n m z ∈ RR σ m := by
@@ -1970,6 +1984,7 @@ end
 section
 open VeP (Mix Eb cbh Rq exK onK reK ex_re stK_ex dat_res inJ sysJ_res bit_one sum_abs_nn nb_emb mem_ovW)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {B : Cs} {K cR Cc ρ cf cb Cq cq : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r} {Y : s.Om → (↥J → Bool) → Yy (side M h)} {x₁ : Si (side M (h + 1))} {lam : Si (side M h) → ℝ} {F : s.Om → FF M g.N} {S : (↥J → Bool) → Lb (side M h) → ℝ}
 
 theorem exK_ne {c₀ : Str g.p} {b : Bool} {k k' : ↥(J.erase c₀) → Bool} {c : ↥(J.erase c₀)} (hk : ∀ c', c' ≠ c → k c' = k' c') (c' : ↥J) (hc' : c' ≠ ⟨c.1, Finset.mem_of_mem_erase c.2⟩) : exK c₀ b k c' = exK c₀ b k' c' := by
@@ -2067,6 +2082,7 @@ open ShQ (Ba tau6 Ph TA fE Al Cs rads eQ Rz Rcc TT0 adm_fix Fl Cv G1P Bq C2k C2k
 attribute [local implicit_reducible] side
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {B : Cs} {g' K cR : ℝ} {h : ℕ}
 
 theorem eQ_k1 (H : Al P B g' K cR h) (G1 : G1P P h) {s : Sys (Si (side M g.N))} (hs : SysH g.N (h + 1) g' s) {K₁ J : Fam g} {w : Wd M} {Y : s.Om → (↥J → Bool) → Yy (side M h)} (hF : IsFam g (K₁ ∪ J)) (hY : P.Adm K cR 1 h s K₁ J w Y)
@@ -2139,6 +2155,7 @@ theorem eQ_w1 (H : Al P B g' K cR h) (G1 : G1P P h) (hc : 0 < cR) {s : Sys (Si (
 end
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {B : Cs} {K cR Cc ρ cf cb Cq cq : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r} {Y : s.Om → (↥J → Bool) → Yy (side M h)} {x₁ : Si (side M (h + 1))} {lam : Si (side M h) → ℝ} {F : s.Om → FF M g.N} {S : (↥J → Bool) → Lb (side M h) → ℝ}
 
 /-- the size of the difference of the second derivatives. -/
@@ -2216,6 +2233,7 @@ theorem Dt.fmS (Z : Dt P A B K cR Cc ρ cf cb Cq cq h K₁ J w s r hr Y x₁ lam
 end
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {B : Cs} {K cR Cc ρ cf cb Cq cq : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r} {Y : s.Om → (↥J → Bool) → Yy (side M h)} {x₁ : Si (side M (h + 1))} {lam : Si (side M h) → ℝ} {F : s.Om → FF M g.N} {S : (↥J → Bool) → Lb (side M h) → ℝ}
 
 /-- the size of one cube in the sums. -/
@@ -2401,12 +2419,12 @@ section
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ}
 
 /-- the size of the comparison in units of `cR`. -/
-def Xr (B : Cs) : ℝ := B.Cc * (B.k.Cm * (9 * B.Cd))
-def Xd (B : Cs) (Cq cb : ℝ) : ℝ := Cq * (2 + 2000 * Xr B / cb) + 100 * Xr B
-def X2 (B : Cs) (Cq cb ρ : ℝ) : ℝ := 864 * ((B.CE + 10 ^ 12) * Xd B Cq cb) / ρ ^ 2
+def Xr [LamR] (B : Cs) : ℝ := B.Cc * (B.k.Cm * (9 * B.Cd))
+def Xd [LamR] (B : Cs) (Cq cb : ℝ) : ℝ := Cq * (2 + 2000 * Xr B / cb) + 100 * Xr B
+def X2 [LamR] (B : Cs) (Cq cb ρ : ℝ) : ℝ := 864 * ((B.CE + 10 ^ 12) * Xd B Cq cb) / ρ ^ 2
 
 /-- all that is asked of the constants. -/
-structure Kc (A : RBase) (B : Cs) (V : Cv) (Cq cq cf cb ρ K cR lm ε₂ η : ℝ) : Prop where
+structure Kc [LamR] (A : RBase) (B : Cs) (V : Cv) (Cq cq cf cb ρ K cR lm ε₂ η : ℝ) : Prop where
   q1 : 1 ≤ Cq
   q2 : cq ≤ B.k.c₂
   qm : CmpG A.δ A.Mc B.gM B.k Cq cq
@@ -2445,6 +2463,7 @@ structure Kc (A : RBase) (B : Cs) (V : Cv) (Cq cq cf cb ρ K cR lm ε₂ η : �
   m10 : (4 * X2 B Cq cb ρ + 14 * ShQ.C2k B) * ToP.Ssh (B.gM / 32) * η ≤ 1
   m11 : (4 * X2 B Cq cb ρ + 14 * ShQ.C2k B) * ToP.Ssh (B.gM / 32) * η ≤ ε₂ / 2
 
+variable [LamR]
 variable {P : RPar g} {A : RBase} {B : Cs} {V : Cv} {Cq cq cf cb ρ K cR lm ε₂ η : ℝ} {h : ℕ}
 
 /-- the exponentially small numbers against the factor `phi`. -/
@@ -2542,6 +2561,7 @@ theorem nm_of (Q : Kc A B V Cq cq cf cb ρ K cR lm ε₂ η) (L : Fl P B V A K c
 end
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {B : Cs} {V : Cv} {Cq cq cf cb ρ K cR lm ε₂ η : ℝ} {h : ℕ}
 
 theorem exp_two {t : ℝ} (h : t ≤ 1 / 4) : Real.exp t ≤ 2 := by
@@ -2741,6 +2761,7 @@ attribute [local implicit_reducible] side
 /-! # Part K: the end -/
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {B : Cs} {K cR Cc ρ cf cb Cq cq : ℝ} {h : ℕ} {K₁ J : Fam g} {w : Wd M} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r} {Y : s.Om → (↥J → Bool) → Yy (side M h)} {x₁ : Si (side M (h + 1))} {lam : Si (side M h) → ℝ} {F : s.Om → FF M g.N} {S : (↥J → Bool) → Lb (side M h) → ℝ}
 
 theorem YY_nn (Z : Dt P A B K cR Cc ρ cf cb Cq cq h K₁ J w s r hr Y x₁ lam F S) : 0 ≤ YY P B cR ρ cb Cq h := by
@@ -2812,7 +2833,7 @@ theorem Dt.form2 (Z : Dt P A B K cR Cc ρ cf cb Cq cq h K₁ J w s r hr Y x₁ l
 end
 
 /-- the conditions on the last small number. -/
-def cnd (A : RBase) (B : Cs) (V : Cv) (Cq cb ρ K cR lm ε₂ : ℝ) : List (ℝ × ℝ) :=
+def cnd [LamR] (A : RBase) (B : Cs) (V : Cv) (Cq cb ρ K cR lm ε₂ : ℝ) : List (ℝ × ℝ) :=
   [(1, cb), (1000, 1), (12 * K ^ 2, ρ), (7776 * K ^ 2 / ρ, 1), (7776 * K ^ 2 / ρ, lm), (Cq * A.CW * (2 + 2000 * Xr B / cb), 1 / 10), ((B.CE + 10 ^ 12) * Xd B Cq cb, 1 / 10), (2700 * VeP.C2k A * (9 / 8 * K ^ 2) / cR, lm),
     (9 / 4 * K ^ 2 * (ShQ.C1k B * ToP.Ssh (B.gM / 8) * (2 * V.CD + 4)) + 1, 1 / 10 * lm), ((4 * X2 B Cq cb ρ + 14 * ShQ.C2k B) * ToP.Ssh (B.gM / 32) + 1, 1), ((4 * X2 B Cq cb ρ + 14 * ShQ.C2k B) * ToP.Ssh (B.gM / 32) + 1, ε₂ / 2)]
 
@@ -2823,7 +2844,7 @@ end NcP
 open NcP in
 set_option maxHeartbeats 1600000 in
 /-- **near `x₁` the form and the rest of the step with regions agree with those of the hole-free side.** -/
-theorem nearCmp : NearCmp := by
+theorem nearCmp [LamR] : NearCmp := by
   intro δ Mc gM k h1 h2 h3 h4 h5 h6 h7
   obtain ⟨B, V, m, τ₁, ρv, eB1, eB2, C⟩ := ShQ.cls δ Mc gM k h1 h2 h3 h4 h5 h6 h7
   obtain ⟨Cq, cq, hq1, hq0, hq2, hqm⟩ := cmpG h1 h2 h3 h4 h5
@@ -2949,7 +2970,7 @@ end PaperLean
 namespace PaperLean
 
 /-- **L8 from the hole-free side alone.** -/
-theorem densReg_hol (hHo : HolSide) : DensReg := densReg_two formFl shiftBd gradBd hHo nearCmp
+theorem densReg_hol [LamR] (hHo : HolSide) : DensReg := densReg_two formFl shiftBd gradBd hHo nearCmp
 
 end PaperLean
 

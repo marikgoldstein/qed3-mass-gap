@@ -26,7 +26,7 @@ open NewLeanP5 ShipGas
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {n sR : ℕ} {hB : GeomB g sR}
 
 /-- what is used of the functions with regions: they are measurable. -/
-structure Ms (P : RPar g) : Prop where
+structure Ms [LamR] (P : RPar g) : Prop where
   mS : ∀ (σ : Fam g) q, Measurable fun z : Yy (side M 0) × Wd M => (P.Fh 0).mS σ z.1 z.2 q
   WS : ∀ (σ : Fam g) q, Measurable fun z : Yy (side M 0) × Wd M => (P.Fh 0).WS σ z.1 z.2 q
   tS : ∀ (σ : Fam g) i q, Measurable fun z : Yy (side M 0) × Wd M => (P.Fh 0).tS σ z.1 z.2 i q
@@ -50,7 +50,7 @@ theorem labF_cg {w w' : ∀ c, (P.cmp n sR hB).Om c} {x x' : A0Var M → ℝ} (h
 theorem cfgF_cg {w w' : ∀ c, (P.cmp n sR hB).Om c} {x x' : A0Var M → ℝ} (h : ∀ c ∈ σ, w c = w' c) (hx : ∀ u, u ∉ (P.cmp n sR hB).HH σ → x u = x' u) : cfgF P n σ x w = cfgF P n σ x' w' := by
   exact congrArg (fun z : A0Var M → ℝ => (conf (P.p.eh 0) P.rho z : Yy (side M 0))) (labF_cg σ h hx)
 
-theorem VaF_cg (q : Cube M) {w w' : ∀ c, (P.cmp n sR hB).Om c} {x x' : A0Var M → ℝ} (h : ∀ c ∈ σ, w c = w' c) (hx : ∀ u, u ∉ (P.cmp n sR hB).HH σ → x u = x' u) : VaF P n q σ x w = VaF P n q σ x' w' := by
+theorem VaF_cg [LamR] (q : Cube M) {w w' : ∀ c, (P.cmp n sR hB).Om c} {x x' : A0Var M → ℝ} (h : ∀ c ∈ σ, w c = w' c) (hx : ∀ u, u ∉ (P.cmp n sR hB).HH σ → x u = x' u) : VaF P n q σ x w = VaF P n q σ x' w' := by
   unfold VaF
   rw [cfgF_cg σ h hx, heldF_cg σ h]
   have e1 : (fun u => if u ∈ (P.cmp n sR hB).HH σ then 0 else x u) = fun u => if u ∈ (P.cmp n sR hB).HH σ then 0 else x' u := by
@@ -66,14 +66,14 @@ theorem VaF_cg (q : Cube M) {w w' : ∀ c, (P.cmp n sR hB).Om c} {x x' : A0Var M
     obtain ⟨c, hc, h1⟩ := (IsP.mem_HH _).1 hu
     exact Finset.mem_biUnion.2 ⟨c, hc, h1⟩
 
-theorem VbF_cg (c : (P.cmp n sR hB).C) (q : Cube M) {w w' : ∀ c, (P.cmp n sR hB).Om c} {x x' : A0Var M → ℝ} (h : ∀ c ∈ σ, w c = w' c) (hx : ∀ u, u ∉ (P.cmp n sR hB).HH σ → x u = x' u) : VbF P n c q σ x w = VbF P n c q σ x' w' := by
+theorem VbF_cg [LamR] (c : (P.cmp n sR hB).C) (q : Cube M) {w w' : ∀ c, (P.cmp n sR hB).Om c} {x x' : A0Var M → ℝ} (h : ∀ c ∈ σ, w c = w' c) (hx : ∀ u, u ∉ (P.cmp n sR hB).HH σ → x u = x' u) : VbF P n c q σ x w = VbF P n c q σ x' w' := by
   unfold VbF
   rw [cfgF_cg σ h hx, heldF_cg σ h]
 
-theorem ms_pair : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => ((cfgF P n σ p.1 p.2, heldF P n σ p.2) : Yy (side M 0) × Wd M) :=
+theorem ms_pair [LamR] : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => ((cfgF P n σ p.1 p.2, heldF P n σ p.2) : Yy (side M 0) × Wd M) :=
   (KeP.ms_cfgF σ).prodMk ((KeP.ms_heldF σ).comp measurable_snd)
 
-theorem VaF_ms (H : Ms P) (q : Cube M) : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => VaF P n q σ p.1 p.2 := by
+theorem VaF_ms [LamR] (H : Ms P) (q : Cube M) : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => VaF P n q σ p.1 p.2 := by
   unfold VaF
   refine (Measurable.sub ?_ ?_).sub ?_
   · split_ifs
@@ -89,7 +89,7 @@ theorem VaF_ms (H : Ms P) (q : Cube M) : Measurable fun p : (A0Var M → ℝ) ×
     · exact measurable_const
     · exact Real.measurable_log.comp (measurable_const.add (((measurable_pi_apply (Sum.inl q)).comp measurable_fst).div_const _))
 
-theorem VbF_ms (H : Ms P) (c : (P.cmp n sR hB).C) (q : Cube M) : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => VbF P n c q σ p.1 p.2 := by
+theorem VbF_ms [LamR] (H : Ms P) (c : (P.cmp n sR hB).C) (q : Cube M) : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => VbF P n c q σ p.1 p.2 := by
   unfold VbF
   split_ifs
   · exact Finset.measurable_sum _ fun i _ => Finset.measurable_sum _ fun q₁ _ => LaP.ms_comp (H.tS (famS P n σ) i q₁) (ms_pair σ) fun p => rfl
@@ -98,7 +98,7 @@ theorem VbF_ms (H : Ms P) (c : (P.cmp n sR hB).C) (q : Cube M) : Measurable fun 
 variable (P n)
 
 /-- **the local terms of the model.** -/
-def locM (H : Ms P) (γ K Ck : ℝ) (hC : 0 ≤ Ck) : Local (P.cmp n sR hB) where
+def locM [LamR] (H : Ms P) (γ K Ck : ℝ) (hC : 0 ≤ Ck) : Local (P.cmp n sR hB) where
   Rm := fun c => c.1.RN g.N g.bx g.ρf
   Rm_sub := fun c => SbP.RN_WW c.1
   H_eq := fun c => rfl
@@ -145,12 +145,12 @@ theorem ms_zcl (c : (P.cmp n sR hB).C) (u : A0Var M) : Measurable fun p : (A0Var
   · exact measurable_const
 
 /-- the region factor as a function of the labels that it reads. -/
-def PhZ (P : RPar g) (K Pw : ℝ) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) (c : Str g.p) (w : HV n c) (z : A0Var M → ℝ) : ℂ :=
+def PhZ [LamR] (P : RPar g) (K Pw : ℝ) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) (c : Str g.p) (w : HV n c) (z : A0Var M → ℝ) : ℂ :=
   P.Rgc n c (conf (P.p.eh 0) P.rho z) w K X *
     (((∏ u ∈ c.fl, (1 - chU Pw z u)) * (∏ u ∈ lab (c.WW g) \ c.fl, chU Pw z u) * (∏ q ∈ c.RN g.N g.bx g.ρf, (1 + z (Sum.inl q) / P.rho)) *
       (∏ h ∈ range g.N, ∏ q ∈ RR (g := g) {c} h, (P.Ch h q)⁻¹) * ∏ q ∈ RR (g := g) {c} 0, Real.exp (P.v0 q) : ℝ) : ℂ)
 
-theorem PhiF_z (K Pw : ℝ) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) (c : (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : (P.cmp n sR hB).Om c) : PhiF P n K Pw X c x w = PhZ P K Pw X c.1 w.1 (IsP.zcl c x w) := rfl
+theorem PhiF_z [LamR] (K Pw : ℝ) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) (c : (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : (P.cmp n sR hB).Om c) : PhiF P n K Pw X c x w = PhZ P K Pw X c.1 w.1 (IsP.zcl c x w) := rfl
 
 theorem zcl_cg (c : (P.cmp n sR hB).C) (w : (P.cmp n sR hB).Om c) {x x' : A0Var M → ℝ} (h : ∀ u ∈ lab ((P.cmp n sR hB).W c) \ (P.cmp n sR hB).H c, x u = x' u) : IsP.zcl c x w = IsP.zcl c x' w := by
   funext u
@@ -160,7 +160,7 @@ theorem zcl_cg (c : (P.cmp n sR hB).C) (w : (P.cmp n sR hB).Om c) {x x' : A0Var 
   · exact h u (Finset.mem_sdiff.2 ⟨h2, h1⟩)
   · rfl
 
-theorem Phi_ms {K Pw : ℝ} {X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ} (c : (P.cmp n sR hB).C) (H : Measurable fun z : Yy (side M 0) × HV n c.1 => P.Rgc n c.1 z.1 z.2 K X) :
+theorem Phi_ms [LamR] {K Pw : ℝ} {X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ} (c : (P.cmp n sR hB).C) (H : Measurable fun z : Yy (side M 0) × HV n c.1 => P.Rgc n c.1 z.1 z.2 K X) :
     Measurable fun p : (A0Var M → ℝ) × (P.cmp n sR hB).Om c => PhiF P n K Pw X c p.1 p.2 := by
   have hz : Measurable fun p : (A0Var M → ℝ) × (P.cmp n sR hB).Om c => IsP.zcl c p.1 p.2 := measurable_pi_iff.2 fun u => ms_zcl c u
   have hy : Measurable fun p : (A0Var M → ℝ) × (P.cmp n sR hB).Om c => (conf (P.p.eh 0) P.rho (IsP.zcl c p.1 p.2) : Yy (side M 0)) := (UnP.meas_conf (P.p.eh 0) P.rho).comp hz
@@ -178,7 +178,7 @@ theorem Phi_ms {K Pw : ℝ} {X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ} 
   · exact Finset.measurable_prod _ fun q _ => measurable_const.add ((ms_zcl c (Sum.inl q)).div_const _)
 
 /-- where the region factor does not vanish the retained labels are at most `Pw`. -/
-theorem Phi_win {K Pw : ℝ} {X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ} (c : (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : (P.cmp n sR hB).Om c) (h : PhiF P n K Pw X c x w ≠ 0) :
+theorem Phi_win [LamR] {K Pw : ℝ} {X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ} (c : (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : (P.cmp n sR hB).Om c) (h : PhiF P n K Pw X c x w ≠ 0) :
     ∀ u ∈ lab ((P.cmp n sR hB).W c) \ (P.cmp n sR hB).H c, |x u| ≤ Pw := by
   intro u hu
   obtain ⟨h1, h2⟩ := Finset.mem_sdiff.1 hu
@@ -201,7 +201,7 @@ theorem Phi_win {K Pw : ℝ} {X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ}
   rwa [e] at h7
 
 /-- **the exponent of the model.** -/
-def expM (K Pw κ' : ℝ) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) (L : Local (P.cmp n sR hB)) (H : ∀ c : (P.cmp n sR hB).C, Measurable fun z : Yy (side M 0) × HV n c.1 => P.Rgc n c.1 z.1 z.2 K X) : Expo (P.cmp n sR hB) where
+def expM [LamR] (K Pw κ' : ℝ) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) (L : Local (P.cmp n sR hB)) (H : ∀ c : (P.cmp n sR hB).C, Measurable fun z : Yy (side M 0) × HV n c.1 => P.Rgc n c.1 z.1 z.2 K X) : Expo (P.cmp n sR hB) where
   Hs := P.HsF
   q0 := P.q0F
   P := Pw
@@ -231,14 +231,14 @@ def expM (K Pw κ' : ℝ) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ) (L
     · exact measurable_const
   Phi_win := fun c x w h => Phi_win c x w h
 
-theorem locM_tot (H : Ms P) (γ K Ck : ℝ) (hC : 0 ≤ Ck) (σ : Finset (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) :
+theorem locM_tot [LamR] (H : Ms P) (γ K Ck : ℝ) (hC : 0 ≤ Ck) (σ : Finset (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) :
     (locM P n H γ K Ck hC : Local (P.cmp n sR hB)).tot σ x w = ∑ q, VaF P n q σ x w + ∑ c, ∑ q, VbF P n c q σ x w := by
   unfold Local.tot
   rw [← Fintype.sum_prod_type']
   exact Fintype.sum_sum_type _
 
 /-- a claim that follows from a lemma of the form `RLem` for constants `Ct ≥ 1`. -/
-theorem tpre_of {C₀ : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} {C : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h : RLem C₀)
+theorem tpre_of [LamR] {C₀ : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} {C : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h : RLem C₀)
     (H : ∀ (A : RBase) (K cR Ct a b : ℝ) (M κ : ℕ) [NeZero M] (g : Geom M κ) (P : RPar g), 1 ≤ Ct → C₀ A K cR P → C A K cR Ct a b P) : TPre C := by
   intro δ Mc gM k hδ hMc hgM hgM1 hF1 hF3 hHol
   obtain ⟨cH, CH, ν₀, -, -, -, -, γ₁, hγ₁, G1⟩ := h δ Mc gM k hδ hMc hgM hgM1 hF1 hF3 hHol
@@ -253,7 +253,7 @@ theorem tpre_of {C₀ : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] 
 end ExF
 
 /-- **T6.** -/
-theorem expEx : ExpEx := by
+theorem expEx [LamR] : ExpEx := by
   refine ExF.tpre_of (RLem.and regLaw heldRd) fun A K cR Ct a b M κ _ g P hCt h => ?_
   obtain ⟨h1, h2⟩ := h
   intro n hN sR hB X hX κ'

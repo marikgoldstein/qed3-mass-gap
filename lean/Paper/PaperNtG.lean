@@ -25,20 +25,20 @@ section Mod
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) (n : ℕ)
 
 /-- the measure of the model for the parameters `P`. -/
-abbrev mdP : Measure (Yy (side M (n + 1)) × Cl (side M (n + 1))) := mdl (side M (n + 1)) P.p.e₀ (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2)
+abbrev mdP [LamR] : Measure (Yy (side M (n + 1)) × Cl (side M (n + 1))) := mdl (side M (n + 1)) P.p.e₀ (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2)
 
 /-- B1 for one set of parameters. -/
-def IntUAt {sR : ℕ} {hB : GeomB g sR} (E : Expo (P.cmp n sR hB)) : Prop :=
+def IntUAt [LamR] {sR : ℕ} {hB : GeomB g sR} (E : Expo (P.cmp n sR hB)) : Prop :=
   ∀ U : (Bo (side M 0) → Circle) → ℝ, Measurable U → (∃ C, ∀ v, |U v| ≤ C) → (∀ (lam : Si (side M 0) → Circle) v, U (guC lam v) = U v) →
     ((∫ q, U (avN (n + 1) q.1.2) ∂(mdP P n) : ℝ) : ℂ) =
       ∑ σ ∈ (P.cmp n sR hB).fam ∅, ∫ p, E.dnn σ p * (U (cfgF P n σ (PRF1P.ext (univ \ (P.cmp n sR hB).HH σ) p.1) ((P.cmp n sR hB).extw σ p.2)).2 : ℂ)
 
 variable {P n}
 
-theorem fin_mdP (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀) : IsFiniteMeasure (mdP P n) := NtU.fin_mdl (n := side M (n + 1)) (SuP.cfP P he hx) rfl
+theorem fin_mdP [LamR] (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀) : IsFiniteMeasure (mdP P n) := NtU.fin_mdl (n := side M (n + 1)) (SuP.cfP P he hx) rfl
 
 /-- **the tilt for the model.** -/
-theorem tilt_mdl {sR : ℕ} {hB : GeomB g sR} {E : Expo (P.cmp n sR hB)} (hHs : E.Hs = P.HsF) (hPE : E.P = P.Pw) (hconv : E.Conv) {κ₀ Ct : ℝ} (hT : TiltAt E κ₀) (hI : IntUAt P n E) (hrow : ∀ u, ∑ v, |P.HsF u v| ≤ Ct)
+theorem tilt_mdl [LamR] {sR : ℕ} {hB : GeomB g sR} {E : Expo (P.cmp n sR hB)} (hHs : E.Hs = P.HsF) (hPE : E.P = P.Pw) (hconv : E.Conv) {κ₀ Ct : ℝ} (hT : TiltAt E κ₀) (hI : IntUAt P n E) (hrow : ∀ u, ∑ v, |P.HsF u v| ≤ Ct)
     (he : 0 < P.p.eh 0) (hPw0 : 0 ≤ P.Pw) (hPw : P.p.eh 0 * (2 * P.Pw) ≤ 1) (hM : Even M) (hM2 : 2 ≤ M) {r s β : ℝ} (hr : r ≤ 1) (hs : 0 < s) (hrs : 2 * r ≤ P.p.eh 0 * s) (hβ : 0 ≤ β) (hβl : β ≤ Real.exp (κ₀ / 2) - 1) :
     ∫ q, Uz (M := M) r β (avN (n + 1) q.1.2) ∂(mdP P n) ≤ (1 + 16 * β * s * (1 + P.Pw * Ct)) ^ (Zev M).card * Real.exp (κ₀ / 500000 * (M : ℝ) ^ 3) * (mdP P n).real Set.univ := by
   have h1 := hI (Uz (M := M) r β) (ms_Uz r β) ⟨(1 + β) ^ (Zev M).card, fun v => (abs_of_nonneg (Uz_bd (M := M) hβ v).1).le.trans (Uz_bd (M := M) hβ v).2⟩ (Uz_gu r β)
@@ -97,7 +97,7 @@ theorem jensen {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsFiniteMeasu
   exact integral_mono (((integrable_const _).add (hfi.sub (integrable_const _))).const_mul _) hei h1
 
 /-- **some plaquette has a small angle with probability at most 1/8.** -/
-theorem mean_low (he₀ : 0 < P.p.e₀) (hx₀ : 0 < P.p.x₀) (hm : 0 < (mdP P n).real Set.univ) (hM : Even M) (hM2 : 2 ≤ M) {r κ₀ Q : ℝ} (hκ : 0 < κ₀) (hQ1 : 1 ≤ Q) (hQ : Q - 1 ≤ κ₀ / 32)
+theorem mean_low [LamR] (he₀ : 0 < P.p.e₀) (hx₀ : 0 < P.p.x₀) (hm : 0 < (mdP P n).real Set.univ) (hM : Even M) (hM2 : 2 ≤ M) {r κ₀ Q : ℝ} (hκ : 0 < κ₀) (hQ1 : 1 ≤ Q) (hQ : Q - 1 ≤ κ₀ / 32)
     (h : ∫ q, Uz (M := M) r (Real.exp (κ₀ / 2) - 1) (avN (n + 1) q.1.2) ∂(mdP P n) ≤ Q ^ (Zev M).card * Real.exp (κ₀ / 500000 * (M : ℝ) ^ 3) * (mdP P n).real Set.univ) :
     ∃ z ∈ Zev M, (mdP P n).real {q | pzz (M := M) r z (avN (n + 1) q.1.2)} ≤ 1 / 8 * (mdP P n).real Set.univ := by
   haveI := fin_mdP (n := n) he₀ hx₀
@@ -162,7 +162,7 @@ section Sec
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {n : ℕ}
 
 /-- **the second moment of the averaged curvature**, from a plaquette whose averaged links have a small angle with small probability. -/
-theorem sec_low (hMM : MdlMean) (hAS : AvgShift) (hAF : AvgForm) (he₀ : 0 < P.p.e₀) (hx₀ : 0 < P.p.x₀) (hM : Even M) (hM3 : 3 ≤ M) {r s : ℝ} (hs : 0 < s) (hrs : 2 * r = P.p.eh 0 * s) (hNn : g.N = n + 1) (z : Si (side M 0))
+theorem sec_low [LamR] (hMM : MdlMean) (hAS : AvgShift) (hAF : AvgForm) (he₀ : 0 < P.p.e₀) (hx₀ : 0 < P.p.x₀) (hM : Even M) (hM3 : 3 ≤ M) {r s : ℝ} (hs : 0 < s) (hrs : 2 * r = P.p.eh 0 * s) (hNn : g.N = n + 1) (z : Si (side M 0))
     (h1 : (mdP P n).real {q | pzz (M := M) r z (avN (n + 1) q.1.2)} ≤ 1 / 8 * (mdP P n).real Set.univ)
     (h2 : (mdP P n).real {q | Complex.arg (plaqU (cl (avN (n + 1) q.1.2)) (z, HiggsIF.d01)) ≠ P.p.e₀ * qavN (n + 1) (curvC P.p.e₀ q.1.2 q.2.1) (z, HiggsIF.d01)} ≤ 1 / 8 * (mdP P n).real Set.univ) :
     3 / 16 * s ^ 2 ≤ HiggsIF.torusExp (ZMod (side M (n + 1))) (SuP.cfP P he₀ hx₀) fun ω => (∑ p, wXP (n + 1) p * ω.1 p) ^ 2 := by

@@ -28,6 +28,7 @@ noncomputable section
 
 open NewLeanP5 (cd dT)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ}
 
 /-- fixing the parameters of a second system keeps admissible families. -/
@@ -114,6 +115,7 @@ noncomputable section
 open NewLeanP5 (cd dT)
 open VeP (ShP RegP)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ}
 
 /-- what is used of the parameters in the tower. -/
@@ -254,6 +256,7 @@ noncomputable section
 open NewLeanP5 (cd dT)
 open VeP (ShP RegP)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ}
 
 /-- the numbers of the first part. -/
@@ -392,6 +395,7 @@ noncomputable section
 open NewLeanP5 (cd dT)
 open VeP (ShP RegP)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ}
 
 theorem nt_of (hγ : 0 < A.γ) (hK : 100 ≤ K) (hcR : 0 < cR) {η : ℝ} (hη : 0 < η) (hη1 : η ≤ 1 / 4) (hη2 : 2 * K * η ≤ 1) (hP : P.Good A K cR η) (hN : 0 < g.N) (hSt : St P A K cR) (hB : C1P.Bas A K cR P) : Nn P A K cR ∧ Tw P A K cR := by
@@ -608,6 +612,7 @@ open ShQ (Ba)
 open AdS (Rf DatP ang)
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC} {gM : ℝ} {j : ℕ}
 
 /-- two references with the same gauge function: where the configurations agree the data agree. -/
@@ -719,6 +724,7 @@ open NewLeanP5 (cd dT)
 open ShQ (Ba)
 open AdS (Rf DatP ang)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC} {gM : ℝ} {j : ℕ}
 variable {ι : Type} [Fintype ι] {s : Sys (Si (side M g.N))} {w w' : Wts (Si (side M g.N)) ι} {W : Si (side M g.N) → ℝ} {hW : ∀ x, 1 ≤ W x}
 
@@ -859,6 +865,7 @@ open NewLeanP5 (cd dT)
 open ShQ (Ba)
 open AdS (Rf DatP ang)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR Cd : ℝ}
 
 /-- the numbers of the first part of (C3). -/
@@ -959,6 +966,7 @@ open NewLeanP5 (cd dT)
 open ShQ (Ba)
 open AdS (Rf DatP ang)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR Cd : ℝ}
 
 /-- the system with the additional switch at a later height. -/
@@ -1076,6 +1084,7 @@ open NewLeanP5 (cd dT)
 open ShQ (Ba)
 open AdS (Rf DatP ang)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR Cd : ℝ}
 
 theorem LL_add (hP : P.Good A K cR 1) {h : ℕ} : ∀ m, h + m ≤ g.N → P.LL (h + m) ≤ P.LL h + m := fun m => by
@@ -1156,7 +1165,7 @@ end
 end C3P
 
 /-- **L11.** The terms that were taken out in finer steps depend very little on the labels that are introduced at the height `h`, and by terms of their own size on the regions. -/
-theorem stepC3 : StepC3 := by
+theorem stepC3 [LamR] : StepC3 := by
   refine TyR.rlem_use (VeP.rlem_and C3P.st_all C1P.bas) fun A hA hδ hMc => ?_
   obtain ⟨Cd, hCd, hd⟩ := CoP.dat_bd hδ hMc hA.gM_pos hA.gM_le A.k
   have hγ := hA.γ_pos

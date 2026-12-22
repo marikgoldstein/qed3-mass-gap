@@ -59,8 +59,8 @@ section Fam
 variable {P : RPar g} {n sR : ℕ} {hB : GeomB g sR} {σ : Finset (P.cmp n sR hB).C} (hσ : (P.cmp n sR hB).Sep σ)
 
 include hσ in
-theorem fam_bd {K₁ ε C E : ℝ} (hC : 0 ≤ C) (hL : ∀ h, h ≤ g.N → 0 ≤ P.LL h) (hpay : ∀ d, Real.exp (-gain P d + C * cst P d) ≤ bfc g E d * aP P K₁ ε d) :
-    Real.exp (-(∑ h ∈ range g.N, 15 / 56000 * P.pk (h + 1) ^ 2 * nor P n σ h) - P.p.xh 0 ^ 2 / 600 * P.Pw ^ 2 * (flF P n σ).card + C * costF P n σ) ≤
+theorem fam_bd [LamR] {K₁ ε C E : ℝ} (hC : 0 ≤ C) (hL : ∀ h, h ≤ g.N → 0 ≤ P.LL h) (hpay : ∀ d, Real.exp (-gain P d + C * cst P d) ≤ bfc g E d * aP P K₁ ε d) :
+    Real.exp (-(∑ h ∈ range g.N, lamLo * (15 / 56000) * P.pk (h + 1) ^ 2 * nor P n σ h) - lamLo * P.p.xh 0 ^ 2 / 600 * P.Pw ^ 2 * (flF P n σ).card + C * costF P n σ) ≤
       ∏ c ∈ σ, ((∏ _i ∈ c.1.mks, E) * ∏ d ∈ datS g c.1, aP P K₁ ε d) := by
   have h1 := gain_le (P := P) (n := n) (hB := hB) hσ
   have h2 := mul_le_mul_of_nonneg_left (cost_le (P := P) (n := n) (hB := hB) hσ hL) hC
@@ -93,7 +93,7 @@ end PrP
 
 open NewLeanP5 ShipGas PrP DaP in
 /-- **T13, T14.** the prices of the components. -/
-theorem priceC : PriceC := by
+theorem priceC [LamR] : PriceC := by
   intro δ Mc gM k _ _ _ _ _ _ _
   refine ⟨1, one_pos, fun A _ _ _ _ _ _ => ⟨100, by norm_num, fun K hK => ⟨1, one_pos, fun cR _ _ => ⟨1, one_pos, fun δ₀ hd _ => ⟨2, by norm_num, fun Ct hCt a b ha hb => ?_⟩⟩⟩⟩⟩
   have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
@@ -102,13 +102,13 @@ theorem priceC : PriceC := by
   set ε : ℝ := min (b / 2) 1 with hε'
   have hε : 0 < ε := lt_min (by linarith) one_pos
   obtain ⟨l3, hl3⟩ := pow_exp (Ct ^ 12 * (10 * (258 * K) ^ 3 * (3 * 39916800)) + (K₁ + 1) * (836 * K) ^ 3 * (8 * K) + 4 * (12 * K) ^ 3 / ε) 11
-  refine ⟨max (max (max (Ct ^ 12 * (258 * (258 * K) ^ 3) / (15 / 112000)) (Ct ^ 12 * (5 * (516 * K) ^ 3) / (δ₀ ^ 2 / 1200))) l3) (max ((12 + CP K ε + CW K K₁) / (15 / 112000)) ((CL K ε + 16 * CW K K₁) / (δ₀ ^ 2 / 1200))),
+  refine ⟨max (max (max (Ct ^ 12 * (258 * (258 * K) ^ 3) / (lamLo * (15 / 112000))) (Ct ^ 12 * (5 * (516 * K) ^ 3) / (lamLo * δ₀ ^ 2 / 1200))) l3) (max ((12 + CP K ε + CW K K₁) / (lamLo * (15 / 112000))) ((CL K ε + 16 * CW K K₁) / (lamLo * δ₀ ^ 2 / 1200))),
     fun M κ _ g P hP hx hl n hn hB E cX v hv hmass => ?_⟩
-  have m1 : Ct ^ 12 * (258 * (258 * K) ^ 3) / (15 / 112000) ≤ P.LL 0 := ((le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _))).trans hl
-  have m2 : Ct ^ 12 * (5 * (516 * K) ^ 3) / (δ₀ ^ 2 / 1200) ≤ P.LL 0 := ((le_max_right _ _).trans ((le_max_left _ _).trans (le_max_left _ _))).trans hl
+  have m1 : Ct ^ 12 * (258 * (258 * K) ^ 3) / (lamLo * (15 / 112000)) ≤ P.LL 0 := ((le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _))).trans hl
+  have m2 : Ct ^ 12 * (5 * (516 * K) ^ 3) / (lamLo * δ₀ ^ 2 / 1200) ≤ P.LL 0 := ((le_max_right _ _).trans ((le_max_left _ _).trans (le_max_left _ _))).trans hl
   have m3 := hl3 (P.LL 0) (((le_max_right _ _).trans (le_max_left _ _)).trans hl)
-  have m4 : (12 + CP K ε + CW K K₁) / (15 / 112000) ≤ P.LL 0 := ((le_max_left _ _).trans (le_max_right _ _)).trans hl
-  have m5 : (CL K ε + 16 * CW K K₁) / (δ₀ ^ 2 / 1200) ≤ P.LL 0 := ((le_max_right _ _).trans (le_max_right _ _)).trans hl
+  have m4 : (12 + CP K ε + CW K K₁) / (lamLo * (15 / 112000)) ≤ P.LL 0 := ((le_max_left _ _).trans (le_max_right _ _)).trans hl
+  have m5 : (CL K ε + 16 * CW K K₁) / (lamLo * δ₀ ^ 2 / 1200) ≤ P.LL 0 := ((le_max_right _ _).trans (le_max_right _ _)).trans hl
   have H : Nm P K := nm_ok hP one_pos le_rfl hK (by omega)
   have hv1 : 1 ≤ v := (card_pos.2 ((g.bx_ne 0).image _)).trans_le (hv 0)
   have hCt0 : 0 ≤ Ct := by linarith

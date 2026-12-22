@@ -22,7 +22,7 @@ section Pt
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {K : ℝ} {n sR : ℕ} {hB : GeomB g sR} {σ : Finset (P.cmp n sR hB).C} {X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ}
 
 /-- the conditioned form in the three parts; the retained labels. -/
-def Q3 (P : RPar g) (n sR : ℕ) (hB : GeomB g sR) (σ : Finset (P.cmp n sR hB).C) : Matrix (V1 σ ⊕ V2 σ ⊕ V3 σ) (V1 σ ⊕ V2 σ ⊕ V3 σ) ℝ := (Qw P.HsF (Lw σ)).submatrix (rr σ) (rr σ)
+def Q3 [LamR] (P : RPar g) (n sR : ℕ) (hB : GeomB g sR) (σ : Finset (P.cmp n sR hB).C) : Matrix (V1 σ ⊕ V2 σ ⊕ V3 σ) (V1 σ ⊕ V2 σ ⊕ V3 σ) ℝ := (Qw P.HsF (Lw σ)).submatrix (rr σ) (rr σ)
 def O3 (σ : Finset (P.cmp n sR hB).C) : Finset (V1 σ ⊕ V2 σ ⊕ V3 σ) := univ.filter fun a => (rr σ a).1 ∉ (P.cmp n sR hB).HH σ
 
 theorem mem_O3 (a : V1 σ ⊕ V2 σ ⊕ V3 σ) : a ∈ O3 σ ↔ (rr σ a).1 ∉ (P.cmp n sR hB).HH σ := ScP.mem_flt.trans (and_iff_right (mem_univ _))
@@ -34,7 +34,7 @@ theorem cut_x (q : V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) (a : V1 σ ⊕ V2 σ ⊕ V
   · rw [if_pos h, xq_in q (mem_sdiff.2 ⟨(rr σ a).2, (mem_O3 a).1 h⟩), Yq_rr]
   · rw [if_neg h, xq_out q fun h' => h ((mem_O3 a).2 (mem_sdiff.1 h').2)]
 
-theorem quad_x (q : V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) : cutO (O3 σ) q ⬝ᵥ (Q3 P n sR hB σ *ᵥ cutO (O3 σ) q) = (fun u : ↥(Lw σ) => xq q u.1) ⬝ᵥ (Qw P.HsF (Lw σ) *ᵥ fun u : ↥(Lw σ) => xq q u.1) := by
+theorem quad_x [LamR] (q : V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) : cutO (O3 σ) q ⬝ᵥ (Q3 P n sR hB σ *ᵥ cutO (O3 σ) q) = (fun u : ↥(Lw σ) => xq q u.1) ⬝ᵥ (Qw P.HsF (Lw σ) *ᵥ fun u : ↥(Lw σ) => xq q u.1) := by
   have h1 : cutO (O3 σ) q = fun a => xq q (rr σ a).1 := funext (cut_x q)
   rw [h1]
   unfold dotProduct mulVec dotProduct Q3
@@ -52,18 +52,18 @@ theorem sum_V1 (q : V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) : ∑ a : V1 σ, q (Sum.i
 
 theorem card_V : Fintype.card (V1 σ ⊕ V2 σ ⊕ V3 σ) = Fintype.card ↥(Lw σ) := Fintype.card_congr (rr σ)
 
-theorem det_Q3 : (Q3 P n sR hB σ).det = (Qw P.HsF (Lw σ)).det := by unfold Q3; rw [det_submatrix_equiv_self]
+theorem det_Q3 [LamR] : (Q3 P n sR hB σ).det = (Qw P.HsF (Lw σ)).det := by unfold Q3; rw [det_submatrix_equiv_self]
 
 /-- the factor in front of what is kept. -/
-def coe3 (P : RPar g) (n sR : ℕ) (hB : GeomB g sR) (σ : Finset (P.cmp n sR hB).C) (lam : ℝ) (q : V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) : ℝ :=
+def coe3 [LamR] (P : RPar g) (n sR : ℕ) (hB : GeomB g sR) (σ : Finset (P.cmp n sR hB).C) (lam : ℝ) (q : V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) : ℝ :=
   (2 * Real.pi * lam) ^ (-(Fintype.card (V1 σ ⊕ V2 σ ⊕ V3 σ) : ℝ) / 2) * (Q3 P n sR hB σ).det ^ ((1 : ℝ) / 2) *
-    Real.exp ((1 - 1 / lam) / 2 * (cutO (O3 σ) q ⬝ᵥ (Q3 P n sR hB σ *ᵥ cutO (O3 σ) q)) - P.p.xh 0 ^ 2 / 300 / 2 * ∑ a : V1 σ, q (Sum.inl a) ^ 2)
+    Real.exp ((1 - 1 / lam) / 2 * (cutO (O3 σ) q ⬝ᵥ (Q3 P n sR hB σ *ᵥ cutO (O3 σ) q)) - lamLo * P.p.xh 0 ^ 2 / 300 / 2 * ∑ a : V1 σ, q (Sum.inl a) ^ 2)
 
 /-- the exponent that does not depend on the labels. -/
-def G00 (P : RPar g) (n sR : ℕ) (hB : GeomB g sR) (σ : Finset (P.cmp n sR hB).C) : ℝ := ∑ h ∈ range g.N, 15 / 56000 * P.pk (h + 1) ^ 2 * nor P n σ h + P.p.xh 0 ^ 2 / 600 * (P.Pw ^ 2 * (flF P n σ).card)
+def G00 [LamR] (P : RPar g) (n sR : ℕ) (hB : GeomB g sR) (σ : Finset (P.cmp n sR hB).C) : ℝ := ∑ h ∈ range g.N, lamLo * (15 / 56000) * P.pk (h + 1) ^ 2 * nor P n σ h + lamLo * P.p.xh 0 ^ 2 / 600 * (P.Pw ^ 2 * (flF P n σ).card)
 
 /-- **the integrand at one point**: where the removed labels lie in their ranges. -/
-theorem one_pt (hσ : (P.cmp n sR hB).Sep σ) {κ' Ck γ CX B0 : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ck X L E) (hs : P.HsF.PosDef) (hx0 : 0 < P.p.xh 0) (he : 0 < P.p.eh 0) (hsq : Real.sqrt (P.p.eh 0) ≤ P.p.xh 0)
+theorem one_pt [LamR] (hσ : (P.cmp n sR hB).Sep σ) {κ' Ck γ CX B0 : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ck X L E) (hs : P.HsF.PosDef) (hx0 : 0 < P.p.xh 0) (he : 0 < P.p.eh 0) (hsq : Real.sqrt (P.p.eh 0) ≤ P.p.xh 0)
     (hPB : P.Pw ≤ Real.pi / P.p.eh 0) (hnum : 2 * K * P.pk 1 * P.p.eh 0 ≤ Real.pi * P.p.xh 0) (hCX : 0 ≤ CX) {lam : ℝ} (hl : 1 ≤ lam)
     (hpt : ∀ (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c), (∀ u, u ∉ lab ((P.cmp n sR hB).WW σ) ∨ u ∈ (P.cmp n sR hB).HH σ → x u = 0) → (∀ c ∈ σ, E.Phi c x (w c) ≠ 0) → (∀ c ∈ σ, (w c).2 ∈ P.rgR c.1) →
       ∏ c ∈ σ, (‖E.Phi c x (w c)‖ * Real.exp (-E.gS c x (w c))) ≤ CX * Real.exp (1 / 2 * ((fun u : ↥(Lw σ) => x u) ⬝ᵥ (Qw P.HsF (Lw σ) *ᵥ fun u : ↥(Lw σ) => x u)) - gainF P n σ x + B0) * kepF P n σ x w K)
@@ -147,7 +147,7 @@ theorem one_pt (hσ : (P.cmp n sR hB).Sep σ) {κ' Ck γ CX B0 : ℝ} {L : Local
   rw [if_pos hok, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (mul_nonneg (by positivity) hc0)]
   refine ENNReal.ofReal_le_ofReal ?_
   rw [pdens_eq hs hl0]
-  have hgain : gainF P n σ (xq q) = G00 P n sR hB σ + P.p.xh 0 ^ 2 / 600 * ∑ a : V1 σ, q (Sum.inl a) ^ 2 := by
+  have hgain : gainF P n σ (xq q) = G00 P n sR hB σ + lamLo * P.p.xh 0 ^ 2 / 600 * ∑ a : V1 σ, q (Sum.inl a) ^ 2 := by
     unfold gainF G00
     rw [sum_V1]
     ring
@@ -156,13 +156,13 @@ theorem one_pt (hσ : (P.cmp n sR hB).Sep σ) {κ' Ck γ CX B0 : ℝ} {L : Local
   refine (mul_le_mul_of_nonneg_left h1 hpd).trans (le_of_eq ?_)
   unfold coe3
   rw [card_V, det_Q3, quad_x, hgain, ← hQx]
-  have h2 : Real.exp (-(1 / (2 * lam)) * Qx) * Real.exp (1 / 2 * Qx - (G00 P n sR hB σ + P.p.xh 0 ^ 2 / 600 * ∑ a : V1 σ, q (Sum.inl a) ^ 2) + B0) =
-      Real.exp (B0 - G00 P n sR hB σ) * Real.exp ((1 - 1 / lam) / 2 * Qx - P.p.xh 0 ^ 2 / 300 / 2 * ∑ a : V1 σ, q (Sum.inl a) ^ 2) := by
+  have h2 : Real.exp (-(1 / (2 * lam)) * Qx) * Real.exp (1 / 2 * Qx - (G00 P n sR hB σ + lamLo * P.p.xh 0 ^ 2 / 600 * ∑ a : V1 σ, q (Sum.inl a) ^ 2) + B0) =
+      Real.exp (B0 - G00 P n sR hB σ) * Real.exp ((1 - 1 / lam) / 2 * Qx - lamLo * P.p.xh 0 ^ 2 / 300 / 2 * ∑ a : V1 σ, q (Sum.inl a) ^ 2) := by
     rw [← Real.exp_add, ← Real.exp_add]
     congr 1
     field_simp
     ring
-  calc _ = CX * ((2 * Real.pi * lam) ^ (-(Fintype.card ↥(Lw σ) : ℝ) / 2) * (Qw P.HsF (Lw σ)).det ^ ((1 : ℝ) / 2)) * (Real.exp (-(1 / (2 * lam)) * Qx) * Real.exp (1 / 2 * Qx - (G00 P n sR hB σ + P.p.xh 0 ^ 2 / 600 * ∑ a : V1 σ, q (Sum.inl a) ^ 2) + B0)) * kepF P n σ (xq q) (wQ q v) K := by ring
+  calc _ = CX * ((2 * Real.pi * lam) ^ (-(Fintype.card ↥(Lw σ) : ℝ) / 2) * (Qw P.HsF (Lw σ)).det ^ ((1 : ℝ) / 2)) * (Real.exp (-(1 / (2 * lam)) * Qx) * Real.exp (1 / 2 * Qx - (G00 P n sR hB σ + lamLo * P.p.xh 0 ^ 2 / 600 * ∑ a : V1 σ, q (Sum.inl a) ^ 2) + B0)) * kepF P n σ (xq q) (wQ q v) K := by ring
     _ = _ := by rw [h2]; ring
 
 end Pt

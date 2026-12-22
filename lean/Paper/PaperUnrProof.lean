@@ -72,19 +72,19 @@ theorem sum_split (σ : Fam g) {h : ℕ} (hh : h < g.N) (f : Si (side M (h + 1))
 
 variable (P : RPar g)
 
-theorem Fh_lt {h : ℕ} (hh : h < g.N) : P.Fh h = P.stepF h (P.Fh (h + 1)) := by
+theorem Fh_lt [LamR] {h : ℕ} (hh : h < g.N) : P.Fh h = P.stepF h (P.Fh (h + 1)) := by
   unfold RPar.Fh
   rw [show g.N - h = (g.N - (h + 1)) + 1 by omega]
   rfl
 
 variable (σ : Fam g) (w : Wd M) (y₀ : Yy (side M 0))
 
-theorem mS_lt {h : ℕ} (hh : h < g.N) (q : Si (side M h)) : (P.Fh h).mS σ (P.tow σ w y₀ h) w q =
+theorem mS_lt [LamR] {h : ℕ} (hh : h < g.N) (q : Si (side M h)) : (P.Fh h).mS σ (P.tow σ w y₀ h) w q =
     ∑ t : Offs, (P.Fh (h + 1)).mS σ (P.tow σ w y₀ (h + 1)) w (pt (n := side M h) q t) + kerX (P.tow σ w y₀ h) (P.tow σ w y₀ (h + 1)) q := by
   rw [Fh_lt P hh]; rfl
 
 /-- the terms that were taken out are the energies and the interactions along the tower. -/
-theorem tS_eq : ∀ (n h : ℕ), h + n = g.N → ∀ i, h ≤ i → i < g.N → ∀ q, (P.Fh h).tS σ (P.tow σ w y₀ h) w i q =
+theorem tS_eq [LamR] : ∀ (n h : ℕ), h + n = g.N → ∀ i, h ≤ i → i < g.N → ∀ q, (P.Fh h).tS σ (P.tow σ w y₀ h) w i q =
     (P.Fh (i + 1)).mS σ (P.tow σ w y₀ (i + 1)) w q + (P.Fh (i + 1)).WS σ (P.tow σ w y₀ (i + 1)) w q := by
   intro n
   induction n with
@@ -102,7 +102,7 @@ theorem tS_eq : ∀ (n h : ℕ), h + n = g.N → ∀ i, h ≤ i → i < g.N → 
       rw [dif_neg (by omega)]
       exact ih (h + 1) (by omega) i e h2 q
 
-theorem mS_sum : ∀ (n h : ℕ), h + n = g.N → ∑ q ∈ univ \ RR σ h, (P.Fh h).mS σ (P.tow σ w y₀ h) w q + ∑ i ∈ Ico h g.N, ∑ q ∈ HO σ i \ RR σ (i + 1), (P.Fh (i + 1)).mS σ (P.tow σ w y₀ (i + 1)) w q =
+theorem mS_sum [LamR] : ∀ (n h : ℕ), h + n = g.N → ∑ q ∈ univ \ RR σ h, (P.Fh h).mS σ (P.tow σ w y₀ h) w q + ∑ i ∈ Ico h g.N, ∑ q ∈ HO σ i \ RR σ (i + 1), (P.Fh (i + 1)).mS σ (P.tow σ w y₀ (i + 1)) w q =
     ∑ q ∈ univ \ RR σ g.N, (P.Fh g.N).mS σ (P.tow σ w y₀ g.N) w q + ∑ i ∈ Ico h g.N, ∑ y₁ ∈ univ \ RR σ i, kerX (P.tow σ w y₀ i) (P.tow σ w y₀ (i + 1)) y₁ := by
   intro n
   induction n with
@@ -122,7 +122,7 @@ theorem mS_sum : ∀ (n h : ℕ), h + n = g.N → ∑ q ∈ univ \ RR σ h, (P.F
 end UnR
 
 /-- **T10 (i).** -/
-theorem unroll : Unroll := by
+theorem unroll [LamR] : Unroll := by
   intro M κ _ g P σ _ w y₀
   have h1 := UnR.mS_sum P σ w y₀ g.N 0 (by omega)
   have h2 : ∑ i ∈ range g.N, ∑ q ∈ HO σ i \ RR σ (i + 1), (P.Fh 0).tS σ y₀ w i q =

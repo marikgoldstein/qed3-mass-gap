@@ -50,7 +50,7 @@ theorem cndX_le {i : ℕ} {t : ℝ} {Y : Yy (side M i)} {x : Si (side M i)} (he 
     linarith
 
 /-- **the held scalars at the sites that are not deep are bounded.** -/
-theorem okw_bd {K : ℝ} (S : Fam g) (W : Wd M) (he : ∀ i, 0 < P.p.eh i) (he1 : ∀ i, i ≤ g.N → P.p.eh i ≤ 1) (hx : ∀ i, 0 < P.p.xh i) (hx1 : ∀ i, P.p.xh i ≤ 1) :
+theorem okw_bd [LamR] {K : ℝ} (S : Fam g) (W : Wd M) (he : ∀ i, 0 < P.p.eh i) (he1 : ∀ i, i ≤ g.N → P.p.eh i ≤ 1) (hx : ∀ i, 0 < P.p.xh i) (hx1 : ∀ i, P.p.xh i ≤ 1) :
     ∀ (m h : ℕ), m + h = g.N → ∀ y : Yy (side M h), P.OKw K S W m h y → ∀ j, h ≤ j → j + 1 < g.N → ∀ z ∈ HO S j, z ∉ dpS S (j + 1) → ‖(W j).1 z‖ ≤ Bd P K (j + 1) := by
   intro m
   induction m with

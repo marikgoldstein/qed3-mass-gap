@@ -32,11 +32,11 @@ theorem LitG.litGauge : LitGauge :=
   LitG.litGauge_pieces Unc.scTool LitG.El.qbF LitG.El.poiM LitG.El.poiT LitG.wEn LitG.El.bub0 LitG.El.bub1 LitG.floor LitG.yDecOf LitG.tentDOf LitG.coerOf LitG.hExOf LitG.cExOf
 
 /-- **the main theorem, without hypotheses**: the continuum limit exists; every continuum limit is reflection positive, has a mass gap, is not empty, and its truncated four-point function does not vanish, also at separated points. -/
-theorem mainThmU : R6.GoalInt := mainThmSep Unc.litScalar LitG.litGauge
+theorem mainThmU [LamR] : R6.GoalInt := mainThmSep Unc.litScalar LitG.litGauge
 
 /-- the earlier forms of the main theorem, without hypotheses. -/
-theorem mainThmU_NG : GoalNG := mainThmNG Unc.litScalar LitG.litGauge
-theorem mainThmU_goal : Higgs3dCurv.GoalStatement := mainThm Unc.litScalar LitG.litGauge
+theorem mainThmU_NG [LamR] : GoalNG := mainThmNG Unc.litScalar LitG.litGauge
+theorem mainThmU_goal [LamR] : Higgs3dCurv.GoalStatement := mainThm Unc.litScalar LitG.litGauge
 
 end PaperLean
 

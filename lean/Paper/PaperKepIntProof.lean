@@ -17,7 +17,7 @@ open NewLeanP5 ShipGas
 
 open KeP in
 /-- **T11.** What is kept is measurable; its integral over the held variables and the removed labels of the deep sites. -/
-theorem kepInt : KepInt := by
+theorem kepInt [LamR] : KepInt := by
   intro δ Mc gM k hδ hMc _ _ _ _ _
   refine ⟨1, one_pos, fun A hA e1 e2 _ _ _ => ?_⟩
   obtain ⟨cD, Cc, Ce, cR₁, η₁, _, _, _, d1, d2, d3, hctx⟩ := LaP.ctx_ex A hA (e1 ▸ hδ) (e2 ▸ hMc)

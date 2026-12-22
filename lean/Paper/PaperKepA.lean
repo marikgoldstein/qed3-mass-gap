@@ -23,6 +23,7 @@ attribute [local implicit_reducible] side
 
 section Msr
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR cD Cc Ce : ℝ} (H : LaP.Ctx P A K cR cD Cc Ce) {Ω : Type} [MeasurableSpace Ω]
 
 include H
@@ -140,7 +141,7 @@ theorem ms_kepF (hN : g.N = n + 1) : Measurable fun p : (A0Var M → ℝ) × (�
     refine Finset.measurable_prod _ fun h hh => Finset.measurable_prod _ fun y₁ _ => ?_
     have hh := mem_range.1 hh
     exact measurable_const.mul (Real.measurable_exp.comp (measurable_const.mul (LaP.ms_kerX H hh (ht h hh.le) (ht (h + 1) hh) y₁)))
-  have k2 : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => Real.exp (-∑ q ∈ HO (famS P n σ) n, (P.p.e₀ ^ 2 / 16 * (‖(P.tow (famS P n σ) (heldF P n σ p.2) (cfgF P n σ p.1 p.2) (n + 1)).1 q‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 - K * P.p.e₀ ^ 2 * ‖(P.tow (famS P n σ) (heldF P n σ p.2) (cfgF P n σ p.1 p.2) (n + 1)).1 q‖ ^ 2)) := by
+  have k2 : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => Real.exp (-∑ q ∈ HO (famS P n σ) n, (lamLo * P.p.e₀ ^ 2 / 16 * (‖(P.tow (famS P n σ) (heldF P n σ p.2) (cfgF P n σ p.1 p.2) (n + 1)).1 q‖ ^ 2 - (P.p.x₀ / P.p.e₀) ^ 2) ^ 2 - K * P.p.e₀ ^ 2 * ‖(P.tow (famS P n σ) (heldF P n σ p.2) (cfgF P n σ p.1 p.2) (n + 1)).1 q‖ ^ 2)) := by
     refine Real.measurable_exp.comp (Finset.measurable_sum _ fun q _ => ?_).neg
     have h3 : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => ‖(P.tow (famS P n σ) (heldF P n σ p.2) (cfgF P n σ p.1 p.2) (n + 1)).1 q‖ := (HoP.ma_site (ht (n + 1) (by omega)) q).norm
     exact (measurable_const.mul (((h3.pow_const 2).sub measurable_const).pow_const 2)).sub (measurable_const.mul (h3.pow_const 2))

@@ -119,6 +119,7 @@ theorem sum_D {W : Finset (Cube M)} {D : Cube M → ℕ} (hD : ∀ q, ∃ w ∈ 
   · exact (ToP.shell (cubesD M) (by positivity) w).trans (ssh_le hC)
   · rw [Finset.sum_const, nsmul_eq_mul]; ring
 
+variable [LamR]
 variable {g : Geom M κ} {P : RPar g} {A : RBase} {K cR Ct : ℝ}
 
 theorem fam_e : IsFam g (∅ : Fam g) := ⟨fun s hs => absurd hs (Finset.notMem_empty _), fun s hs => absurd hs (Finset.notMem_empty _)⟩
@@ -205,6 +206,7 @@ theorem vS_le (x : A0Var M → ℝ) (b : ↥(univ : Finset (Cube M)) → Bool) (
   · exact le_rfl
   · rw [abs_zero]; exact abs_nonneg _
 
+variable [LamR]
 variable {A : RBase} {K cR Ct Cd Cp c₁ cb cD Cc Ce cs CT T : ℝ}
 
 /-- a function of the labels of one cube, in the norms. -/
@@ -283,6 +285,7 @@ end partB
 section partC
 open NewLeanP5 LhP
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR Ct Cd Cp c₁ cb cD Cc Ce cs CT T : ℝ}
 
 /-- the term of a cube for the empty structure at given labels. -/
@@ -431,11 +434,11 @@ end partC
 
 section partD
 /-- all facts at the height 0 (`LhP.F0`, `LhP.F1`), with some numbers. -/
-def F0E (A : RBase) (K cR Ct : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) : Prop :=
+def F0E [LamR] (A : RBase) (K cR Ct : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) : Prop :=
   0 < g.N → ∃ Cd Cp c₁ cb cD Cc Ce cs CT T : ℝ, LhP.F0 P A K cR Cd Cp c₁ cb cD Cc Ce Ct cs CT T ∧ LhP.F1 P A K Ct CT
 
 /-- the facts at the height 0 hold: the choice of the constants of `locHyp`. -/
-theorem f0T : TPre fun A K cR Ct _ _ => fun {_ _} _ {_} P => F0E A K cR Ct P := by
+theorem f0T [LamR] : TPre fun A K cR Ct _ _ => fun {_ _} _ {_} P => F0E A K cR Ct P := by
   refine TPre.use ((RLem.and regThm heldRd).and C1P.bas) startF fun A hA => ?_
   obtain ⟨B, V, m, τ₁, ρv, hBk, hBg, C⟩ := ShQ.cls A.δ A.Mc A.gM A.k hA.δ_pos hA.Mc_le hA.gM_pos hA.gM_le hA.F1 hA.F3 hA.hol
   obtain ⟨Cp, c₁, hCp, hc1, hc₁, hcm⟩ := C1P.cmpG hA.δ_pos hA.Mc_le hA.gM_pos hA.gM_le hA.F1
@@ -529,7 +532,7 @@ end partD
 end FaP
 
 /-- **FarTot**: the exponent of the empty structure at labels that vanish over `W` and decay away from it. -/
-theorem farTot : FarTot := by
+theorem farTot [LamR] : FarTot := by
   refine TPre.use C1P.bas FaP.f0T fun A hA => ⟨1, le_rfl, fun K hK => ⟨1, one_pos, fun cR _ _ => ⟨1, one_pos, fun δ₀ _ _ => ?_⟩⟩⟩
   refine ⟨max 25 (3 / A.γ), (by norm_num : (1 : ℝ) ≤ 25).trans (le_max_left _ _), fun Ct hCt a b _ _ => ⟨0, fun M κ _ g P hP hx hL _ hF => ?_⟩⟩
   intro n hn

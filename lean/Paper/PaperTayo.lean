@@ -18,7 +18,7 @@ noncomputable section
 
 /-- **Taylor coefficients, general form.** `gf, cf, B` : rate, domain and bound of the local function `f` of the height `i`; the family `F` over the system `s` has the bounds `cf/2`; the labels `v u`, `|v u| ≤ R`, displace the data by `Dz ω v`, `Dz' ω v`, `Db ω v` (linear in the labels), and as functions of the parameters and the labels, with the weights `w`, these displacements have the size `cf/C₁`. Then `f q` of the
     displaced configuration is a power series in the labels, and its coefficients, as functions of the parameters of `s`, have norms with the weight of the labels, at every fine site over the cube `q`. -/
-def TayLo : Prop := ∀ (δ Mc gM : ℝ) (k : MinC), 0 < δ → 1 ≤ Mc → 0 < gM → gM ≤ 1 → MinF1 δ Mc gM k → MinF3 δ Mc gM k → MinHol δ Mc k → ∃ C₁ : ℝ, 1 ≤ C₁ ∧
+def TayLo [LamR] : Prop := ∀ (δ Mc gM : ℝ) (k : MinC), 0 < δ → 1 ≤ Mc → 0 < gM → gM ≤ 1 → MinF1 δ Mc gM k → MinF3 δ Mc gM k → MinHol δ Mc k → ∃ C₁ : ℝ, 1 ≤ C₁ ∧
   ∀ (M N i : ℕ) [NeZero M], i ≤ N → ∀ p : Par M N, p.δ = δ → p.Mc = Mc → p.c₀ = k.c₀ → 2 * k.M₁ ∣ M → 0 ≤ p.x₀ → p.x₀ * 5 ^ (N - i) ≤ k.c₂ →
     ∀ (gf cf B : ℝ) (f : Si (side M i) → FF M N → ℂ), 0 < gf → gf ≤ gM → 0 < cf → cf ≤ k.c₂ → Loc p gf cf i f B →
       ∀ (s : Sys (Si (side M N))) (L : Type) [Fintype L] (w : Wts (Si (side M N)) L), SysH N i gf (s.prod w.discs) → ∀ F : s.Om → FF M N, (∀ ω, p.CritF i (F ω)) → FBd N i s F (cf / 2) →

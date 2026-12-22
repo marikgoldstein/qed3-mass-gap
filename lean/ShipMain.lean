@@ -2710,7 +2710,7 @@ open NewLeanP5 MeasureTheory ProbabilityTheory
     On the torus of side M·5^N at lattice spacing 5^(-N) the covariance of a curvature observable F, supported at times ≥ 0,
     with its time reflection decays exponentially in the time shift q·j (in unit blocks), at a rate m that does not depend on
     the lattice spacing. The constant K may depend on N and F, the size M₁ from which the bound holds also on q. -/
-structure UniformLatticeGap (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ) : Prop where
+structure UniformLatticeGap [LamR] (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ) : Prop where
   out : ∃ (N₀ : ℕ) (M₀ : ℕ → ℕ) (δm : ℕ → ℕ → ℝ) (C m : ℝ), 0 < m ∧
     (∀ N n : ℕ, |δm N n| ≤ C / 5 ^ N) ∧
     ∀ N : ℕ, N₀ ≤ N → ∀ F : HiggsIF.Cfg ℤ → ℂ, HiggsIF.IsBBL F → PR31CC.CurvComb F → IsPosTime F →
@@ -2742,7 +2742,7 @@ def plainFamily (δ₀ : ℝ) (hδ : 0 < δ₀) (j : ℕ) (N₀ : ℝ → ℕ) (
 
 /-- THE MAIN THEOREM. A uniform lattice gap for curvature observables ⟹ the continuum limit exists, and every continuum
     limit is reflection positive and has a mass gap. -/
-theorem continuum_mass_gap_of_uniform_lattice_gap (δbar : ℝ) (h0 : 0 < δbar) (h1 : δbar ≤ (10 : ℝ) ^ (-399 : ℤ))
+theorem continuum_mass_gap_of_uniform_lattice_gap [LamR] (δbar : ℝ) (h0 : 0 < δbar) (h1 : δbar ≤ (10 : ℝ) ^ (-399 : ℤ))
     (H : ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → ∃ j : ℕ, 0 < j ∧ Even j ∧ ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ →
       UniformLatticeGap δ₀ hδ ℓ j) :
     Higgs3dCurv.GoalStatement := by
@@ -2795,7 +2795,7 @@ theorem continuum_mass_gap_of_uniform_lattice_gap (δbar : ℝ) (h0 : 0 < δbar)
 /-! ## THE MODEL'S SIDE: a gas expansion of the lattice model, and the theorem -/
 
 /-- the expectation of a function of the curvature and the modulus in the full torus law (all closed integer fields). -/
-def torusMean (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (N M : ℕ) [NeZero M] (dm : ℝ) (A : HiggsIF.Cfg ℤ → ℂ) : ℂ :=
+def torusMean [LamR] (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (N M : ℕ) [NeZero M] (dm : ℝ) (A : HiggsIF.Cfg ℤ → ℂ) : ℂ :=
   HiggsIF.torusExp (ZMod (M * 5 ^ N)) (cf δ₀ ℓ hδ N dm) fun ω => A (HiggsIF.per (M * 5 ^ N) ω)
 
 /-- **A GAS EXPANSION OF THE LATTICE MODEL** at the parameters δ₀, ℓ, with time step j, in the class (μ, K, ν, κ₀, η), with prices of
@@ -2803,7 +2803,7 @@ def torusMean (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (N M : ℕ) [NeZero M]
     times ≥ 0 and every time shift q·j beyond a fixed number s, on every large torus there is ONE good gas of local factors in a massive Gaussian, with
     two marks, whose three ratios are the expectations of Θ₀F, of the shifted F and of their product. The prices c of the marks,
     the size v of their supports and the defect s of their distance may depend on N and F, not on q and not on the torus. -/
-structure GasExpansion (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ) (μ K ν κ₀ η ε : ℝ) (D : ℕ) : Prop where
+structure GasExpansion [LamR] (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ) (μ K ν κ₀ η ε : ℝ) (D : ℕ) : Prop where
   out : ∃ (N₀ : ℕ) (M₀ : ℕ → ℕ) (δm : ℕ → ℕ → ℝ) (Cm : ℝ), (∀ N n : ℕ, |δm N n| ≤ Cm / 5 ^ N) ∧
     ∀ N : ℕ, N₀ ≤ N → ∀ F : HiggsIF.Cfg ℤ → ℂ, HiggsIF.IsBBL F → PR31CC.CurvComb F → IsPosTime F →
       ∃ (c : Fin 2 → ℝ) (v s : ℕ), ∀ q : ℕ, s < q * j → ∃ M₁ : ℕ, ∀ (M : ℕ) [NeZero M], j ∣ M → M₁ ≤ M → M₀ N ≤ M →
@@ -2821,7 +2821,7 @@ structure GasExpansion (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ) (μ
             ShipGas.ZB D Q supp rem φ Finset.univ / ShipGas.ZB D Q supp rem φ ∅
 
 /-- For every class there are D and ε > 0 such that a gas expansion with these numbers gives the uniform lattice gap. -/
-theorem uniform_lattice_gap_of_gas_expansion {μ K ν κ₀ η : ℝ} (hμ : 0 < μ) (hν : 0 < ν) (hκ : 0 < κ₀) (hη : 0 < η) :
+theorem uniform_lattice_gap_of_gas_expansion [LamR] {μ K ν κ₀ η : ℝ} (hμ : 0 < μ) (hν : 0 < ν) (hκ : 0 < κ₀) (hη : 0 < η) :
     ∃ (D : ℕ) (ε : ℝ), 0 < ε ∧ ∀ (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ), GasExpansion δ₀ hδ ℓ j μ K ν κ₀ η ε D →
       UniformLatticeGap δ₀ hδ ℓ j := by
   obtain ⟨D, ε, m, A, α, hε, hm, hA, hα, hCE⟩ := ShipGas.cluster_expansion (K := K) hμ hν hκ hη
@@ -2887,7 +2887,7 @@ theorem uniform_lattice_gap_of_gas_expansion {μ K ν κ₀ η : ℝ} (hμ : 0 <
 /-- **THE MAIN THEOREM.** If for every small δ₀ the lattice model has, in one class of massive Gaussians, gas expansions with
     prices as small and joining distance as large as one likes once ℓ is large, uniformly in the lattice spacing, then the
     continuum limit exists and every continuum limit has a mass gap (the project's GoalStatement). -/
-theorem continuum_mass_gap_of_gas_expansion (δbar : ℝ) (h0 : 0 < δbar) (h1 : δbar ≤ (10 : ℝ) ^ (-399 : ℤ))
+theorem continuum_mass_gap_of_gas_expansion [LamR] (δbar : ℝ) (h0 : 0 < δbar) (h1 : δbar ≤ (10 : ℝ) ^ (-399 : ℤ))
     (H : ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → ∃ j : ℕ, 0 < j ∧ Even j ∧ ∃ μ K ν κ₀ η : ℝ, 0 < μ ∧ 0 < ν ∧ 0 < κ₀ ∧ 0 < η ∧
       ∀ (D : ℕ) (ε : ℝ), 0 < ε → ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ → GasExpansion δ₀ hδ ℓ j μ K ν κ₀ η ε D) :
     Higgs3dCurv.GoalStatement := by

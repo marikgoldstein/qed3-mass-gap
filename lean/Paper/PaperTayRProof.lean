@@ -29,7 +29,7 @@ noncomputable section
 
 open TaP in
 /-- **Taylor coefficients, general form.** -/
-theorem tayLo : TayLo := by
+theorem tayLo [LamR] : TayLo := by
   intro δ Mc gM k hδ hMc hgM hgM1 hF1 hF3 hHol
   have hCm := k.Cm_le
   have hc1 := k.c₁_pos
@@ -348,7 +348,7 @@ theorem nb_near {s : Sys (Si (side M N))} {g : ℝ} (hs : SysH N i g s) (hg : 0 
     _ = _ := by norm_num
 
 /-- folded data, in the system that is folded with the fine lift. -/
-theorem dbd_fold {s : Sys (Si (side M N))} {g : ℝ} (hs : SysH N i g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hi : i ≤ N) {s₁ : ℕ} (hn : 4 * s₁ + 4 ≤ side M i) (q : Si (side M i)) {fl : Si (side M N) → Si (side M N)}
+theorem dbd_fold [LamR] {s : Sys (Si (side M N))} {g : ℝ} (hs : SysH N i g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hi : i ≤ N) {s₁ : ℕ} (hn : 4 * s₁ + 4 ≤ side M i) (q : Si (side M i)) {fl : Si (side M N) → Si (side M N)}
     (hfl : ∀ x, prj N i (fl x) = fold s₁ q (prj N i x)) {ζ ζ' : s.Om → Sc M i} {a : s.Om → Bf M i} {τ : ℝ} (hτ : 0 ≤ τ) (H : DBd N i s ζ ζ' a τ) :
     DBd N i (s.comap fl) (fun ω => foSL s₁ q (ζ ω)) (fun ω => foSL s₁ q (ζ' ω)) (fun ω => foBL s₁ q (a ω)) (9 * τ) := by
   have h5 : (0 : ℝ) < (1 / 5 : ℝ) ^ (N - i) := by positivity
@@ -380,13 +380,13 @@ namespace TyR
 open NewLeanP5 (cd dT)
 
 /-- the hypothesis on a family of configurations: near `q`, up to a gauge function, it has the data of the family `F`, displaced by linear functions of the labels. -/
-structure Near {M N i : ℕ} [NeZero M] {L : Type} (p : Par M N) (s₁ : ℕ) (q : Si (side M i)) (F : FF M N) (Dz : (L → ℂ) →ₗ[ℂ] Sc M i) (Db : (L → ℂ) →ₗ[ℂ] Bf M i) (Ω : ℝ) (η : L → ℝ) (Y : Yy (side M i)) (μ : Si (side M i) → Circle) (A : Bo (side M i) → ℝ) : Prop where
+structure Near [LamR] {M N i : ℕ} [NeZero M] {L : Type} (p : Par M N) (s₁ : ℕ) (q : Si (side M i)) (F : FF M N) (Dz : (L → ℂ) →ₗ[ℂ] Sc M i) (Db : (L → ℂ) →ₗ[ℂ] Bf M i) (Ω : ℝ) (η : L → ℝ) (Y : Yy (side M i)) (μ : Si (side M i) → Circle) (A : Bo (side M i) → ℝ) : Prop where
   z : ∀ x, dT x q ≤ s₁ → (p.eps i : ℂ) * ((μ x : ℂ) * Y.1 x) = F.dat i p.x₀ x + Dz (fun u => (η u : ℂ)) x
   u : ∀ b : Bo (side M i), dT b.1 q ≤ s₁ → dT (b.1 + ev _ b.2) q ≤ s₁ → guC μ Y.2 b = Circle.exp (A b) ∧ (((1 / 5 : ℝ) ^ (N - i) * A b : ℝ) : ℂ) = Qb N i F.α b + Db (fun u => (η u : ℂ)) b
   cu : ∀ r : Pl (side M i), (∀ i' j : Fin 2, dT (r.1 + (i' : ℕ) • ev _ r.2.1.1 + (j : ℕ) • ev _ r.2.1.2) q ≤ s₁) → |cuR A r| ≤ Ω
 
 /-- the folded data of a configuration that is near a family: a gauge transform of the folded data of the family. -/
-theorem near_fold {M N i : ℕ} [NeZero M] {L : Type} {p : Par M N} {s₁ : ℕ} {q : Si (side M i)} {F : FF M N} {Dz : (L → ℂ) →ₗ[ℂ] Sc M i} {Db : (L → ℂ) →ₗ[ℂ] Bf M i} {Ω : ℝ} {η : L → ℝ} {Y : Yy (side M i)} {μ : Si (side M i) → Circle} {A : Bo (side M i) → ℝ}
+theorem near_fold [LamR] {M N i : ℕ} [NeZero M] {L : Type} {p : Par M N} {s₁ : ℕ} {q : Si (side M i)} {F : FF M N} {Dz : (L → ℂ) →ₗ[ℂ] Sc M i} {Db : (L → ℂ) →ₗ[ℂ] Bf M i} {Ω : ℝ} {η : L → ℝ} {Y : Yy (side M i)} {μ : Si (side M i) → Circle} {A : Bo (side M i) → ℝ}
     (hs1 : 1 ≤ s₁) (hn : 4 * s₁ + 4 ≤ side M i) (hΩ : 0 ≤ Ω) (hΩ1 : 2 * (s₁ : ℝ) * Ω ≤ 1) (H : Near p s₁ q F Dz Db Ω η Y μ A) :
     ∃ lam : Si (side M i) → ℝ, (∀ x, p.fz i s₁ Y q x = Complex.exp (-Complex.I * lam x) * foSL s₁ q (F.dat i p.x₀ + Dz fun u => (η u : ℂ)) x) ∧
       (∀ b, p.fa i s₁ Y q b = foBL s₁ q (Qb N i F.α + Db fun u => (η u : ℂ)) b + ((1 / 5 : ℝ) ^ (N - i) * (lam (b.1 + ev _ b.2) - lam b.1) : ℝ)) ∧
@@ -451,7 +451,7 @@ theorem sys_fst {M N i : ℕ} {s s' : Sys (Si (side M N))} {g : ℝ} (hs : SysH 
     _ = _ := congrArg (1 * Real.exp (g * (1 / 5 : ℝ) ^ (N - i) * (dT x x' : ℝ)) * ·) (e x')
 
 /-- **Taylor coefficients for configurations that are near a displaced family**, read off from the critical configuration of the folded data. -/
-theorem foldTay (δ Mc gM : ℝ) (k : MinC) (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hgM : 0 < gM) (hgM1 : gM ≤ 1) (hF1 : MinF1 δ Mc gM k) (hF3 : MinF3 δ Mc gM k) (hHol : MinHol δ Mc k) : ∃ C₁ : ℝ, 1 ≤ C₁ ∧
+theorem foldTay [LamR] (δ Mc gM : ℝ) (k : MinC) (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hgM : 0 < gM) (hgM1 : gM ≤ 1) (hF1 : MinF1 δ Mc gM k) (hF3 : MinF3 δ Mc gM k) (hHol : MinHol δ Mc k) : ∃ C₁ : ℝ, 1 ≤ C₁ ∧
     ∀ (M N i : ℕ) [NeZero M], i ≤ N → ∀ p : Par M N, p.δ = δ → p.Mc = Mc → p.c₀ = k.c₀ → 2 * k.M₁ ∣ M → 0 ≤ p.x₀ → p.x₀ * 5 ^ (N - i) ≤ k.c₂ →
     ∀ (gf cf B : ℝ) (f : Si (side M i) → FF M N → ℂ), 0 < gf → gf ≤ gM → 0 < cf → cf ≤ k.c₂ → Loc p gf cf i f B → ∀ (s₁ : ℕ) (q : Si (side M i)), 1 ≤ s₁ → 4 * s₁ + 4 ≤ side M i →
       ∀ (s : Sys (Si (side M N))) (L : Type) [Fintype L] (w : Wts (Si (side M N)) L), SysH N i gf (s.prod w.discs) → ∀ F : s.Om → FF M N, (∀ ω, p.CritF i (F ω)) → (∀ ω x, (F ω).dat' i p.x₀ x = (starRingEnd ℂ) ((F ω).dat i p.x₀ x)) →
@@ -611,6 +611,7 @@ theorem sw_const {J α : Type} [Fintype J] (φ : (J → Bool) → α) (h : ∀ k
   exact key univ k k' fun c hc => absurd (Finset.mem_univ c) hc
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ}
 
 theorem geo1d (hK : 1 ≤ K) (hP : P.Good A K cR 1) {h : ℕ} (hh : h ≤ g.N) {c : Str g.p} {q : Si (side M h)} (hq : q ∉ ovW h c) {x : Si (side M h)} (hx : dT x q ≤ P.rh h) {z : Si (side M h)} (hz : z ∈ ovR h c) : P.ro h < dT x z := by
@@ -788,7 +789,7 @@ namespace TyR
 open NewLeanP5 (cd dT)
 
 /-- the laws of the centre with the constant `Cc` for the bound of its angles. -/
-def CenB (δ Mc : ℝ) (k : MinC) (C : ℝ) : Prop := ∀ (M N h s : ℕ) [NeZero M], h < N → ∀ (p : Par M N) (c₇ : ℝ), p.CenOK δ Mc k h s c₇ →
+def CenB [LamR] (δ Mc : ℝ) (k : MinC) (C : ℝ) : Prop := ∀ (M N h s : ℕ) [NeZero M], h < N → ∀ (p : Par M N) (c₇ : ℝ), p.CenOK δ Mc k h s c₇ →
   (∀ (lam : Si (side M h) → Circle) (y : Yy (side M h)), (∀ y₀, p.Rgl h s c₇ (gY lam y) y₀ ↔ p.Rgl h s c₇ y y₀) ∧ (∀ x, p.zc h s c₇ (gY lam y) x = (lam (bl (n := side M h) x) : ℂ) * p.zc h s c₇ y x) ∧ ∀ b, p.tc h s c₇ (gY lam y) b = p.tc h s c₇ y b) ∧
   (∀ (y y' : Yy (side M h)) (y₀ : Si (side M h)), (∀ x, NewLeanP5.dT x y₀ ≤ s → y.1 x = y'.1 x) → (∀ b : Bo (side M h), NewLeanP5.dT b.1 y₀ ≤ s → NewLeanP5.dT (b.1 + ev _ b.2) y₀ ≤ s → y.2 b = y'.2 b) →
     (p.Rgl h s c₇ y y₀ ↔ p.Rgl h s c₇ y' y₀) ∧ (∀ x, bl (n := side M h) x = y₀ → p.zc h s c₇ y x = p.zc h s c₇ y' x) ∧ ∀ b : frB (side M h), bl b.1.1 = y₀ → p.tc h s c₇ y b = p.tc h s c₇ y' b) ∧
@@ -799,7 +800,7 @@ section
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ}
 
 /-- the numbers that must be small in one step. -/
-structure Num (P : RPar g) (A : RBase) (K cR Cc : ℝ) (h : ℕ) : Prop where
+structure Num [LamR] (P : RPar g) (A : RBase) (K cR Cc : ℝ) (h : ℕ) : Prop where
   K1 : 1 ≤ K
   good : P.Good A K cR 1
   hh : h < g.N
@@ -810,6 +811,7 @@ structure Num (P : RPar g) (A : RBase) (K cR Cc : ℝ) (h : ℕ) : Prop where
   xh : P.p.xh 0 ≤ A.k.c₂
   ep : P.p.ek h * (K ^ 2 * P.pk (h + 1)) ≤ 1 / 2000
 
+variable [LamR]
 variable {P : RPar g} {A : RBase} {K cR Cc : ℝ} {h : ℕ}
 
 theorem pow_xh (H : Num P A K cR Cc h) {i : ℕ} : P.p.x₀ * 5 ^ (g.N - i) ≤ A.k.c₂ :=
@@ -894,6 +896,7 @@ namespace TyR
 open NewLeanP5 (cd dT)
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR Cc : ℝ} {h : ℕ} {K₁ J : Fam g} {q : Si (side M (h + 1))}
 
 theorem stK_off (K₁ J : Fam g) : stK K₁ J (fun _ => false) = K₁ := by
@@ -1007,6 +1010,7 @@ namespace TyR
 open NewLeanP5 (cd dT)
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR Cc : ℝ} {h : ℕ} {K₁ J : Fam g} {q : Si (side M (h + 1))}
 
 theorem ep_ek (H : Num P A K cR Cc h) : (1 / 5 : ℝ) ^ (g.N - (h + 1)) * P.p.ek h = P.p.ep h := by
@@ -1157,6 +1161,7 @@ theorem NB_re {Q : Type} {s : Sys Q} {q : Q} {F : s.Om → ℂ} {B : ℝ} (h : s
     rw [this]; ring
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR Cc : ℝ} {h : ℕ} {K₁ J : Fam g} {q : Si (side M (h + 1))}
 
 /-- **the size of the displacement** of the data by live labels, with phases that depend on the parameters. -/
@@ -1230,7 +1235,7 @@ namespace TyR
 open NewLeanP5 (cd dT)
 
 /-- the conclusion of `foldTay` for the constant `C₁`. -/
-def FoldT (δ Mc gM : ℝ) (k : MinC) (C₁ : ℝ) : Prop :=
+def FoldT [LamR] (δ Mc gM : ℝ) (k : MinC) (C₁ : ℝ) : Prop :=
     ∀ (M N i : ℕ) [NeZero M], i ≤ N → ∀ p : Par M N, p.δ = δ → p.Mc = Mc → p.c₀ = k.c₀ → 2 * k.M₁ ∣ M → 0 ≤ p.x₀ → p.x₀ * 5 ^ (N - i) ≤ k.c₂ →
     ∀ (gf cf B : ℝ) (f : Si (side M i) → FF M N → ℂ), 0 < gf → gf ≤ gM → 0 < cf → cf ≤ k.c₂ → Loc p gf cf i f B → ∀ (s₁ : ℕ) (q : Si (side M i)), 1 ≤ s₁ → 4 * s₁ + 4 ≤ side M i →
       ∀ (s : Sys (Si (side M N))) (L : Type) [Fintype L] (w : Wts (Si (side M N)) L), SysH N i gf (s.prod w.discs) → ∀ F : s.Om → FF M N, (∀ ω, p.CritF i (F ω)) → (∀ ω x, (F ω).dat' i p.x₀ x = (starRingEnd ℂ) ((F ω).dat i p.x₀ x)) →
@@ -1243,6 +1248,7 @@ def FoldT (δ Mc gM : ℝ) (k : MinC) (C₁ : ℝ) : Prop :=
                 ∀ η : L → ℝ, (∀ u, |η u| ≤ P) → ∀ ω, HasSum (fun α : L → ℕ => a α ω * ((∏ u, η u ^ α u : ℝ) : ℂ)) (f q (p.cF i s₁ (Y ω η) q))
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR Cc : ℝ} {h : ℕ} {K₁ J : Fam g} {q : Si (side M (h + 1))}
 
 /-- **Taylor coefficients in the live labels** of one local function of the height `h+1` at the critical configuration of the folded data. -/
@@ -1351,6 +1357,7 @@ namespace TyR
 open NewLeanP5 (cd dT)
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ}
 
 theorem Good_mono {η η' : ℝ} (h0 : 0 < η') (hη : η' ≤ η) (H : P.Good A K cR η') : P.Good A K cR η :=
@@ -1372,7 +1379,7 @@ theorem L_small {η : ℝ} (h1 : η ≤ 1) (h0 : 0 < η) (H : P.Good A K cR η) 
 end
 
 /-- a lemma from another lemma and from a proof with own large and small constants. -/
-theorem rlem_use {C₀ C : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (H₀ : RLem C₀)
+theorem rlem_use [LamR] {C₀ C : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (H₀ : RLem C₀)
     (H : ∀ A : RBase, A.OK → 0 < A.δ → 1 ≤ A.Mc → ∃ K₀ : ℝ, 1 ≤ K₀ ∧ ∀ K : ℝ, K₀ ≤ K → ∃ cR₀ : ℝ, 0 < cR₀ ∧ ∀ cR : ℝ, 0 < cR → cR ≤ cR₀ → ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ (M κ : ℕ) [NeZero M] (g : Geom M κ) (P : RPar g), P.Good A K cR η₀ → C₀ A K cR P → C A K cR P) : RLem C := by
   intro δ Mc gM k h1 h2 h3 h4 h5 h6 h7
   obtain ⟨cH, CH, ν₀, a1, a2, a3, a4, γ₀, a5, H₀⟩ := H₀ δ Mc gM k h1 h2 h3 h4 h5 h6 h7
@@ -1402,7 +1409,7 @@ end TyR
 
 open TyR in
 /-- **L3.** Taylor coefficients in the live labels of the hole-free local energy and interaction. -/
-theorem tayReg (hAdm : AdmStepN) : TayReg := by
+theorem tayReg [LamR] (hAdm : AdmStepN) : TayReg := by
   refine rlem_use hAdm fun A hA hδ hMc => ?_
   have hc2 := A.k.c₂_pos
   have hγ := hA.γ_pos
@@ -1615,6 +1622,7 @@ namespace TyR
 open NewLeanP5 (cd dT)
 
 section
+variable [LamR]
 variable {M N l : ℕ} [NeZero M] {δ Mc gM : ℝ} {k : MinC}
 
 /-- small complex data have the solution `solv`. -/
@@ -1840,13 +1848,14 @@ namespace TyR
 open NewLeanP5 (cd dT)
 
 /-- what the extraction uses of a local function: bound, holomorphy, translations by one unit. -/
-structure Lc3 {M N : ℕ} [NeZero M] (p : Par M N) (g cD : ℝ) (l : ℕ) (f : Si (side M l) → FF M N → ℂ) (B : ℝ) : Prop where
+structure Lc3 [LamR] {M N : ℕ} [NeZero M] (p : Par M N) (g cD : ℝ) (l : ℕ) (f : Si (side M l) → FF M N → ℂ) (B : ℝ) : Prop where
   bd : ∀ s : Sys (Si (side M N)), SysH N l g s → ∀ F : s.Om → FF M N, (∀ ω, p.CritF l (F ω)) → FBd N l s F cD → ∀ x, s.NB x (fun ω => f (prj N l x) (F ω)) B
   hol : ∀ (n : ℕ) (U : Set (Fin n → ℂ)) (F : (Fin n → ℂ) → FF M N), IsOpen U → (∀ z ∈ U, p.CritF l (F z) ∧ FBd N l (SysPt _) (fun _ => F z) cD) →
     (∀ x, DifferentiableOn ℂ (fun z => (F z).ψ x) U ∧ DifferentiableOn ℂ (fun z => (F z).ψ' x) U) → (∀ b, DifferentiableOn ℂ (fun z => (F z).α b) U) → ∀ q, DifferentiableOn ℂ (fun z => f q (F z)) U
   tr : ∀ (F : FF M N) (ν : Fin 3), p.CritF l F → FBd N l (SysPt _) (fun _ => F) cD → ∀ q, f (q + ev _ ν) (F.shift (OnS.wF N l ν)) = f q F
 
 section
+variable [LamR]
 variable {M N l : ℕ} [NeZero M] {δ Mc gM : ℝ} {k : MinC}
 
 theorem Lc3.of_loc {p : Par M N} {g cD B : ℝ} {f : Si (side M l) → FF M N → ℂ} (hl : l ≤ N) (H : Loc p g cD l f B) : Lc3 p g cD l f B where
@@ -1962,6 +1971,7 @@ namespace TyR
 open NewLeanP5 (cd dT)
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ}
 
 theorem Loc_mono {M N : ℕ} [NeZero M] {p : Par M N} {gf cD cD' B : ℝ} {l : ℕ} {f : Si (side M l) → FF M N → ℂ} (H : Loc p gf cD l f B) (h : cD' ≤ cD) : Loc p gf cD' l f B where
@@ -1989,7 +1999,7 @@ end TyR
 
 open TyR in
 /-- **the coefficients of the relevant part**: weighted sums over the sites, the size of `m`, the sum rule. -/
-theorem krSum : KrSum := by
+theorem krSum [LamR] : KrSum := by
   intro δ Mc gM k hδ hMc hgM hgM1 hF1 hF3 hHol
   obtain ⟨g₁, hg₁, hg₁64, hS⟩ := stepOne osgood δ Mc gM k hδ hMc hgM hgM1 hF1 hF3 hHol
   obtain ⟨C, hC, hdat⟩ := lc3_dat hδ hMc hgM hgM1 k

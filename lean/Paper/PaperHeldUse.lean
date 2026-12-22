@@ -27,7 +27,7 @@ noncomputable section
 section One
 open OsP
 
-theorem oneStrR (h1 : StepVar) (h2 : WinEq) (h3 : FactS) (h4 : FactU) (h5 : TopSum) (h6 : HelVar) (h7 : HeldRd) : OneStr := by
+theorem oneStrR [LamR] (h1 : StepVar) (h2 : WinEq) (h3 : FactS) (h4 : FactU) (h5 : TopSum) (h6 : HelVar) (h7 : HeldRd) : OneStr := by
   refine RLem.impG ((((((RLem.and fcts h1).and h2).and h3).and h4).and h5).and h7) fun A K cR η M κ _ g P hG H n hN Pw hP1 hP2 hP3 hP4 X hX σ hσ => ?_
   obtain ⟨⟨⟨⟨⟨⟨⟨hK, hL, hp, heh, hρ, he₀, hx₀⟩, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h7⟩ := H
   have hnN : ∀ {h : ℕ}, h < n + 1 → h < g.N := fun h => by omega
@@ -98,7 +98,7 @@ end One
 section Two
 open NewLeanP5 ShipGas
 
-theorem intSumR (h1 : SumStr) (h2 : OneStr) (h3 : HeldRd) (h4 : RegAllN) (h5 : StartF) (h6 : ConvT) : IntSum := by
+theorem intSumR [LamR] (h1 : SumStr) (h2 : OneStr) (h3 : HeldRd) (h4 : RegAllN) (h5 : StartF) (h6 : ConvT) : IntSum := by
   refine TPre.use (((RLem.and h1 h2).and h3).and h4) (TPre.and h5 h6) fun A _ => ⟨100, by norm_num, fun K hK => ⟨1, one_pos, fun cR _ _ => ⟨1 / 4, by norm_num, fun δ₀ hd _ => ⟨1, le_rfl, fun Ct hCt a b _ _ => ⟨-2 * Real.log δ₀, fun M κ _ g P hG hx hl H H' => ?_⟩⟩⟩⟩⟩
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := H
   obtain ⟨h5, h6⟩ := H'
@@ -132,9 +132,9 @@ theorem intSumR (h1 : SumStr) (h2 : OneStr) (h3 : HeldRd) (h4 : RegAllN) (h5 : S
 end Two
 
 /-- **T3, T4, T5 without hypotheses.** -/
-theorem schLawAll : SchLaw := schLaw cutWin
-theorem sumStrAll : SumStr := sumStr schLawAll repFirst repHistW
-theorem oneStrAll : OneStr := oneStrR stepVar winEq factS factU topSum helVar heldRd
+theorem schLawAll [LamR] : SchLaw := schLaw cutWin
+theorem sumStrAll [LamR] : SumStr := sumStr schLawAll repFirst repHistW
+theorem oneStrAll [LamR] : OneStr := oneStrR stepVar winEq factS factU topSum helVar heldRd
 
 end
 

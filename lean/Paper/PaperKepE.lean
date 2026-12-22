@@ -25,7 +25,7 @@ variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {n sR : ℕ} {hB :
 def aw (w : ∀ c, (P.cmp n sR hB).Om c) (c : (P.cmp n sR hB).C) : HA n c.1 := (w c).1.1
 
 /-- the tower over the configuration of a family. -/
-def tw (σ : Finset (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) (h : ℕ) : Yy (side M h) := P.tow (famS P n σ) (heldF P n σ w) (cfgF P n σ x w) h
+def tw [LamR] (σ : Finset (P.cmp n sR hB).C) (x : A0Var M → ℝ) (w : ∀ c, (P.cmp n sR hB).Om c) (h : ℕ) : Yy (side M h) := P.tow (famS P n σ) (heldF P n σ w) (cfgF P n σ x w) h
 
 include hN hσ
 
@@ -38,13 +38,13 @@ theorem held_at {c : (P.cmp n sR hB).C} (hc : c ∈ σ) {h : ℕ} (hh : h < g.N)
     exact dif_neg fun e => IsP.HO_dis hσ hh hc' hc hn e.2 hy
   · intro h'; exact absurd hc h'
 
-theorem tw_at {c : (P.cmp n sR hB).C} (hc : c ∈ σ) {h : ℕ} (hh : h < g.N) {y : Si (side M (h + 1))} (hy : y ∈ HO (g := g) {c.1} h) : (tw σ x w (h + 1)).1 y = zc (aw w c) h y := by
+theorem tw_at [LamR] {c : (P.cmp n sR hB).C} (hc : c ∈ σ) {h : ℕ} (hh : h < g.N) {y : Si (side M (h + 1))} (hy : y ∈ HO (g := g) {c.1} h) : (tw σ x w (h + 1)).1 y = zc (aw w c) h y := by
   have h1 : y ∈ HO (famS P n σ) h := by rw [IsP.HO_S hσ hh]; exact mem_biUnion.2 ⟨c, hc, hy⟩
   refine Eq.trans ?_ (held_at hN hσ w hc hh hy)
   exact if_pos h1
 
 /-- the average over a removed coarse site. -/
-theorem avz_at {c : (P.cmp n sR hB).C} (hc : c ∈ σ) {h : ℕ} (hh : h < g.N) {y : Si (side M h)} (hy : y ∈ RR (g := g) {c.1} h) : avz (n := side M h) (cl (tw σ x w (h + 1)).2) (tw σ x w (h + 1)).1 y = mn (aw w c) h y := by
+theorem avz_at [LamR] {c : (P.cmp n sR hB).C} (hc : c ∈ σ) {h : ℕ} (hh : h < g.N) {y : Si (side M h)} (hy : y ∈ RR (g := g) {c.1} h) : avz (n := side M h) (cl (tw σ x w (h + 1)).2) (tw σ x w (h + 1)).1 y = mn (aw w c) h y := by
   have h1 : (tw σ x w (h + 1)).2 = fib (n := side M h) (tw σ x w h).2 (lnk (n := side M h) (TyR.raw P h (famS P n σ) (tw σ x w h) (heldF P n σ w) fun u => P.shf h (famS P n σ) (tw σ x w h) (heldF P n σ w) u + (0 : Lb (side M h) → ℝ) u)) := rfl
   rw [h1]
   refine (FsP.avz_fib (n := side M h) _ _ _ y).trans ?_
@@ -57,14 +57,14 @@ theorem avz_at {c : (P.cmp n sR hB).C} (hc : c ∈ σ) {h : ℕ} (hh : h < g.N) 
   exact hy
 
 /-- the exponent of a kernel at a removed coarse site. -/
-theorem ker_at {c : (P.cmp n sR hB).C} (hc : c ∈ σ) {h : ℕ} (hh : h < g.N) {y : Si (side M h)} (hy : y ∈ RR (g := g) {c.1} h) :
+theorem ker_at [LamR] {c : (P.cmp n sR hB).C} (hc : c ∈ σ) {h : ℕ} (hh : h < g.N) {y : Si (side M h)} (hy : y ∈ RR (g := g) {c.1} h) :
     Real.pi⁻¹ * Real.exp (-(1 / 2) * kerX (n := side M h) (tw σ x w h) (tw σ x w (h + 1)) y) = gk (mn (aw w c) h y) ((tw σ x w h).1 y) := by
   unfold kerX gk
   rw [avz_at hN hσ x w hc hh hy]
 
 omit hN hσ in
 /-- on the unit lattice. -/
-theorem tw0 (y : Si M) : (tw σ x w 0).1 y = ((P.rho + labF P n σ x w (Sum.inl y) : ℝ) : ℂ) := rfl
+theorem tw0 [LamR] (y : Si M) : (tw σ x w 0).1 y = ((P.rho + labF P n σ x w (Sum.inl y) : ℝ) : ℂ) := rfl
 
 /-! ### the products over the components -/
 
@@ -124,7 +124,7 @@ def vl : (h : ℕ) → Si (side M h) → ℂ
   | h + 1 => zc a h
 
 /-- the factors of one component: kernels at the removed coarse sites and the quartic term. -/
-theorem one_c (hD : ∀ j, j < n → ∀ y ∈ HO (g := g) {c} j, y ∈ D (j + 1) → y ∈ RR (g := g) {c} (j + 1)) (hz : ∀ j, j < n → ∀ y ∈ HO (g := g) {c} j, y ∉ D (j + 1) → ‖zc a j y‖ ≤ B (j + 1)) :
+theorem one_c [LamR] (hD : ∀ j, j < n → ∀ y ∈ HO (g := g) {c} j, y ∈ D (j + 1) → y ∈ RR (g := g) {c} (j + 1)) (hz : ∀ j, j < n → ∀ y ∈ HO (g := g) {c} j, y ∉ D (j + 1) → ‖zc a j y‖ ≤ B (j + 1)) :
     ENNReal.ofReal ((∏ h ∈ range g.N, ∏ y ∈ RR (g := g) {c} h, gk (mn a h y) (vl a v0 h y)) * ∏ y ∈ HO (g := g) {c} n, qk K e R (zc a n y)) ≤
       (∏ h, fh n c D B K e R h a) * ENNReal.ofReal (∏ y ∈ (RR (g := g) {c} 0).filter (fun y => y ∈ D 0), gk (mn a 0 y) (v0 y)) := by
   have g0 : ∀ m z, 0 ≤ gk m z := gk_nn

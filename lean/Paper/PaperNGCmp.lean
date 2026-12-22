@@ -424,7 +424,7 @@ variable {E : Expo (P.cmp n sR hB)}
 theorem nuS_eq (q : ℝ) (F : ∀ σ : Finset (P.cmp n sR hB).C, Pnt (P.cmp n sR hB) σ → ℝ) : nuS P E q F = nuK E (lamS P) (HS P q) F := rfl
 
 /-- the mass of the model is the sum over the families. -/
-theorem mass_eq (hE : E.Conv) (hP : 0 ≤ E.P) (hI : FlP.IntUAt P n E) : ‖∑ σ ∈ (P.cmp n sR hB).fam ∅, E.intStr σ‖ = (mdR P n).real Set.univ := by
+theorem mass_eq [LamR] (hE : E.Conv) (hP : 0 ≤ E.P) (hI : FlP.IntUAt P n E) : ‖∑ σ ∈ (P.cmp n sR hB).fam ∅, E.intStr σ‖ = (mdR P n).real Set.univ := by
   have h2 := hI (fun _ => 1) measurable_const ⟨1, fun _ => by simp⟩ fun _ _ => rfl
   have h3 : ∫ _q, (1 : ℝ) ∂(FlP.mdP P n) = (FlP.mdP P n).real Set.univ := by simp
   rw [h3] at h2
@@ -436,7 +436,7 @@ theorem mass_eq (hE : E.Conv) (hP : 0 ≤ E.P) (hI : FlP.IntUAt P n E) : ‖∑ 
   exact Real.norm_of_nonneg measureReal_nonneg
 
 /-- **Jensen's inequality in the model.** -/
-theorem low_true (hI : FlP.IntUAt P n E) (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀) (hm : 0 < (mdR P n).real Set.univ) {q lam : ℝ} (hq' : qOK q) (hl : 0 ≤ lam) :
+theorem low_true [LamR] (hI : FlP.IntUAt P n E) (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀) (hm : 0 < (mdR P n).real Set.univ) {q lam : ℝ} (hq' : qOK q) (hl : 0 ≤ lam) :
     Real.exp (-(lam * ∑ z, meanMd P n fun x => hq P q z (avN (n + 1) x.1.2))) * (mdR P n).real Set.univ ≤ Zw E lam (HS P q) := by
   have : IsFiniteMeasure (mdR P n) := FlP.fin_mdP (n := n) he hx
   have hmz : ∀ z, Measurable fun x : Yy (side M (n + 1)) × Cl (side M (n + 1)) => hq P q z (avN (n + 1) x.1.2) := fun z => (hq_ms q z).comp FlP.ms_av
@@ -591,7 +591,7 @@ section Point
 
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {n : ℕ} {hB : GeomB g (40 * g.r)} {E : Expo (P.cmp n (40 * g.r) hB)}
 
-theorem point {κ₀ C : ℝ} (hκ : 0 < κ₀) (hC : 0 ≤ C) (hE : E.Conv) (hPE : E.P = P.Pw) (hI : FlP.IntUAt P n E) (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀)
+theorem point [LamR] {κ₀ C : ℝ} (hκ : 0 < κ₀) (hC : 0 ≤ C) (hE : E.Conv) (hPE : E.P = P.Pw) (hI : FlP.IntUAt P n E) (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀)
     (hl : 16 ≤ P.LL 0) (hl4 : 4 / κ₀ ≤ P.LL 0) (hD : 544 * Dn κ₀ C * P.LL 0 ^ 38 * Real.exp (-P.LL 0) ≤ 1 / 2) (hr : P.LL 0 ≤ (g.r : ℝ)) (hrM : 100 * g.r ≤ M) (hee : P.p.eh 0 = Real.exp (-P.LL 0))
     (hBk : ∀ (s₀ : ℕ) (W : ℝ), (∀ c, s₀ ≤ ((P.cmp n (40 * g.r) hB).S c).card) → 2 ≤ W → W ≤ Real.exp (κ₀ * s₀ / 4) →
       0 < (E.intStr ∅).re ∧
@@ -676,7 +676,7 @@ theorem k6_spec {γ Ct : ℝ} (h1 : 0 ≤ 4 * Ct) (h2 : 0 < γ / 4000) : ∃ Cq 
 
 set_option maxHeartbeats 1600000 in
 /-- **`CmpT` from the library and `BulkW`.** -/
-theorem cmpOf : CmpOf := by
+theorem cmpOf [LamR] : CmpOf := by
   intro _ hBW hIU h4 h6 h7 h8 h9 δ Mc gM k hδ hMc hg0 hg1 F1 F3 hol
   obtain ⟨γ₀, hγ₀, H⟩ := (((((TPre.tg hIU).and (TPre.tg h4)).and (TPre.tg h6)).and (TPre.tg h7)).and (TPre.tg h8)).and (TPre.tg h9) δ Mc gM k hδ hMc hg0 hg1 F1 F3 hol
   refine ⟨γ₀, hγ₀, fun A hA e1 e2 e3 e4 hγ => ?_⟩
@@ -687,10 +687,10 @@ theorem cmpOf : CmpOf := by
   obtain ⟨η₀, hη₀, H⟩ := H cR hc hc'
   refine ⟨η₀, hη₀, fun δ₀ hd hd' => ?_⟩
   obtain ⟨C₀, hC₀, H⟩ := H δ₀ hd hd'
-  refine ⟨max C₀ (max 2 (δ₀ ^ 2 / 150)), hC₀.trans (le_max_left _ _), fun Ct hCt a b _ _ => ?_⟩
+  refine ⟨max C₀ (max 2 (lamLo * δ₀ ^ 2 / 150)), hC₀.trans (le_max_left _ _), fun Ct hCt a b _ _ => ?_⟩
   have hCt1 : C₀ ≤ Ct := (le_max_left _ _).trans hCt
   have hCt2 : 2 ≤ Ct := ((le_max_left _ _).trans (le_max_right _ _)).trans hCt
-  have hCt3 : δ₀ ^ 2 / 150 ≤ Ct := ((le_max_right _ _).trans (le_max_right _ _)).trans hCt
+  have hCt3 : lamLo * δ₀ ^ 2 / 150 ≤ Ct := ((le_max_right _ _).trans (le_max_right _ _)).trans hCt
   have hCt0 : 0 < Ct := by linarith
   have hγA := hA.γ_pos
   obtain ⟨Cq, hκ', hCq, hS6⟩ := k6_spec (γ := A.γ) (Ct := Ct) (by linarith) (by positivity)
@@ -698,7 +698,7 @@ theorem cmpOf : CmpOf := by
   rw [← hκd] at hκ' hS6
   have hCq0 : 0 < Cq := by linarith
   have hκ0 : 0 < κ' / 16 := by positivity
-  have hcls : Cls (δ₀ ^ 2 / 150) Ct (1 / Ct) κ' Cq (κ' / 16) (1 / Ct) :=
+  have hcls : Cls (lamLo * δ₀ ^ 2 / 150) Ct (1 / Ct) κ' Cq (κ' / 16) (1 / Ct) :=
     ⟨by positivity, hCt3, by linarith, by positivity, hκ', hCq, hκ0, le_rfl, by positivity, one_div_le_one_div_of_le (by norm_num) hCt2⟩
   obtain ⟨τ, C, hτ, hC, hBk⟩ := hBW (Kd := Ct) hcls
   let u1 : PP := ⟨(1, 1), one_pos, one_pos⟩

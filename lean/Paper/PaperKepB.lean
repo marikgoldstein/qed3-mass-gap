@@ -166,15 +166,15 @@ theorem ball_mass {B : ℝ} (hB : 0 ≤ B) : ∫⁻ z : ℂ, ENNReal.ofReal (if 
   congr 1
   rw [NNReal.coe_real_pi, mul_comm]
 
-/-- the quartic term of the finest level. -/
-def qk (K e R : ℝ) (z : ℂ) : ℝ := Real.exp (-(e ^ 2 / 16 * (‖z‖ ^ 2 - R ^ 2) ^ 2 - K * e ^ 2 * ‖z‖ ^ 2))
+/-- the factor of what is kept of the quartic term of the finest level (`lamLo e²/16`), with the mass term. -/
+def qk [LamR] (K e R : ℝ) (z : ℂ) : ℝ := Real.exp (-(lamLo * e ^ 2 / 16 * (‖z‖ ^ 2 - R ^ 2) ^ 2 - K * e ^ 2 * ‖z‖ ^ 2))
 
-theorem qk_ms (K e R : ℝ) : Measurable (qk K e R) := by unfold qk; fun_prop
+theorem qk_ms [LamR] (K e R : ℝ) : Measurable (qk K e R) := by unfold qk; fun_prop
 
-def Cq (K : ℝ) : ℝ := Real.exp (3 * K) * (3 * Real.pi) + Real.exp (32 * K ^ 2 + 2) * (4 * Real.pi)
+def Cq [LamR] (K : ℝ) : ℝ := Real.exp (3 * K) * (3 * Real.pi) + Real.exp (32 * K ^ 2 / lamLo + 2 / lamLo) * (4 * Real.pi)
 
-theorem qk_mass {K e R : ℝ} (hK : 0 ≤ K) (he : 0 < e) (he1 : e ≤ 1) (hR : 0 ≤ R) (hR1 : e * R ≤ 1) : ∫⁻ z : ℂ, ENNReal.ofReal (qk K e R z) ≤ ENNReal.ofReal (Cq K / e ^ 2) := by
-  have h1 : ∀ z : ℂ, qk K e R z ≤ Real.exp (3 * K) * (if ‖z‖ ≤ Real.sqrt (2 * R ^ 2 + 1) then 1 else 0) + Real.exp (32 * K ^ 2 + 2) * Real.exp (-(e / 4) * ‖z‖ ^ 2) := by
+theorem qk_mass [LamR] {K e R : ℝ} (hK : 0 ≤ K) (he : 0 < e) (he1 : e ≤ 1) (hR : 0 ≤ R) (hR1 : e * R ≤ 1) : ∫⁻ z : ℂ, ENNReal.ofReal (qk K e R z) ≤ ENNReal.ofReal (Cq K / e ^ 2) := by
+  have h1 : ∀ z : ℂ, qk K e R z ≤ Real.exp (3 * K) * (if ‖z‖ ≤ Real.sqrt (2 * R ^ 2 + 1) then 1 else 0) + Real.exp (32 * K ^ 2 / lamLo + 2 / lamLo) * Real.exp (-(e / 4) * ‖z‖ ^ 2) := by
     intro z
     set s : ℝ := ‖z‖ ^ 2 with hs
     have hs0 : 0 ≤ s := sq_nonneg _
@@ -194,7 +194,7 @@ theorem qk_mass {K e R : ℝ} (hK : 0 ≤ K) (he : 0 < e) (he1 : e ≤ 1) (hR : 
           rw [mul_assoc]
           refine mul_le_mul_of_nonneg_left ?_ hK
           nlinarith [mul_le_mul_of_nonneg_left h2 (sq_nonneg e)]
-        have h5 : 0 ≤ e ^ 2 / 16 * (s - R ^ 2) ^ 2 := by positivity
+        have h5 : 0 ≤ lamLo * e ^ 2 / 16 * (s - R ^ 2) ^ 2 := by positivity
         linarith
       exact h3.trans (le_add_of_nonneg_right (by positivity))
     · rw [if_neg h, mul_zero, zero_add, ← Real.exp_add]
@@ -207,17 +207,26 @@ theorem qk_mass {K e R : ℝ} (hK : 0 ≤ K) (he : 0 < e) (he1 : e ≤ 1) (hR : 
       rw [← hs]
       refine Real.exp_le_exp.2 ?_
       have h3 : s ^ 2 / 4 ≤ (s - R ^ 2) ^ 2 := by nlinarith [sq_nonneg R]
-      have h4 : e ^ 2 / 16 * (s ^ 2 / 4) ≤ e ^ 2 / 16 * (s - R ^ 2) ^ 2 := mul_le_mul_of_nonneg_left h3 (by positivity)
-      have h5 : K * e ^ 2 * s ≤ e ^ 2 * (s ^ 2 / 128 + 32 * K ^ 2) := by
-        have h6 : K * s ≤ s ^ 2 / 128 + 32 * K ^ 2 := by nlinarith [sq_nonneg (s / 8 - 8 * K), sq_nonneg (s - 64 * K)]
-        nlinarith [mul_le_mul_of_nonneg_left h6 (sq_nonneg e)]
-      have h7 : e ^ 2 * (32 * K ^ 2) ≤ 32 * K ^ 2 := by nlinarith [sq_nonneg K]
-      have h8 : e * s / 4 ≤ e ^ 2 * s ^ 2 / 128 + 2 := by nlinarith [sq_nonneg (e * s - 16)]
-      nlinarith
-  calc ∫⁻ z : ℂ, ENNReal.ofReal (qk K e R z) ≤ ∫⁻ z : ℂ, (ENNReal.ofReal (Real.exp (3 * K)) * ENNReal.ofReal (if ‖z‖ ≤ Real.sqrt (2 * R ^ 2 + 1) then 1 else 0) + ENNReal.ofReal (Real.exp (32 * K ^ 2 + 2)) * ENNReal.ofReal (Real.exp (-(e / 4) * ‖z‖ ^ 2))) := by
+      have h4 : lamLo * e ^ 2 / 16 * (s ^ 2 / 4) ≤ lamLo * e ^ 2 / 16 * (s - R ^ 2) ^ 2 := mul_le_mul_of_nonneg_left h3 (by positivity)
+      have h5 : K * e ^ 2 * s ≤ e ^ 2 * (lamLo * s ^ 2 / 128 + 32 * K ^ 2 / lamLo) := by
+        have h6 : K * s ≤ lamLo * s ^ 2 / 128 + 32 * K ^ 2 / lamLo := by
+          have e1 : lamLo * s ^ 2 / 128 + 32 * K ^ 2 / lamLo - K * s = (lamLo * s - 64 * K) ^ 2 / (128 * lamLo) := by field_simp; ring
+          have e2 : 0 ≤ (lamLo * s - 64 * K) ^ 2 / (128 * lamLo) := by positivity
+          linarith
+        calc K * e ^ 2 * s = e ^ 2 * (K * s) := by ring
+          _ ≤ _ := mul_le_mul_of_nonneg_left h6 (sq_nonneg e)
+      have h7 : e ^ 2 * (32 * K ^ 2 / lamLo) ≤ 32 * K ^ 2 / lamLo := mul_le_of_le_one_left (by positivity) he2
+      have h8 : e * s / 4 ≤ lamLo * e ^ 2 * s ^ 2 / 128 + 2 / lamLo := by
+        have e1 : lamLo * e ^ 2 * s ^ 2 / 128 + 2 / lamLo - e * s / 4 = (lamLo * (e * s) - 16) ^ 2 / (128 * lamLo) := by field_simp; ring
+        have e2 : 0 ≤ (lamLo * (e * s) - 16) ^ 2 / (128 * lamLo) := by positivity
+        linarith
+      have h9 : e ^ 2 * (lamLo * s ^ 2 / 128 + 32 * K ^ 2 / lamLo) = lamLo * e ^ 2 * s ^ 2 / 128 + e ^ 2 * (32 * K ^ 2 / lamLo) := by ring
+      have h10 : lamLo * e ^ 2 / 16 * (s ^ 2 / 4) = lamLo * e ^ 2 * s ^ 2 / 128 + lamLo * e ^ 2 * s ^ 2 / 128 := by ring
+      linarith
+  calc ∫⁻ z : ℂ, ENNReal.ofReal (qk K e R z) ≤ ∫⁻ z : ℂ, (ENNReal.ofReal (Real.exp (3 * K)) * ENNReal.ofReal (if ‖z‖ ≤ Real.sqrt (2 * R ^ 2 + 1) then 1 else 0) + ENNReal.ofReal (Real.exp (32 * K ^ 2 / lamLo + 2 / lamLo)) * ENNReal.ofReal (Real.exp (-(e / 4) * ‖z‖ ^ 2))) := by
         refine lintegral_mono fun z => (ENNReal.ofReal_le_ofReal (h1 z)).trans (le_of_eq ?_)
         rw [ENNReal.ofReal_add (by split_ifs <;> positivity) (by positivity), ENNReal.ofReal_mul (Real.exp_pos _).le, ENNReal.ofReal_mul (Real.exp_pos _).le]
-    _ = ENNReal.ofReal (Real.exp (3 * K)) * ENNReal.ofReal (Real.pi * Real.sqrt (2 * R ^ 2 + 1) ^ 2) + ENNReal.ofReal (Real.exp (32 * K ^ 2 + 2)) * ENNReal.ofReal (Real.pi / (e / 4)) := by
+    _ = ENNReal.ofReal (Real.exp (3 * K)) * ENNReal.ofReal (Real.pi * Real.sqrt (2 * R ^ 2 + 1) ^ 2) + ENNReal.ofReal (Real.exp (32 * K ^ 2 / lamLo + 2 / lamLo)) * ENNReal.ofReal (Real.pi / (e / 4)) := by
         have m1 : Measurable fun z : ℂ => ENNReal.ofReal (if ‖z‖ ≤ Real.sqrt (2 * R ^ 2 + 1) then 1 else 0) := (Measurable.ite (measurableSet_le measurable_norm measurable_const) measurable_const measurable_const).ennreal_ofReal
         rw [lintegral_add_left (m1.const_mul _), lintegral_const_mul _ m1, lintegral_const_mul _ (by fun_prop), ball_mass (Real.sqrt_nonneg _), gau_all (by positivity)]
     _ ≤ ENNReal.ofReal (Cq K / e ^ 2) := by
@@ -235,7 +244,7 @@ theorem qk_mass {K e R : ℝ} (hK : 0 ≤ K) (he : 0 < e) (he1 : e ≤ 1) (hR : 
           rw [le_div_iff₀ (by positivity)]
           have h2 : (2 * R ^ 2 + 1) * e ^ 2 ≤ 3 := by nlinarith
           nlinarith
-        · rw [mul_div_assoc]
+        · rw [mul_div_assoc (Real.exp _)]
           refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
           rw [le_div_iff₀ (by positivity)]
           have h2 : Real.pi / (e / 4) * e ^ 2 = 4 * Real.pi * e := by field_simp

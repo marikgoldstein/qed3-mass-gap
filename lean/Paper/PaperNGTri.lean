@@ -87,7 +87,7 @@ theorem iR_off (q' : Cube M) (x : A0Var M → ℝ) : iR (A0Var M) (offQ own {q'}
   unfold offQ
   by_cases h : own u = q' <;> simp [h]
 
-theorem Qq_D (he : 0 < P.p.eh 0) {r : ℝ} (hr : 0 < r) (hh : ∀ q, DifferentiableOn ℂ (GE P q) (ball 0 r)) (q : Cube M) (x : A0Var M → ℝ) :
+theorem Qq_D [LamR] (he : 0 < P.p.eh 0) {r : ℝ} (hr : 0 < r) (hh : ∀ q, DifferentiableOn ℂ (GE P q) (ball 0 r)) (q : Cube M) (x : A0Var M → ℝ) :
     P.Qq q x = 1 / 2 * (iteratedFDeriv ℂ 2 (GE P q) 0 fun _ => iR (A0Var M) x).re := by
   have h0 : iR (A0Var M) 0 ∈ ball (0 : A0Var M → ℂ) r := by rw [map_zero]; exact mem_ball_self hr
   have h1 := reD (hh q) 2 h0 (fun _ => x)
@@ -99,7 +99,7 @@ theorem Qq_D (he : 0 < P.p.eh 0) {r : ℝ} (hr : 0 < r) (hh : ∀ q, Differentia
   rw [e]
 
 /-- **one cube of labels changes the function at a far cube little.** -/
-theorem Vq_dec (he : 0 < P.p.eh 0) (he1 : P.p.eh 0 ≤ 1) {Ct : ℝ} (hCt : 1 ≤ Ct) (fE : FamB own dC (GE P) (1 / (Ct * P.p.eh 0)) (Ct / P.p.eh 0 ^ 2) (1 / Ct)) (fW : FamB own dC (GW P) (1 / (Ct * P.p.eh 0)) Ct (1 / Ct))
+theorem Vq_dec [LamR] (he : 0 < P.p.eh 0) (he1 : P.p.eh 0 ≤ 1) {Ct : ℝ} (hCt : 1 ≤ Ct) (fE : FamB own dC (GE P) (1 / (Ct * P.p.eh 0)) (Ct / P.p.eh 0 ^ 2) (1 / Ct)) (fW : FamB own dC (GW P) (1 / (Ct * P.p.eh 0)) Ct (1 / Ct))
     (fL : FamB own dC (Glg P) (1 / (Ct * P.p.eh 0)) Ct (1 / Ct)) {x : A0Var M → ℝ} (hx : ‖x‖ < 1 / (Ct * P.p.eh 0)) (q q' : Cube M) :
     |Vq P q x - Vq P q (offQ own {q'} x)| ≤ 19 * Ct / P.p.eh 0 ^ 2 * Real.exp (-(1 / Ct * dC q q')) := by
   set r := 1 / (Ct * P.p.eh 0) with hr
@@ -262,7 +262,7 @@ section Parts
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g}
 
 /-- the global function at the far cubes. -/
-theorem far_V {Ct D : ℝ} (hCt : 1 ≤ Ct) (hD : 0 ≤ D) (hdec : ∀ x : A0Var M → ℝ, (∀ u, |x u| ≤ P.Pw) → ∀ q q', |Vq P q x - Vq P q (offQ own {q'} x)| ≤ D * Real.exp (-(1 / Ct * dC q q')))
+theorem far_V [LamR] {Ct D : ℝ} (hCt : 1 ≤ Ct) (hD : 0 ≤ D) (hdec : ∀ x : A0Var M → ℝ, (∀ u, |x u| ≤ P.Pw) → ∀ q q', |Vq P q x - Vq P q (offQ own {q'} x)| ≤ D * Real.exp (-(1 / Ct * dC q q')))
     {R : ℕ} {z : Cube M} {x x' : A0Var M → ℝ} (hx : ∀ u, |x u| ≤ P.Pw) (hx' : ∀ u, |x' u| ≤ P.Pw) (he : ∀ u, own u ∉ Ball z R → x u = x' u) :
     |∑ q ∈ (Ball z (2 * R))ᶜ, (Vq P q x - Vq P q x')| ≤ (2 * (R : ℝ) + 1) ^ 3 * (2 * D * ToP.Ssh (1 / Ct / 4)) * Real.exp (-(1 / Ct / 2 * R)) := by
   have hC0 : 0 < Ct := by linarith
@@ -289,7 +289,7 @@ theorem far_V {Ct D : ℝ} (hCt : 1 ≤ Ct) (hD : 0 ≤ D) (hdec : ∀ x : A0Var
   refine (mul_le_mul_of_nonneg_left h7 (by positivity)).trans (le_of_eq (by ring))
 
 /-- the holes do not matter at the cubes near `z`. -/
-theorem hole_V {Ct D : ℝ} (hCt : 1 ≤ Ct) (hD : 0 ≤ D) (hdec : ∀ x : A0Var M → ℝ, (∀ u, |x u| ≤ P.Pw) → ∀ q q', |Vq P q x - Vq P q (offQ own {q'} x)| ≤ D * Real.exp (-(1 / Ct * dC q q')))
+theorem hole_V [LamR] {Ct D : ℝ} (hCt : 1 ≤ Ct) (hD : 0 ≤ D) (hdec : ∀ x : A0Var M → ℝ, (∀ u, |x u| ≤ P.Pw) → ∀ q q', |Vq P q x - Vq P q (offQ own {q'} x)| ≤ D * Real.exp (-(1 / Ct * dC q q')))
     {R : ℕ} {q : Cube M} (S : Finset (Cube M)) (hS : ∀ q' ∈ S, 2 * R < dT q q') {x : A0Var M → ℝ} (hx : ∀ u, |x u| ≤ P.Pw) :
     |Vq P q x - Vq P q (offQ own S x)| ≤ D * ToP.Ssh (1 / Ct / 4) * Real.exp (-(1 / Ct / 2 * R)) := by
   have hC0 : 0 < Ct := by linarith
@@ -352,7 +352,7 @@ end Parts
 /-! ## the statement -/
 
 /-- as `NGloc.TPre.raise`, with a threshold that may depend on the rate `γ` too. -/
-theorem TPre.raiseA {C C' : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h : TPre C) (L : ℝ → ℝ → ℝ)
+theorem TPre.raiseA [LamR] {C C' : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h : TPre C) (L : ℝ → ℝ → ℝ)
     (hC : ∀ (A : RBase) (K cR Ct a b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g), 0 < A.γ → 1 ≤ Ct → L A.γ Ct ≤ P.LL 0 → C A K cR Ct a b P → C' A K cR Ct a b P) : TPre C' := by
   intro δ Mc gM k hδ hMc h0 h1 F1 F3 hol
   obtain ⟨γ₁, a1, H₁⟩ := h δ Mc gM k hδ hMc h0 h1 F1 F3 hol
@@ -433,7 +433,7 @@ theorem num3 {γ Ct l : ℝ} {R : ℕ} (hC : 1 ≤ Ct) (hl : 1 ≤ l) (h1 : l ^ 
     _ = _ := one_mul _
 
 set_option maxHeartbeats 3200000 in
-theorem l3T_of (hL : LocHyp) (hF : FamT) (hN : NearT) : L3T := by
+theorem l3T_of [LamR] (hL : LocHyp) (hF : FamT) (hN : NearT) : L3T := by
   choose lF h1l hlF using thr3
   refine TPre.raiseA (hL.and (hF.and hN)) lF ?_
   intro A K cR Ct a b M κ _ g P hγ hCt hl hP n hn hB hM L E hE z σ hσ hz x x' w hx hx' he hΦ

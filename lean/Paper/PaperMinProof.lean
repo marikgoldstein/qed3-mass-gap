@@ -1521,16 +1521,16 @@ theorem lapdiff_NB {α : s.Om → Bf M N} {ψ : s.Om → Sc M N} {c : ℝ} (hc :
   · simp; ring
 
 /-- the nonlinear part of the scalar equation. -/
-def R1 (h : ℕ) (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (ζ : Sc M h) (x : Si (side M N)) : ℂ := A0 M N h ψ x - eqS h x₀ α ψ ψ' ζ x - (pc N h : ℂ) * ζ (prj N h x)
+def R1 [LamR] (h : ℕ) (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (ζ : Sc M h) (x : Si (side M N)) : ℂ := A0 M N h ψ x - eqS h x₀ α ψ ψ' ζ x - (pc N h : ℂ) * ζ (prj N h x)
 
 omit hs hg hg1 in
 theorem A0_lap (φ : Si (side M N) → ℂ) (x : Si (side M N)) : A0 M N h φ x = lapA 0 φ x + (pc N h : ℂ) * ((1 / 125 : ℂ) ^ (N - h) * ∑ x' ∈ fib N h (prj N h x), φ x') := by
   rw [A0_apply]; unfold lapA; simp
 
 omit hs hg hg1 in
-theorem R1_eq (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (ζ : Sc M h) (x : Si (side M N)) : R1 h x₀ α ψ ψ' ζ x =
+theorem R1_eq [LamR] (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (ζ : Sc M h) (x : Si (side M N)) : R1 h x₀ α ψ ψ' ζ x =
     (lapA 0 ψ x - lapA α ψ x) + (pc N h : ℂ) * ((1 / 125 : ℂ) ^ (N - h) * ∑ x' ∈ fib N h (prj N h x), (-(Complex.exp (Complex.I * (th N h α x' - th N h α x)) - 1)) * ψ x' +
-      (Complex.exp (-Complex.I * th N h α x) - 1) * ζ (prj N h x)) - 1 / 2 * (ψ' x * ψ x - (x₀ : ℂ) ^ 2) * ψ x := by
+      (Complex.exp (-Complex.I * th N h α x) - 1) * ζ (prj N h x)) - 4 * lamR * (ψ' x * ψ x - (x₀ : ℂ) ^ 2) * ψ x := by
   unfold R1 eqS
   rw [A0_lap]
   have e1 : ∑ x' ∈ fib N h (prj N h x), (-(Complex.exp (Complex.I * (th N h α x' - th N h α x)) - 1)) * ψ x' =
@@ -1544,21 +1544,24 @@ theorem R1_eq (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (ζ : Sc M h) (x : Si
   have e3 : ((pin (N - h) * (1 / 25 : ℝ) ^ (N - h) : ℝ) : ℂ) = (pc N h : ℂ) := rfl
   rw [e1, e2, e3]; ring
 
-theorem cub_NB {x₀ : ℝ} {ψ ψ' : s.Om → Sc M N} {c : ℝ} (hc : 0 ≤ c) (hc1 : 1000 * c ≤ 1) (hx0 : 0 ≤ x₀) (hx : x₀ ≤ c * lu N h) (x : Si (side M N))
+theorem cub_NB [LamR] {x₀ : ℝ} {ψ ψ' : s.Om → Sc M N} {c : ℝ} (hc : 0 ≤ c) (hc1 : 1000 * c ≤ 1) (hx0 : 0 ≤ x₀) (hx : x₀ ≤ c * lu N h) (x : Si (side M N))
     (hψ : s.NB x (fun ω => ψ ω x) (c * lu N h)) (hψ' : s.NB x (fun ω => ψ' ω x) (c * lu N h)) :
-    s.NB x (fun ω => 1 / 2 * (ψ' ω x * ψ ω x - (x₀ : ℂ) ^ 2) * ψ ω x) (c ^ 2 * lu N h ^ 3) := by
+    s.NB x (fun ω => 4 * lamR * (ψ' ω x * ψ ω x - (x₀ : ℂ) ^ 2) * ψ ω x) (lamHi * c ^ 2 * lu N h ^ 3) := by
   have h0 := lu_pos (N := N) (h := h)
   have b1 : s.NB x (fun _ => (x₀ : ℂ) ^ 2) ((c * lu N h) ^ 2) := (Sys.NB.const x ((x₀ : ℂ) ^ 2)).mono (by
     rw [norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hx0]; gcongr)
-  refine (((((hψ'.mul hψ).sub b1).const_mul (1 / 2))).mul hψ).mono ?_
-  have : ‖(1 / 2 : ℂ)‖ = 1 / 2 := by norm_num
-  rw [this]
+  refine (((((hψ'.mul hψ).sub b1).const_mul (4 * (lamR : ℂ)))).mul hψ).mono ?_
+  have e4 : ‖(4 * (lamR : ℂ) : ℂ)‖ = 4 * lamR := by
+    rw [show (4 * (lamR : ℂ) : ℂ) = ((4 * lamR : ℝ) : ℂ) by push_cast; ring, Complex.norm_real, Real.norm_of_nonneg (mul_nonneg (by norm_num) lamR_pos.le)]
+  rw [e4]
   have h3 : 0 ≤ c ^ 2 * lu N h ^ 3 := by positivity
-  nlinarith
+  have h4 : c * (lamHi * (c ^ 2 * lu N h ^ 3)) ≤ 1 * (lamHi * (c ^ 2 * lu N h ^ 3)) := mul_le_mul_of_nonneg_right (by linarith) (mul_nonneg lamHi_pos.le h3)
+  have h5 : 8 * lamR * (c * (c ^ 2 * lu N h ^ 3)) ≤ lamHi * (c * (c ^ 2 * lu N h ^ 3)) := mul_le_mul_of_nonneg_right le_lamHi (mul_nonneg hc h3)
+  linarith
 
-theorem R1_NB (hhN : h < N) {x₀ : ℝ} {α : s.Om → Bf M N} {ψ ψ' : s.Om → Sc M N} {ζ : s.Om → Sc M h} {c : ℝ} (hc : 0 ≤ c) (hc1 : 1000 * c ≤ 1) (hx0 : 0 ≤ x₀) (hx : x₀ ≤ c * lu N h)
+theorem R1_NB [LamR] (hhN : h < N) {x₀ : ℝ} {α : s.Om → Bf M N} {ψ ψ' : s.Om → Sc M N} {ζ : s.Om → Sc M h} {c : ℝ} (hc : 0 ≤ c) (hc1 : 1000 * c ≤ 1) (hx0 : 0 ≤ x₀) (hx : x₀ ≤ c * lu N h)
     (hα : Ab N h s α c) (hψ : Sb N h s ψ c) (hψ' : Sb N h s ψ' c) (hζ : Zb N h s ζ c) (x : Si (side M N)) :
-    s.NB x (fun ω => R1 h x₀ (α ω) (ψ ω) (ψ' ω) (ζ ω) x) (12000 * c ^ 2 * lu N h ^ 3) := by
+    s.NB x (fun ω => R1 h x₀ (α ω) (ψ ω) (ψ' ω) (ζ ω) x) (12000 * (lamHi * c ^ 2) * lu N h ^ 3) := by
   have h0 := lu_pos (N := N) (h := h)
   have hp := pc_bd hhN
   have t0 := th_Ab hs hg hg1 hc hα x
@@ -1573,6 +1576,7 @@ theorem R1_NB (hhN : h < N) {x₀ : ℝ} {α : s.Om → Bf M N} {ψ ψ' : s.Om �
   rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by nlinarith)]
   have h2 : pc N h * (5184 * c ^ 2 * lu N h + 2 * (216 * c) * (c * lu N h)) ≤ 2 * lu N h ^ 2 * (5184 * c ^ 2 * lu N h + 2 * (216 * c) * (c * lu N h)) := mul_le_mul_of_nonneg_right hp.2 (by positivity)
   have h3 : 0 ≤ c ^ 2 * lu N h ^ 3 := by positivity
+  have h4 : c ^ 2 * lu N h ^ 3 ≤ lamHi * (c ^ 2 * lu N h ^ 3) := le_mul_of_one_le_left h3 one_le_lamHi
   nlinarith
 
 /-- the current. -/
@@ -1792,7 +1796,7 @@ theorem A0_cj (φ : Sc M N) (x : Si (side M N)) : (starRingEnd ℂ) (A0 M N h φ
   rw [A0_apply, A0_apply]
   simp only [map_sum, cj_apply, map_add, map_sub, map_mul, map_pow, map_div₀, map_one, cj_ofNat, Complex.conj_ofReal]
 
-theorem R1_cj (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (ζ : Sc M h) (x : Si (side M N)) :
+theorem R1_cj [LamR] (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (ζ : Sc M h) (x : Si (side M N)) :
     (starRingEnd ℂ) (R1 h x₀ α ψ ψ' ζ x) = R1 h x₀ (-cj α) (cj ψ) (cj ψ') (cj ζ) x := by
   unfold R1 eqS
   simp only [map_sub, map_add, map_mul, A0_cj, lapA_cj, mea_cj, cj_exp', Complex.conj_ofReal, map_pow, map_div₀, map_one, cj_ofNat, th_neg, th_cj, cj_apply, exn']
@@ -1844,7 +1848,7 @@ theorem mea_diff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {α : E 
   have h1 := fun x => th_diff (h := h) hα x
   unfold mea; fun_prop
 
-theorem R1_diff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (x₀ : ℝ) {α : E → Bf M N} (hα : Differentiable ℂ α) {ψ ψ' : E → Sc M N} (hψ : Differentiable ℂ ψ) (hψ' : Differentiable ℂ ψ')
+theorem R1_diff [LamR] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (x₀ : ℝ) {α : E → Bf M N} (hα : Differentiable ℂ α) {ψ ψ' : E → Sc M N} (hψ : Differentiable ℂ ψ) (hψ' : Differentiable ℂ ψ')
     {ζ : E → Sc M h} (hζ : Differentiable ℂ ζ) (x : Si (side M N)) : Differentiable ℂ fun p => R1 h x₀ (α p) (ψ p) (ψ' p) (ζ p) x := by
   have h1 := th_diff (h := h) hα x
   have h2 := mea_diff (h := h) hα hψ (prj N h x)
@@ -2019,7 +2023,7 @@ theorem cV_add (v w : Vc M N) : cV (v + w) = cV v + cV w := by
 /-! ## the fixed point form of the critical equations -/
 
 /-- the map whose fixed points are the critical configurations: a linear part in the data and a quadratically small part. -/
-structure TM (K : GKer M N δ Mc) (h : ℕ) (x₀ g Cl Cn : ℝ) where
+structure TM [LamR] (K : GKer M N δ Mc) (h : ℕ) (x₀ g Cl Cn : ℝ) where
   L : Dc M h → Vc M N
   Φ : Vc M N × Dc M h → Vc M N
   crit : ∀ v d, Crit K h x₀ (toF v) d.1 d.2.1 d.2.2 ↔ L d + Φ (v, d) = v
@@ -2034,9 +2038,9 @@ structure TM (K : GKer M N δ Mc) (h : ℕ) (x₀ g Cl Cn : ℝ) where
 
 /-- the constants. -/
 def Clin (δ Mc C : ℝ) : ℝ := 4 + 2 * C + cK δ Mc
-def Cnl (δ Mc C : ℝ) : ℝ := 12000 * C + 2000000 * cK δ Mc ^ 3
+def Cnl [LamR] (δ Mc C : ℝ) : ℝ := 12000 * lamHi * C + 2000000 * cK δ Mc ^ 3
 
-theorem tm_top (hg : 0 ≤ g) (hg1 : g ≤ 1) (K : GKer M N δ Mc) (x₀ : ℝ) {C : ℝ} (hC : 0 ≤ C) (hMc : 0 ≤ Mc) : Nonempty (TM K N x₀ g (Clin δ Mc C) (Cnl δ Mc C)) := by
+theorem tm_top [LamR] (hg : 0 ≤ g) (hg1 : g ≤ 1) (K : GKer M N δ Mc) (x₀ : ℝ) {C : ℝ} (hC : 0 ≤ C) (hMc : 0 ≤ Mc) : Nonempty (TM K N x₀ g (Clin δ Mc C) (Cnl δ Mc C)) := by
   have hc := cK_nonneg (δ := δ) hMc
   have hl : lu N N = 1 := by simp [lu]
   refine ⟨{ L := fun d => (fun x => d.1 (prj N N x), fun x => d.2.1 (prj N N x), fun b => d.2.2 (prj N N b.1, b.2)), Φ := fun _ => 0, crit := ?_, L_sub := fun _ _ => rfl, L_bd := ?_, Φ_bd := ?_, L_cj := fun _ => rfl, Φ_cj := fun _ _ => ?_, Φ_zero := rfl, L_diff := by fun_prop, Φ_diff := by fun_prop }⟩
@@ -2070,10 +2074,10 @@ theorem tm_top (hg : 0 ≤ g) (hg1 : g ≤ 1) (K : GKer M N δ Mc) (x₀ : ℝ) 
     refine (h1.congr fun ω => by rw [map_zero]).mono ?_
     rw [norm_zero]
     have := (nV_scl (h := N) j).1
-    unfold Cnl; positivity
+    have := lamHi_pos; unfold Cnl; positivity
   · refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> funext x <;> simp [cV, cj]
 
-theorem tm_low (hh : h < N) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hgδ : g ≤ δ / 2) (hδ : 0 < δ) (K : GKer M N δ Mc) {x₀ : ℝ} (hx0 : 0 ≤ x₀) {C : ℝ} (hC : 0 ≤ C) (hMc : 0 ≤ Mc) (S : SG M N h g C) :
+theorem tm_low [LamR] (hh : h < N) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hgδ : g ≤ δ / 2) (hδ : 0 < δ) (K : GKer M N δ Mc) {x₀ : ℝ} (hx0 : 0 ≤ x₀) {C : ℝ} (hC : 0 ≤ C) (hMc : 0 ≤ Mc) (S : SG M N h g C) :
     Nonempty (TM K h x₀ g (Clin δ Mc C) (Cnl δ Mc C)) := by
   have hc := cK_nonneg (δ := δ) hMc
   have h0 := lu_pos (N := N) (h := h)
@@ -2153,13 +2157,17 @@ theorem tm_low (hh : h < N) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hgδ : g ≤ δ / 2)
       have : x₀ = x₀ * 5 ^ (N - h) * lu N h := by rw [mul_assoc, mul_comm (5 ^ (N - h)) (lu N h), lu_mul, mul_one]
       rw [this]; exact mul_le_mul_of_nonneg_right hx h0.le
     have hc1' : 1000 * c ≤ 1 := by linarith
-    have hCn : C * (12000 * c ^ 2) ≤ Cnl δ Mc C * c ^ 2 := by unfold Cnl; have : 0 ≤ cK δ Mc ^ 3 * c ^ 2 := by positivity
-                                                              nlinarith
-    have hCn2 : cK δ Mc ^ 3 * (2000000 * c ^ 2) ≤ Cnl δ Mc C * c ^ 2 := by unfold Cnl; have : 0 ≤ C * c ^ 2 := by positivity
-                                                                           nlinarith
+    have hCn : C * (12000 * (lamHi * c ^ 2)) ≤ Cnl δ Mc C * c ^ 2 := by
+      unfold Cnl
+      have : 0 ≤ cK δ Mc ^ 3 * c ^ 2 := by positivity
+      linarith
+    have hCn2 : cK δ Mc ^ 3 * (2000000 * c ^ 2) ≤ Cnl δ Mc C * c ^ 2 := by
+      unfold Cnl
+      have : 0 ≤ lamHi * (C * c ^ 2) := mul_nonneg lamHi_pos.le (by positivity)
+      linarith
     have hJ := curJ_NB hs hg hg1 hh (F := fun ω => toF (X ω).1) hc0.le hc1' v3 v1 v2 d1 d2
-    refine nV_iff.2 ⟨sg s hs _ (12000 * c ^ 2) _ (by positivity) hCn (R1_NB hs hg hg1 hh hc0.le hc1' hx0 hx' v3 v1 v2 d1),
-      sg s hs _ (12000 * c ^ 2) _ (by positivity) hCn (R1_NB hs hg hg1 hh hc0.le hc1' hx0 hx' v3.neg v2 v1 d2), fun b => ?_, fun b ν => ?_⟩
+    refine nV_iff.2 ⟨sg s hs _ (12000 * (lamHi * c ^ 2)) _ (mul_nonneg (by norm_num) (mul_nonneg lamHi_pos.le (sq_nonneg c))) hCn (R1_NB hs hg hg1 hh hc0.le hc1' hx0 hx' v3 v1 v2 d1),
+      sg s hs _ (12000 * (lamHi * c ^ 2)) _ (mul_nonneg (by norm_num) (mul_nonneg lamHi_pos.le (sq_nonneg c))) hCn (R1_NB hs hg hg1 hh hc0.le hc1' hx0 hx' v3.neg v2 v1 d2), fun b => ?_, fun b ν => ?_⟩
     · refine (DD_NB hs hg hg1 hgδ hδ hMc K (by positivity) hJ b).neg.mono ?_
       calc _ = cK δ Mc ^ 3 * (2000000 * c ^ 2) * (25 ^ (N - h) * lu N h ^ 3) := by ring
         _ ≤ _ := by rw [hL2]; exact mul_le_mul_of_nonneg_right hCn2 h0.le
@@ -2341,12 +2349,14 @@ theorem lapmean_NB (hhN : h ≤ N) {ψ : s.Om → Sc M N} {c : ℝ} (hc : 0 ≤ 
     calc _ = 108 * c * lu N h ^ 2 * ((1 / 125 : ℝ) ^ (N - h) * 25 ^ (N - h)) := by push_cast; ring
       _ = _ := by rw [e2]; ring
 
-theorem zeta_NB (hhN : h < N) {x₀ : ℝ} {α : s.Om → Bf M N} {ψ ψ' : s.Om → Sc M N} {ζ : s.Om → Sc M h} {c : ℝ} (hc : 0 ≤ c) (hc1 : 10000 * c ≤ 1) (hx0 : 0 ≤ x₀) (hx : x₀ ≤ c * lu N h)
+theorem zeta_NB [LamR] (hhN : h < N) {x₀ : ℝ} {α : s.Om → Bf M N} {ψ ψ' : s.Om → Sc M N} {ζ : s.Om → Sc M h} {c : ℝ} (hc : 0 ≤ c) (hcL : 10000 * (lamHi * c) ≤ 1) (hx0 : 0 ≤ x₀) (hx : x₀ ≤ c * lu N h)
     (hα : Ab N h s α c) (hψ : Sb N h s ψ c) (hψ' : Sb N h s ψ' c) (hE : ∀ ω x, eqS h x₀ (α ω) (ψ ω) (ψ' ω) (ζ ω) x = 0) : Zb N h s ζ (300 * c) := by
   intro z
   have h0 := lu_pos (N := N) (h := h)
   have hp := pc_bd hhN
+  have hc1 : 10000 * c ≤ 1 := by have := le_mul_of_one_le_left hc one_le_lamHi; linarith
   have hc1' : 1000 * c ≤ 1 := by linarith
+  have hk : ∀ t : ℝ, 0 ≤ t → t ≤ lamHi * t := fun t ht => le_mul_of_one_le_left ht one_le_lamHi
   set y := prj N h z with hy
   -- the mean of the phases
   have r1 : s.NB z (fun ω => (1 / 125 : ℂ) ^ (N - h) * ∑ x ∈ fib N h y, -(Complex.exp (-Complex.I * th N h (α ω) x) - 1)) (1296 * c) := by
@@ -2354,9 +2364,9 @@ theorem zeta_NB (hhN : h < N) {x₀ : ℝ} {α : s.Om → Bf M N} {ψ ψ' : s.Om
     exact ((expm (nimul (mvb hs hg hg1 hhN.le (mem_fib.1 hx) (th_Ab hs hg hg1 hc hα x))) (by linarith)).neg).mono (le_of_eq (by ring))
   -- the mean of the kinetic term and of the potential
   have r2 := lapmean_NB hs hg hg1 hhN.le hc hψ z
-  have r3 : s.NB z (fun ω => (1 / 125 : ℂ) ^ (N - h) * ∑ x ∈ fib N h y, (-(lapA 0 (ψ ω) x - lapA (α ω) (ψ ω) x) + 1 / 2 * (ψ' ω x * ψ ω x - (x₀ : ℂ) ^ 2) * ψ ω x)) (570 * c ^ 2 * lu N h ^ 3) := by
-    refine mean_NB hhN.le y (f := fun x ω => -(lapA 0 (ψ ω) x - lapA (α ω) (ψ ω) x) + 1 / 2 * (ψ' ω x * ψ ω x - (x₀ : ℂ) ^ 2) * ψ ω x) fun x hx' => ?_
-    refine (mvb hs hg hg1 hhN.le (mem_fib.1 hx') ((lapdiff_NB hs hg hg1 hc hc1' hα hψ x).neg.add (cub_NB hs hg hg1 hc hc1' hx0 hx x (hψ.f x) (hψ'.f x)))).mono (le_of_eq (by ring))
+  have r3 : s.NB z (fun ω => (1 / 125 : ℂ) ^ (N - h) * ∑ x ∈ fib N h y, (-(lapA 0 (ψ ω) x - lapA (α ω) (ψ ω) x) + 4 * lamR * (ψ' ω x * ψ ω x - (x₀ : ℂ) ^ 2) * ψ ω x)) (570 * (lamHi * c ^ 2) * lu N h ^ 3) := by
+    refine mean_NB hhN.le y (f := fun x ω => -(lapA 0 (ψ ω) x - lapA (α ω) (ψ ω) x) + 4 * lamR * (ψ' ω x * ψ ω x - (x₀ : ℂ) ^ 2) * ψ ω x) fun x hx' => ?_
+    refine (mvb hs hg hg1 hhN.le (mem_fib.1 hx') ((lapdiff_NB hs hg hg1 hc hc1' hα hψ x).neg.add (cub_NB hs hg hg1 hc hc1' hx0 hx x (hψ.f x) (hψ'.f x)))).mono (by have := hk (c ^ 2 * lu N h ^ 3) (by positivity); linarith)
   have r4 := mea_NB hs hg hg1 hhN.le hc hc1' hα hψ.f z
   have hr : 1296 * c < 1 := by linarith
   have hpc : 0 < pc N h := by have : 0 < lu N h ^ 2 := by positivity
@@ -2368,7 +2378,7 @@ theorem zeta_NB (hhN : h < N) {x₀ : ℝ} {α : s.Om → Bf M N} {ψ ψ' : s.Om
       rw [Finset.sum_const, card_fib hhN.le, nsmul_eq_mul]; push_cast; rw [mul_one, ← mul_pow]; norm_num
     have e2 : 1 - (1 / 125 : ℂ) ^ (N - h) * ∑ x ∈ fib N h y, -(Complex.exp (-Complex.I * th N h (α ω) x) - 1) = (1 / 125 : ℂ) ^ (N - h) * ∑ x ∈ fib N h y, Complex.exp (-Complex.I * th N h (α ω) x) := by
       rw [Finset.sum_neg_distrib, Finset.sum_sub_distrib]; linear_combination -e1
-    have e3 : (1 / 125 : ℂ) ^ (N - h) * ∑ x ∈ fib N h y, lapA 0 (ψ ω) x + (1 / 125 : ℂ) ^ (N - h) * ∑ x ∈ fib N h y, (-(lapA 0 (ψ ω) x - lapA (α ω) (ψ ω) x) + 1 / 2 * (ψ' ω x * ψ ω x - (x₀ : ℂ) ^ 2) * ψ ω x) =
+    have e3 : (1 / 125 : ℂ) ^ (N - h) * ∑ x ∈ fib N h y, lapA 0 (ψ ω) x + (1 / 125 : ℂ) ^ (N - h) * ∑ x ∈ fib N h y, (-(lapA 0 (ψ ω) x - lapA (α ω) (ψ ω) x) + 4 * lamR * (ψ' ω x * ψ ω x - (x₀ : ℂ) ^ 2) * ψ ω x) =
         (pc N h : ℂ) * ((1 / 125 : ℂ) ^ (N - h) * ∑ x ∈ fib N h y, Complex.exp (-Complex.I * th N h (α ω) x)) * (ζ ω y - mea N h (α ω) (ψ ω) y) := by
       rw [← mul_add, ← Finset.sum_add_distrib, mul_assoc, mul_assoc, Finset.sum_mul, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
       refine Finset.sum_congr rfl fun x hx => ?_
@@ -2386,9 +2396,12 @@ theorem zeta_NB (hhN : h < N) {x₀ : ℝ} {α : s.Om → Bf M N} {ψ ψ' : s.Om
   · rw [norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hpc]
     have h1 : (1 - 1296 * c)⁻¹ ≤ 2 := by rw [inv_le_comm₀ (by linarith) (by norm_num)]; linarith
     have h2 : (pc N h)⁻¹ ≤ (lu N h ^ 2)⁻¹ := inv_anti₀ (by positivity) hp.1
-    have h3 : 570 * c ^ 2 * lu N h ^ 3 ≤ c * lu N h ^ 3 := by have : 0 ≤ c * lu N h ^ 3 := by positivity
-                                                              nlinarith
-    have h4 : (pc N h)⁻¹ * ((108 * c * lu N h ^ 3 + 570 * c ^ 2 * lu N h ^ 3) * (1 - 1296 * c)⁻¹) ≤ (lu N h ^ 2)⁻¹ * ((109 * c * lu N h ^ 3) * 2) := by
+    have h3 : 570 * (lamHi * c ^ 2) * lu N h ^ 3 ≤ c * lu N h ^ 3 := by
+      have e1 : 0 ≤ c * lu N h ^ 3 := by positivity
+      have e2 : 10000 * (lamHi * c) * (c * lu N h ^ 3) ≤ 1 * (c * lu N h ^ 3) := mul_le_mul_of_nonneg_right hcL e1
+      have e3 : 0 ≤ lamHi * c * (c * lu N h ^ 3) := mul_nonneg (mul_nonneg lamHi_pos.le hc) e1
+      linarith
+    have h4 : (pc N h)⁻¹ * ((108 * c * lu N h ^ 3 + 570 * (lamHi * c ^ 2) * lu N h ^ 3) * (1 - 1296 * c)⁻¹) ≤ (lu N h ^ 2)⁻¹ * ((109 * c * lu N h ^ 3) * 2) := by
       have h5 : 0 ≤ (1 - 1296 * c)⁻¹ := inv_nonneg.2 (by linarith)
       gcongr
       linarith
@@ -2397,7 +2410,7 @@ theorem zeta_NB (hhN : h < N) {x₀ : ℝ} {α : s.Om → Bf M N} {ψ ψ' : s.Om
     rw [h5] at h4
     linarith
 
-theorem dat_NB (hhN : h ≤ N) (K : GKer M N δ Mc) {x₀ : ℝ} {v : s.Om → Vc M N} {d : s.Om → Dc M h} {c : ℝ} (hc : 0 ≤ c) (hc1 : 10000 * c ≤ 1) (hx0 : 0 ≤ x₀) (hx : x₀ * 5 ^ (N - h) ≤ c)
+theorem dat_NB [LamR] (hhN : h ≤ N) (K : GKer M N δ Mc) {x₀ : ℝ} {v : s.Om → Vc M N} {d : s.Om → Dc M h} {c : ℝ} (hc : 0 ≤ c) (hcL : 10000 * (lamHi * c) ≤ 1) (hx0 : 0 ≤ x₀) (hx : x₀ * 5 ^ (N - h) ≤ c)
     (hv : (nV M N h).N s v c) (hE : ∀ ω, Crit K h x₀ (toF (v ω)) (d ω).1 (d ω).2.1 (d ω).2.2) : (nD M N h).N s d (300 * c) := by
   have h0 := lu_pos (N := N) (h := h)
   have hcl : 0 ≤ c * lu N h := by positivity
@@ -2410,7 +2423,7 @@ theorem dat_NB (hhN : h ≤ N) (K : GKer M N δ Mc) {x₀ : ℝ} {v : s.Om → V
     rw [← (hE ω).avg]; rfl
   rcases eq_or_lt_of_le hhN with rfl | hlt
   · exact nD_iff.2 ⟨fun x => ((v1.f x).congr fun ω => ((hE ω).top rfl x).1).mono (by linarith), fun x => ((v2.f x).congr fun ω => ((hE ω).top rfl x).2).mono (by linarith), ha⟩
-  · exact nD_iff.2 ⟨zeta_NB hs hg hg1 hlt hc hc1 hx0 hx' v3 v1 v2 fun ω x => ((hE ω).sca hlt x).1, zeta_NB hs hg hg1 hlt hc hc1 hx0 hx' v3.neg v2 v1 fun ω x => ((hE ω).sca hlt x).2, ha⟩
+  · exact nD_iff.2 ⟨zeta_NB hs hg hg1 hlt hc hcL hx0 hx' v3 v1 v2 fun ω x => ((hE ω).sca hlt x).1, zeta_NB hs hg hg1 hlt hc hcL hx0 hx' v3.neg v2 v1 fun ω x => ((hE ω).sca hlt x).2, ha⟩
 
 end
 
@@ -2521,6 +2534,7 @@ theorem N_const_zero {Q V : Type} [AddCommGroup V] [Module ℂ V] {n : Nrm Q V} 
   ((Sys.NB.const (s := s) (n.pos j) (0 : ℂ)).congr fun ω => by rw [hv ω, map_zero]).mono (by rw [norm_zero]; exact mul_nonneg hc (hn j))
 
 section
+variable [LamR]
 variable (T : TM K h x₀ g Cl Cn) (hCl : 0 ≤ Cl) (hCn : 0 ≤ Cn) {c : ℝ} (hc0 : 0 < c) (hc1 : 2 * c ≤ 1 / 1000) (hc2 : 16 * Cn * c ≤ 1) (hx : x₀ * 5 ^ (N - h) ≤ c)
 include T hCl hCn hc0 hc1 hc2 hx
 
@@ -2795,7 +2809,7 @@ theorem sysPt_H (hg : 0 ≤ g) : SysH N h g (SysPt (Si (side M N))) := fun q q' 
   rw [one_mul, mul_one]; exact Real.one_le_exp (by positivity)
 
 /-- the data of a critical configuration are determined by the configuration. -/
-theorem crit_data (hhN : h ≤ N) {K : GKer M N δ Mc} {F : FF M N} (d d' : Dc M h) (H : Crit K h x₀ F d.1 d.2.1 d.2.2) (H' : Crit K h x₀ F d'.1 d'.2.1 d'.2.2) : d = d' := by
+theorem crit_data [LamR] (hhN : h ≤ N) {K : GKer M N δ Mc} {F : FF M N} (d d' : Dc M h) (H : Crit K h x₀ F d.1 d.2.1 d.2.2) (H' : Crit K h x₀ F d'.1 d'.2.1 d'.2.2) : d = d' := by
   have e3 : d.2.2 = d'.2.2 := H.avg.symm.trans H'.avg
   rcases eq_or_lt_of_le hhN with rfl | hlt
   · refine Prod.ext (funext fun y => ?_) (Prod.ext (funext fun y => ?_) e3)
@@ -2819,22 +2833,24 @@ theorem crit_data (hhN : h ≤ N) {K : GKer M N δ Mc} {F : FF M N} (d d' : Dc M
     exact Prod.ext (key _ _ _ _ _ (fun x => (H.sca hlt x).1) fun x => (H'.sca hlt x).1) (Prod.ext (key _ _ _ _ _ (fun x => (H.sca hlt x).2) fun x => (H'.sca hlt x).2) e3)
 
 /-- the constants of Lemma 6.3 from the constants of the map. -/
-structure Cst (Cl Cn c c₀ c₂ Cm : ℝ) : Prop where
+structure Cst [LamR] (Cl Cn c c₀ c₂ Cm : ℝ) : Prop where
   Cl1 : 0 ≤ Cl
   Cn0 : 0 ≤ Cn
   c_pos : 0 < c
   c_le : 10000 * c ≤ 1
+  c_lam : 10000 * (lamHi * c) ≤ 1
   c_Cn : 16 * Cn * c ≤ 1
   c0 : c₀ = c / 5000
   Cm_eq : Cm = 20 * (Cl + 1)
   c2_pos : 0 < c₂
   c2 : Cm * c₂ = c₀ / 25
 
-theorem Cst.c2_le {Cl Cn c c₀ c₂ Cm : ℝ} (H : Cst Cl Cn c c₀ c₂ Cm) : c₂ ≤ c₀ / 25 := by
+theorem Cst.c2_le [LamR] {Cl Cn c c₀ c₂ Cm : ℝ} (H : Cst Cl Cn c c₀ c₂ Cm) : c₂ ≤ c₀ / 25 := by
   have h1 := H.c2; have h2 := H.Cm_eq; have h3 := H.Cl1; have h4 := H.c2_pos
   rw [← h1]; nlinarith
 
 section
+variable [LamR]
 variable {Cl Cn c c₀ c₂ Cm : ℝ} (H : Cst Cl Cn c c₀ c₂ Cm) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hhN : h ≤ N) {K : GKer M N δ Mc} (T : TM K h x₀ g Cl Cn) (hx0 : 0 ≤ x₀) (hx : x₀ * 5 ^ (N - h) ≤ c₂)
 include H hg hg1 hhN T hx0 hx
 
@@ -2846,7 +2862,8 @@ theorem of_crit (hs : SysH N h g s) {F : s.Om → FF M N} {ζ ζ' : s.Om → Sc 
   have hc0 : 0 < c₀ := by rw [h3]; positivity
   have a1 := of_fbd hs hg hg1 hhN (c := c') (by linarith) (by linarith) hF
   refine ⟨a1, ?_, fun ω => (T.crit (ofF (F ω)) (ζ ω, ζ' ω, a ω)).1 (hE ω)⟩
-  exact (dat_NB hs hg hg1 hhN K (d := fun ω => (ζ ω, ζ' ω, a ω)) (c := 7 * c') (by linarith) (by linarith) hx0 (by linarith) a1 hE).mono nD_scl (by linarith)
+  exact (dat_NB hs hg hg1 hhN K (d := fun ω => (ζ ω, ζ' ω, a ω)) (c := 7 * c') (by linarith)
+    (by have a2 := H.c_lam; have a3 := mul_le_mul_of_nonneg_left (hc'1.trans h3.le) lamHi_pos.le; have a4 := mul_nonneg lamHi_pos.le h1.le; linarith) hx0 (by linarith) a1 hE).mono nD_scl (by linarith)
 
 theorem exF1 (hs : SysH N h g s) (ζ ζ' : s.Om → Sc M h) (a : s.Om → Bf M h) (τ : ℝ) (hτ : 0 ≤ τ) (hτ2 : τ ≤ c₂) (hD : DBd N h s ζ ζ' a τ) :
     ∃ F : s.Om → FF M N, (∀ ω, Crit K h x₀ (F ω) (ζ ω) (ζ' ω) (a ω)) ∧ FBd N h s F (Cm * τ) ∧ ∀ ω, DReal (ζ ω) (ζ' ω) (a ω) → (F ω).Real := by
@@ -2938,7 +2955,7 @@ namespace PaperLean
 open MiP
 
 /-- the printed inputs give the constants of Lemma 6.3 for every small rate, with the holomorphic dependence on the data. -/
-theorem minAllHol : LitScalar → ∀ (δ Mc : ℝ), 0 < δ → 1 ≤ Mc → ∃ g₀ : ℝ, 0 < g₀ ∧ ∀ g : ℝ, 0 < g → g ≤ g₀ → ∃ k : MinC, MinF1 δ Mc g k ∧ MinF3 δ Mc g k ∧ MinHol δ Mc k := by
+theorem minAllHol [LamR] : LitScalar → ∀ (δ Mc : ℝ), 0 < δ → 1 ≤ Mc → ∃ g₀ : ℝ, 0 < g₀ ∧ ∀ g : ℝ, 0 < g → g ≤ g₀ → ∃ k : MinC, MinF1 δ Mc g k ∧ MinF3 δ Mc g k ∧ MinHol δ Mc k := by
   intro hL δ Mc hδ hMc
   obtain ⟨M₁, δ₀, C, hM₁, hδ₀, hC, HS⟩ := scalarG hL
   refine ⟨min 1 (min (δ / 2) (δ₀ / 2)), by positivity, fun g hg hg0 => ?_⟩
@@ -2949,6 +2966,7 @@ theorem minAllHol : LitScalar → ∀ (δ Mc : ℝ), 0 < δ → 1 ≤ Mc → ∃
   have hC0 : 0 ≤ C := by linarith
   have hcK := cK_nonneg (δ := δ) hMc0
   have hCl : 0 ≤ Clin δ Mc C := by unfold Clin; positivity
+  have hL0 := lamHi_pos
   have hCn : 0 ≤ Cnl δ Mc C := by unfold Cnl; positivity
   have tm : ∀ (M N h : ℕ) [NeZero M], 2 * M₁ ∣ M → h ≤ N → ∀ (K : GKer M N δ Mc) (x₀ : ℝ), 0 ≤ x₀ → Nonempty (TM K h x₀ g (Clin δ Mc C) (Cnl δ Mc C)) := by
     intro M N h _ hM hhN K x₀ hx0
@@ -2956,16 +2974,20 @@ theorem minAllHol : LitScalar → ∀ (δ Mc : ℝ), 0 < δ → 1 ≤ Mc → ∃
     · exact tm_top hg.le hg1 K x₀ hC0 hMc0
     · obtain ⟨S⟩ := HS g hg.le hg1 hgδ₀ M N h hM hlt
       exact tm_low hlt hg.le hg1 hgδ hδ K hx0 hC0 hMc0 S
-  set c : ℝ := 1 / (10000 + 16 * Cnl δ Mc C) with hc
+  set c : ℝ := 1 / (lamHi * (10000 + 16 * Cnl δ Mc C)) with hc
   have hc0 : 0 < c := by positivity
-  have hcD : c * (10000 + 16 * Cnl δ Mc C) = 1 := by rw [hc]; field_simp
-  have hcCn : 0 ≤ Cnl δ Mc C * c := by positivity
+  have hcD : lamHi * c * (10000 + 16 * Cnl δ Mc C) = 1 := by
+    have e1 : 0 < 10000 + 16 * Cnl δ Mc C := by positivity
+    rw [hc]; field_simp
+  have hca : c ≤ lamHi * c := le_mul_of_one_le_left hc0.le one_le_lamHi
+  have hcCn : 0 ≤ Cnl δ Mc C * (lamHi * c) := by positivity
+  have hcCn' : Cnl δ Mc C * c ≤ Cnl δ Mc C * (lamHi * c) := mul_le_mul_of_nonneg_left hca hCn
   set Cm : ℝ := 20 * (Clin δ Mc C + 1) with hCm
   have hCm1 : 20 ≤ Cm := by linarith
   have H : Cst (Clin δ Mc C) (Cnl δ Mc C) c (c / 5000) (c / 5000 / 25 / Cm) Cm :=
-    { Cl1 := hCl, Cn0 := hCn, c_pos := hc0, c_le := by linarith, c_Cn := by linarith, c0 := rfl, Cm_eq := hCm, c2_pos := by positivity, c2 := by field_simp }
+    { Cl1 := hCl, Cn0 := hCn, c_pos := hc0, c_le := by linarith, c_lam := by linarith, c_Cn := by linarith, c0 := rfl, Cm_eq := hCm, c2_pos := by positivity, c2 := by field_simp }
   have hc2 := H.c2_le
-  refine ⟨{ c₀ := c / 5000, c₁ := c / 5000 / 25 / Cm, c₂ := c / 5000 / 25 / Cm, Cm := Cm, M₁ := M₁, c₀_pos := by positivity, c₀_le := by linarith [H.c_le], c₁_pos := H.c2_pos, c₂_pos := H.c2_pos,
+  refine ⟨{ c₀ := c / 5000, c₁ := c / 5000 / 25 / Cm, c₂ := c / 5000 / 25 / Cm, Cm := Cm, M₁ := M₁, c₀_pos := by positivity, c₀_le := by linarith [H.c_le], c₀_lam := by linarith [H.c_lam], c₁_pos := H.c2_pos, c₂_pos := H.c2_pos,
             c₂_le := by linarith, Cm_le := by linarith, M₁_pos := hM₁, small := ⟨H.c2.le, H.c2.le⟩ }, ?_, ?_, ?_⟩
   · intro M N h _ hM hhN K x₀ hx0 hx
     obtain ⟨T⟩ := tm M N h hM hhN K x₀ hx0
@@ -2978,7 +3000,7 @@ theorem minAllHol : LitScalar → ∀ (δ Mc : ℝ), 0 < δ → 1 ≤ Mc → ∃
     exact exHol H hg.le hg1 hhN T hx0 hx hU hE hζ ha
 
 /-- Lemma 6.3, existence, uniqueness, bounds, displacements. -/
-theorem minAll : MinAll := fun hL δ Mc hδ hMc => by
+theorem minAll [LamR] : MinAll := fun hL δ Mc hδ hMc => by
   obtain ⟨g₀, h1, h2⟩ := minAllHol hL δ Mc hδ hMc
   exact ⟨g₀, h1, fun g hg hg0 => by obtain ⟨k, k1, k2, -⟩ := h2 g hg hg0; exact ⟨k, k1, k2⟩⟩
 

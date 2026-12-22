@@ -9,7 +9,7 @@ import PaperMinProof
 # F4, the levels between (6.3 (b)): proof of `MinF4All`
 
 The data and the averages of the angles of a critical configuration at all heights `h ≤ i ≤ N`, uniformly in the number of levels; the constant `LeP.cF` is an absolute number (it does not depend on `δ, Mc, g` or on the constants of
-Lemma 6.3), and no smallness of the ball `c₀ ≤ 1` is used.
+Lemma 6.3), and of the smallness of the ball `c₀` only `lamHi c₀ ≤ 1` is used.
 Part 1: the sum of a bond field over a strip between two parallel lines is a sum of plaquettes. Part 2: one step: the change of the phases over a bond minus the line is a mean of sums around closed curves (at most 60 plaquettes each).
 Part 3: the curvature of the averages. Part 4: `Phi`, the angle of a bond of the height `i` with the phases at its ends minus the fine line; recursion in the height; bound `6 * 25^(N-i)` times the fine curvature.
 Parts 5, 6: the covariant difference of the composed mean: pairs of fine sites at the distance `5^(N-i)`. Part 7: the residuals: `res_eq` (a fixed multiple `q ≤ 25^(-(i-h))` of the residual of the height `h`), `res_NB` (the residual of
@@ -627,16 +627,24 @@ theorem lapA_mean {m : ℕ} (hhm : h ≤ m) (hm : m ≤ N) (hm5 : m ≤ h + 5) (
       _ ≤ 108 * c * lu N h ^ 2 * (3125 * lu N h) + 54 * (c * lu N h ^ 3) := by rw [e2]; gcongr
       _ = _ := by ring
 
-theorem pot_NB {ψ' : s.Om → Sc M N} (hψ' : ∀ x, s.NB x (fun ω => ψ' ω x) (c * lu N h)) {x₀ : ℝ} (hx0 : 0 ≤ x₀) (hx : x₀ ≤ lu N h) (x : Si (side M N)) :
-    s.NB x (fun ω => 1 / 2 * (ψ' ω x * ψ ω x - (x₀ : ℂ) ^ 2) * ψ ω x) (c * lu N h ^ 3) := by
+theorem pot_NB [LamR] {ψ' : s.Om → Sc M N} (hψ' : ∀ x, s.NB x (fun ω => ψ' ω x) (c * lu N h)) {x₀ : ℝ} (hx0 : 0 ≤ x₀) (hx : lamHi * c ≤ 1 ∧ lamHi * x₀ ≤ lu N h) (x : Si (side M N)) :
+    s.NB x (fun ω => 4 * lamR * (ψ' ω x * ψ ω x - (x₀ : ℂ) ^ 2) * ψ ω x) (c * lu N h ^ 3) := by
   have h0 := lu_pos (N := N) (h := h)
   have hc0 := H.c0
   have hc1 := H.c1
-  refine ((((hψ' x).mul (H.f x)).sub (Sys.NB.const x ((x₀ : ℂ) ^ 2))).const_mul (1 / 2) |>.mul (H.f x)).mono ?_
-  have e1 : ‖(1 / 2 : ℂ)‖ = 1 / 2 := by norm_num
+  refine ((((hψ' x).mul (H.f x)).sub (Sys.NB.const x ((x₀ : ℂ) ^ 2))).const_mul (4 * (lamR : ℂ)) |>.mul (H.f x)).mono ?_
+  have e4 : ‖(4 * (lamR : ℂ) : ℂ)‖ = 4 * lamR := by
+    rw [show (4 * (lamR : ℂ) : ℂ) = ((4 * lamR : ℝ) : ℂ) by push_cast; ring, Complex.norm_real, Real.norm_of_nonneg (mul_nonneg (by norm_num) lamR_pos.le)]
   have e2 : ‖(x₀ : ℂ) ^ 2‖ = x₀ ^ 2 := by rw [norm_pow, Complex.norm_real, Real.norm_of_nonneg hx0]
-  rw [e1, e2]
-  calc _ ≤ 1 / 2 * (1 * lu N h * (1 * lu N h) + lu N h ^ 2) * (c * lu N h) := by gcongr
+  rw [e4, e2]
+  have k1 : 8 * lamR ≤ lamHi ^ 2 := le_lamHi.trans (by nlinarith [one_le_lamHi])
+  have k2 : lamHi ^ 2 * x₀ ^ 2 ≤ lu N h ^ 2 := by rw [← mul_pow]; exact pow_le_pow_left₀ (mul_nonneg lamHi_pos.le hx0) hx.2 2
+  have k3 : lamHi ^ 2 * (c * lu N h) ^ 2 ≤ lu N h ^ 2 := by
+    have : lamHi * (c * lu N h) ≤ lu N h := by rw [← mul_assoc]; exact mul_le_of_le_one_left h0.le hx.1
+    rw [← mul_pow]; exact pow_le_pow_left₀ (mul_nonneg lamHi_pos.le (mul_nonneg hc0 h0.le)) this 2
+  have k4 := mul_le_mul_of_nonneg_right k1 (sq_nonneg x₀)
+  have k5 := mul_le_mul_of_nonneg_right k1 (sq_nonneg (c * lu N h))
+  calc _ ≤ lu N h ^ 2 * (c * lu N h) := mul_le_mul_of_nonneg_right (by linarith) (mul_nonneg hc0 h0.le)
     _ = _ := by ring
 
 /-- the mean of the phases over a block of the height `m`, five steps above `h` or the finest height. -/
@@ -670,7 +678,7 @@ def cR : ℝ := ca ^ 2 * 675114
 omit hs hg hg1 H in
 theorem cR_pos : 0 < cR := by have := ca_pos; unfold cR; positivity
 
-theorem res_NB (hhN : h < N) {ψ' : s.Om → Sc M N} (hψ' : ∀ x, s.NB x (fun ω => ψ' ω x) (c * lu N h)) {x₀ : ℝ} (hx0 : 0 ≤ x₀) (hx : x₀ ≤ lu N h) {ζ : s.Om → Sc M h}
+theorem res_NB [LamR] (hhN : h < N) {ψ' : s.Om → Sc M N} (hψ' : ∀ x, s.NB x (fun ω => ψ' ω x) (c * lu N h)) {x₀ : ℝ} (hx0 : 0 ≤ x₀) (hx : lamHi * c ≤ 1 ∧ lamHi * x₀ ≤ lu N h) {ζ : s.Om → Sc M h}
     (hE : ∀ ω x, eqS h x₀ (α ω) (ψ ω) (ψ' ω) (ζ ω) x = 0) (x : Si (side M N)) : s.NB x (fun ω => ζ ω (prj N h x) - mea N h (α ω) (ψ ω) (prj N h x)) (cR * (c * lu N h)) := by
   have h0 := lu_pos (N := N) (h := h)
   have hc0 := H.c0
@@ -683,7 +691,7 @@ theorem res_NB (hhN : h < N) {ψ' : s.Om → Sc M N} (hψ' : ∀ x, s.NB x (fun 
   have hp := (pc_bd hhN).1
   have hp0 : 0 < pc N h := lt_of_lt_of_le (by positivity) hp
   have hF := phase_mean hs hg hg1 H hhm hm hm5' x
-  have hP := mean_NB hm (prj N m x) (x := x) (f := fun x' ω => 1 / 2 * (ψ' ω x' * ψ ω x' - (x₀ : ℂ) ^ 2) * ψ ω x') fun x' hx' =>
+  have hP := mean_NB hm (prj N m x) (x := x) (f := fun x' ω => 4 * lamR * (ψ' ω x' * ψ ω x' - (x₀ : ℂ) ^ 2) * ψ ω x') fun x' hx' =>
     mvm hs hg hg1 H hhm hm hx' (pot_NB hs hg hg1 H hψ' hx0 hx x')
   have hS := (lapA_mean hs hg hg1 H hhm hm hm5 x).add hP
   have h1 := (((ebI (th_le hs hg hg1 H le_rfl x) le_rfl).mul (ebn (th_le hs hg hg1 H hhm x) le_rfl)).mul ((hF.inv (by norm_num)).mul hS)).const_mul ((pc N h : ℂ)⁻¹)
@@ -692,7 +700,7 @@ theorem res_NB (hhN : h < N) {ψ' : s.Om → Sc M N} (hψ' : ∀ x, s.NB x (fun 
     have hG := hF.one_sub_ne_zero (by norm_num) ω
     rw [sub_sub_cancel] at hG ⊢
     set G := (1 / 125 : ℂ) ^ (N - m) * ∑ x' ∈ MiP.fib N m (prj N m x), Complex.exp (-Complex.I * th N m (α ω) x') with hGd
-    have e1 : ∀ x' ∈ MiP.fib N m (prj N m x), lapA (α ω) (ψ ω) x' + 1 / 2 * (ψ' ω x' * ψ ω x' - (x₀ : ℂ) ^ 2) * ψ ω x' =
+    have e1 : ∀ x' ∈ MiP.fib N m (prj N m x), lapA (α ω) (ψ ω) x' + 4 * lamR * (ψ' ω x' * ψ ω x' - (x₀ : ℂ) ^ 2) * ψ ω x' =
         (pc N h : ℂ) * (Complex.exp (-Complex.I * th N h (α ω) x) * Complex.exp (Complex.I * th N m (α ω) x) * r) * Complex.exp (-Complex.I * th N m (α ω) x') := by
       intro x' hx'
       have e2 := mem_fib.1 hx'
@@ -708,7 +716,7 @@ theorem res_NB (hhN : h < N) {ψ' : s.Om → Sc M N} (hψ' : ∀ x, s.NB x (fun 
       rw [e7, hr]
       have e8 : (pc N h : ℂ) = ((pin (N - h) * (1 / 25 : ℝ) ^ (N - h) : ℝ) : ℂ) := rfl
       rw [e8]; linear_combination e5
-    have e9 : (1 / 125 : ℂ) ^ (N - m) * ∑ x' ∈ MiP.fib N m (prj N m x), lapA (α ω) (ψ ω) x' + (1 / 125 : ℂ) ^ (N - m) * ∑ x' ∈ MiP.fib N m (prj N m x), 1 / 2 * (ψ' ω x' * ψ ω x' - (x₀ : ℂ) ^ 2) * ψ ω x' =
+    have e9 : (1 / 125 : ℂ) ^ (N - m) * ∑ x' ∈ MiP.fib N m (prj N m x), lapA (α ω) (ψ ω) x' + (1 / 125 : ℂ) ^ (N - m) * ∑ x' ∈ MiP.fib N m (prj N m x), 4 * lamR * (ψ' ω x' * ψ ω x' - (x₀ : ℂ) ^ 2) * ψ ω x' =
         (pc N h : ℂ) * (Complex.exp (-Complex.I * th N h (α ω) x) * Complex.exp (Complex.I * th N m (α ω) x) * r) * G := by
       rw [← mul_add, ← Finset.sum_add_distrib, Finset.sum_congr rfl e1, ← Finset.mul_sum, hGd]; ring
     rw [e9]
@@ -751,13 +759,14 @@ def cZ : ℝ := 3 * ca + ca ^ 2 * cR
 def cDf : ℝ := 3 * cT + ca ^ 2 * cR * (3 * ca + 1)
 
 /-- the data of the heights `h ≤ i ≤ N` that belong to one half of a critical family. -/
-structure HLev (N h : ℕ) (x₀ : ℝ) (α : s.Om → Bf M N) (ψ ψ' : s.Om → Sc M N) (Z : s.Om → ∀ i, Sc M i) : Prop where
+structure HLev [LamR] (N h : ℕ) (x₀ : ℝ) (α : s.Om → Bf M N) (ψ ψ' : s.Om → Sc M N) (Z : s.Om → ∀ i, Sc M i) : Prop where
   top : h = N → ∀ ω x, Z ω h (prj N h x) = ψ ω x
   sca : h < N → ∀ ω x, eqS h x₀ (α ω) (ψ ω) (ψ' ω) (Z ω h) x = 0
   lev : ∀ ω j, h ≤ j → j < N → Z ω (j + 1) = zdn N j (α ω) (ψ ω) (Z ω j)
 
 section
-variable (hs : SysH N h g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (H : Half N h s α ψ c) {ψ' : s.Om → Sc M N} (hψ' : ∀ x, s.NB x (fun ω => ψ' ω x) (c * lu N h)) {x₀ : ℝ} (hx0 : 0 ≤ x₀) (hx : x₀ ≤ lu N h)
+variable [LamR]
+variable (hs : SysH N h g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (H : Half N h s α ψ c) {ψ' : s.Om → Sc M N} (hψ' : ∀ x, s.NB x (fun ω => ψ' ω x) (c * lu N h)) {x₀ : ℝ} (hx0 : 0 ≤ x₀) (hx : lamHi * c ≤ 1 ∧ lamHi * x₀ ≤ lu N h)
   {Z : s.Om → ∀ i, Sc M i} (hZ : HLev N h x₀ α ψ ψ' Z)
 include hs hg hg1 H hψ' hx0 hx hZ
 
@@ -830,8 +839,8 @@ end
 end LeP
 
 open MiP LeP in
-/-- **F4: the levels between** (6.3 (b)), for every rate `g ≤ 1` and every ball `c₀ ≤ 1`. -/
-theorem minF4All : MinF4All := by
+/-- **F4: the levels between** (6.3 (b)), for every rate `g ≤ 1` and all constants `MinC`; of the smallness of the ball `c₀` only `lamHi c₀ ≤ 1` is used. -/
+theorem minF4All [LamR] : MinF4All := by
   intro δ Mc g k _ _ hg hg1
   have hZ0 := cZ_pos
   have hD0 := cDf_pos
@@ -841,11 +850,13 @@ theorem minF4All : MinF4All := by
   have h0 := lu_pos (N := N) (h := h)
   have h3 : (0 : ℝ) < 3 ^ 23 := by positivity
   have h5 : (0 : ℝ) < 5 ^ (N - i) := by positivity
-  have hxl : x₀ ≤ lu N h := by
-    have h1 : x₀ * 5 ^ (N - h) ≤ 1 := (hx.trans k.c₂_le).trans k.c₀_le
+  have hxl : lamHi * c ≤ 1 ∧ lamHi * x₀ ≤ lu N h := by
+    refine ⟨by have := k.lam_le hc; linarith, ?_⟩
+    have h1 : lamHi * (x₀ * 5 ^ (N - h)) ≤ 1 := by have := k.lam_le₂ hx; linarith
     have h2 := lu_mul (N := N) (h := h)
-    have h4 : (0 : ℝ) < 5 ^ (N - h) := by positivity
-    nlinarith
+    calc lamHi * x₀ = lamHi * (x₀ * 5 ^ (N - h)) * lu N h := by linear_combination (-(lamHi * x₀)) * h2
+      _ ≤ 1 * lu N h := mul_le_mul_of_nonneg_right h1 h0.le
+      _ = lu N h := one_mul _
   have H1 : Half N h s (fun ω => (F ω).α) (fun ω => (F ω).ψ) c :=
     ⟨hc0, hc1, hF.α_le, fun b ν => lu_sq (N := N) (h := h) ▸ hF.dα_le b ν, hF.ψ_le, fun b => lu_sq (N := N) (h := h) ▸ hF.dψ_le b⟩
   have H2 : Half N h s (fun ω => -(F ω).α) (fun ω => (F ω).ψ') c :=

@@ -27,7 +27,7 @@ namespace NGana
 open NGloc LhP
 
 /-- a statement with a larger constant: `C'` at `Ct` from `C` at a smaller constant `C₁` with `F C₁ ≤ Ct`. -/
-theorem TPre.lift {C C' : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h : TPre C) (F : ℝ → ℝ)
+theorem TPre.lift [LamR] {C C' : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h : TPre C) (F : ℝ → ℝ)
     (hC : ∀ (A : RBase) (K cR C₁ Ct a b : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g), 1 ≤ C₁ → C₁ ≤ Ct → F C₁ ≤ Ct → C A K cR C₁ a b P → C' A K cR Ct a b P) : TPre C' := by
   intro δ Mc gM k hδ hMc h0 h1 F1 F3 hol
   obtain ⟨γ₁, a1, H₁⟩ := h δ Mc gM k hδ hMc h0 h1 F1 F3 hol
@@ -46,6 +46,7 @@ theorem TPre.lift {C C' : ∀ (_A : RBase) (_K _cR _Ct _a _b : ℝ) {M κ : ℕ}
 /-! ## a local function of the labels -/
 
 section LocF
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC} {gM gf cf BB R : ℝ} {f : Si (side M 0) → FF M g.N → ℂ}
 
 theorem loc_fam (B : ShQ.Ba P.p k gM 0) (hee : 0 ≤ P.p.eh 0) (hf : Loc P.p gf cf 0 f BB) (hg0 : 0 ≤ gf) (hg1 : gf ≤ gM) (hR : 0 < R)
@@ -112,7 +113,7 @@ end LocF
 
 /-! ## the vacuum -/
 
-theorem euT : EuT := by
+theorem euT [LamR] : EuT := by
   refine TPre.of_hy (C := fun {M _} _ {_} P => fderiv ℝ (Eu P) 0 = 0 ∧ ∀ z : Si M, iteratedFDeriv ℝ 3 (Eu P) 0 ![vz P z, vz P z, vz P z] = 0) fun {M _} _ {g} P k gM cs Ce C₄ H h16 => ⟨?_, fun z => ?_⟩
   · refine IsLocalMin.fderiv_eq_zero ?_
     have h0 : Eu P 0 = 0 := sum_eq_zero fun q _ => by
@@ -150,7 +151,7 @@ open RecB.GenPK80.GTiIface (dVar cubeDist1)
 
 def FF1 (C : ℝ) : ℝ := 4 * (C * (4 * RecB.GenPK80.GTiIface.Params.Smu (1 / C)))
 
-theorem vzT : VzT := by
+theorem vzT [LamR] : VzT := by
   refine TPre.lift (formH.and vzRad) FF1 ?_
   intro A K cR C₁ Ct a b M κ _ g P h1 hle hF hP z
   obtain ⟨⟨-, -, -, hinv⟩, hrad⟩ := hP
@@ -195,7 +196,7 @@ theorem to_rate {X B₀ B ρ Ct d : ℝ} (hd : 0 ≤ d) (hC : 0 < Ct) (hρ : 1 /
   rw [e, ← mul_assoc]
   exact mul_le_mul hB (Real.exp_le_exp.2 (by have := mul_le_mul_of_nonneg_right hρ hd; linarith)) (Real.exp_pos _).le ((mul_nonneg hB0 (Real.exp_pos _).le).trans hB)
 
-theorem famT : FamT := by
+theorem famT [LamR] : FamT := by
   intro δ Mc gM k hδ hMc hg hg1 F1 _ hol
   obtain ⟨w, cs, Ce, C₄, hw, hCe, H⟩ := hyEx hδ hMc hg hg1 F1 hol
   have hCm := k.Cm_le
@@ -278,7 +279,7 @@ theorem famT : FamT := by
       · rw [if_neg h, sub_self, norm_zero]; positivity
 
 /-- **L5T.** -/
-theorem l5T : L5T := l5T_of famT vzT euT
+theorem l5T [LamR] : L5T := l5T_of famT vzT euT
 
 end NGana
 

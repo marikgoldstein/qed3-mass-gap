@@ -48,6 +48,7 @@ open NewLeanP5 (cd dT)
 open ShQ (Ba sv famD famP fo foB_le foB_ball cm_c0)
 open TyR (foSL foBL)
 
+variable [LamR]
 variable {M N i : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM : ℝ}
 
 theorem minF1_mono {δ Mc g g' : ℝ} (h : MinF1 δ Mc g k) (hg : g' ≤ g) : MinF1 δ Mc g' k := fun M N i _ a b K x₀ c d =>
@@ -155,6 +156,7 @@ open NewLeanP5 (cd dT)
 open ShQ (Ba sv famD famP fo foB_le foB_ball cm_c0)
 open AdS (Rf DatP ang cuR)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ}
 
 /-- **one reference for all states**, at a cube that is not over the regions in `J`. -/
@@ -319,6 +321,7 @@ noncomputable section
 open NewLeanP5 (cd dT)
 open VeP (AdN ShP RegP nb_emb inJ exK onK reK)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ} {K₁ J : Fam g} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r}
 
 /-- the parameters without the trivial system. -/
@@ -428,6 +431,7 @@ open VeP (AdN ShP RegP nb_emb inJ exK onK reK)
 open TyR (foSL foBL)
 open AdS (Rf DatP ang cuR)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ} {K₁ J : Fam g} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r} {Cd Cp c₁ cb cD Cc Ce : ℝ}
 
 /-- a configuration with a reference is regular. -/
@@ -587,6 +591,7 @@ open AdS (foF Cm8 Rf rhoC pw_step C7 Nr dZ dZ' dA ang cuR pB)
 
 attribute [local implicit_reducible] side
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c₇ Ω cR : ℝ}
 
 /-- the displacement without labels. -/
@@ -709,6 +714,7 @@ open AdS (foF Cm8 Rf rhoC pw_step C7 Nr dZ dZ' dA ang cuR pB)
 
 attribute [local implicit_reducible] side
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ} {Cd Cp c₁ cb cD Cc Ce cs Cc' c₁' g' : ℝ} {Rc : ℕ}
 
 /-- the numbers of one step: `ρ` the size of the difference between the centre and the reference. -/
@@ -861,6 +867,7 @@ open NewLeanP5 (cd dT)
 
 attribute [local implicit_reducible] side
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ} {K₁ J : Fam g}
 
 theorem RR_ovR (c : Str g.p) {i : ℕ} (hi : i ≤ g.N) {x : Si (side M i)} (hx : x ∈ RR {c} i) : x ∈ ovR i c := by
@@ -971,6 +978,7 @@ open AdS (foF Cm8 Rf rhoC C7 Nr ang cuR pB)
 
 attribute [local implicit_reducible] side
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ} {K₁ J : Fam g} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r} {Cd Cp c₁ cb cD Cc Ce cs Cc' c₁' : ℝ} {Rc : ℕ}
 
 theorem ovW_bl {c : Str g.p} (x : Si (side M (h + 1))) : x ∈ ovW (h + 1) c ↔ bl (n := side M h) x ∈ ovW h c := by
@@ -1179,6 +1187,7 @@ open VeP (dat_res nb_emb inJ exK onK reK ex_re stK_ex sysJ_res)
 
 attribute [local implicit_reducible] side
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ} {K₁ J : Fam g} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r} {Cd Cp c₁ cb cD Cc Ce cs Cc' c₁' : ℝ} {Rc : ℕ}
 variable {w : Wd M} {Y : s.Om → (↥J → Bool) → Yy (side M h)} {q : Si (side M h)}
 
@@ -1324,6 +1333,7 @@ open AdS (Rf)
 
 attribute [local implicit_reducible] side
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ} {K₁ J : Fam g} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r} {Cd Cp c₁ cb cD Cc Ce cs Cc' c₁' : ℝ} {Rc : ℕ}
 variable {w : Wd M} {Y : s.Om → (↥J → Bool) → Yy (side M h)} {q : Si (side M h)}
 
@@ -1519,6 +1529,7 @@ open AdS (Rf rhoC)
 
 attribute [local implicit_reducible] side
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ} {K₁ J : Fam g} {s : Sys (Si (side M g.N))} {r : ℝ} {hr : 0 ≤ r} {Cd Cp c₁ cb cD Cc Ce cs Cc' c₁' Cn Cv : ℝ} {Rc : ℕ}
 variable {w : Wd M} {Y : s.Om → (↥J → Bool) → Yy (side M h)} {q : Si (side M h)}
 
@@ -1682,7 +1693,7 @@ open NewLeanP5 (cd dT)
 open TyR (Loc_mono Good_mono L_small sharp_win)
 
 /-- **the vacuum value of the densities of a step** is bounded by a constant that is chosen before `K`. -/
-theorem vs_ex (δ Mc gM : ℝ) (k : MinC) (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hgM : 0 < gM) (hgM1 : gM ≤ 1) (hF1 : MinF1 δ Mc gM k) (hF3 : MinF3 δ Mc gM k) (hHol : MinHol δ Mc k) : ∃ g₁ : ℝ, 0 < g₁ ∧
+theorem vs_ex [LamR] (δ Mc gM : ℝ) (k : MinC) (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hgM : 0 < gM) (hgM1 : gM ≤ 1) (hF1 : MinF1 δ Mc gM k) (hF3 : MinF3 δ Mc gM k) (hHol : MinHol δ Mc k) : ∃ g₁ : ℝ, 0 < g₁ ∧
     ∀ A : RBase, A.OK → A.δ = δ → A.Mc = Mc → A.gM = gM → A.k = k → A.γ ≤ g₁ → ∃ Cv K₀ : ℝ, 1 ≤ Cv ∧ 1 ≤ K₀ ∧ ∀ K : ℝ, K₀ ≤ K → ∃ η₀ : ℝ, 0 < η₀ ∧
       ∀ (cR : ℝ) (M κ : ℕ) [NeZero M] (g : Geom M κ) (P : RPar g), P.Good A K cR η₀ → ∀ h, h < g.N → ∀ q : Si (side M h), |P.vS h q| ≤ Cv := by
   obtain ⟨g₁, hg₁, hg₁64, hS⟩ := stepOne osgood δ Mc gM k hδ hMc hgM hgM1 hF1 hF3 hHol
@@ -1740,7 +1751,7 @@ theorem vs_ex (δ Mc gM : ℝ) (k : MinC) (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hgM :
   exact (Complex.abs_re_le_norm _).trans h2
 
 /-- the parameters of `Ctx` with a smaller domain. -/
-theorem ctx_mono {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR cD Cc Ce cD' : ℝ} (H : LaP.Ctx P A K cR cD Cc Ce) (h0 : 0 < cD') (h1 : cD' ≤ cD) (h2 : 2 * P.c₇ ≤ IrP.tt A.k cD') (h3 : ∀ i, i ≤ g.N → P.p.x₀ * 5 ^ (g.N - i) ≤ cD') : LaP.Ctx P A K cR cD' Cc Ce where
+theorem ctx_mono [LamR] {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR cD Cc Ce cD' : ℝ} (H : LaP.Ctx P A K cR cD Cc Ce) (h0 : 0 < cD') (h1 : cD' ≤ cD) (h2 : 2 * P.c₇ ≤ IrP.tt A.k cD') (h3 : ∀ i, i ≤ g.N → P.p.x₀ * 5 ^ (g.N - i) ≤ cD') : LaP.Ctx P A K cR cD' Cc Ce where
   K1 := H.K1
   ok := H.ok
   good := H.good
@@ -1838,6 +1849,7 @@ theorem e1_le {γ K L L' : ℝ} (hγ : 0 < γ) (hK : 2000 ≤ γ * K) (hL : L + 
   nlinarith
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ} {Cd Cp cb Ce Cc' Cn W η : ℝ} {Rc : ℕ}
 
 /-- the numbers of one step. -/
@@ -2056,6 +2068,7 @@ open NewLeanP5 (cd dT)
 open AdS (Rf rhoC)
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} {h : ℕ} {Cd Cp c₁ cb cD Cc Ce cs Cc' c₁' Cn Cv W η : ℝ} {Rc : ℕ}
 
 theorem nb_empty {S : Sys (Si (side M g.N))} (hS : ¬ Nonempty S.Om) (x : Si (side M g.N)) (F : S.Om → ℂ) {B : ℝ} (hB : 0 ≤ B) : S.NB x F B := (CoP.nb0 x hB).congr fun ω => (hS ⟨ω⟩).elim
@@ -2233,9 +2246,9 @@ open NewLeanP5 (cd dT)
 
 namespace C1P
 /-- what is used of the lemmas without densities, for given parameters. -/
-def Bas (A : RBase) (K cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) : Prop := VeP.AdN P A K cR ∧ VeP.RegP P ∧ VeP.ShP P A K cR ∧ ∀ h, h < g.N → KrP P A K h
+def Bas [LamR] (A : RBase) (K cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) : Prop := VeP.AdN P A K cR ∧ VeP.RegP P ∧ VeP.ShP P A K cR ∧ ∀ h, h < g.N → KrP P A K h
 
-theorem bas : RLem fun A K cR => fun {_ _} _ {_} P => Bas A K cR P :=
+theorem bas [LamR] : RLem fun A K cR => fun {_ _} _ {_} P => Bas A K cR P :=
   VeP.rlem_and admStepN (VeP.rlem_and regLaw (VeP.rlem_and shiftBd krSum))
 
 /-- a small number for one condition. -/
@@ -2284,7 +2297,7 @@ theorem eta_ex {γ K cb cD Cm c5 c6 c7 c8 : ℝ} (hγ : 0 < γ) (hK : 1 ≤ K) (
     (le_of_eq (by ring)).trans (b7 η h0.le (rr.trans (min_le_left _ _))), b8 η h0.le (rr.trans (min_le_right _ _))⟩
 
 /-- the assembly at fixed parameters. -/
-theorem fin {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} (hA : A.OK) {B : ShQ.Cs} {V : ShQ.Cv} {m τ₁ ρv Cp c₁ cb cD cD₀ Cc Ce Cn Cv η η' : ℝ} (C : ShQ.Cls A.δ A.Mc B V m τ₁ ρv) (e3 : A.gM = B.gM) (e4 : A.k = B.k)
+theorem fin [LamR] {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} (hA : A.OK) {B : ShQ.Cs} {V : ShQ.Cv} {m τ₁ ρv Cp c₁ cb cD cD₀ Cc Ce Cn Cv η η' : ℝ} (C : ShQ.Cls A.δ A.Mc B V m τ₁ ρv) (e3 : A.gM = B.gM) (e4 : A.k = B.k)
     (hcm : CmpG A.δ A.Mc A.gM A.k Cp c₁) (hCp : 1 ≤ Cp) (hc₁ : c₁ ≤ A.k.c₂) (hη0 : 0 < η) (hη1 : η ≤ 1) (hPη : P.Good A K cR η) (hBas : Bas A K cR P) (hF : ∀ h, h < g.N → ShQ.Fl P B V A K cR η' h) (X : LaP.Ctx P A K cR cD₀ Cc Ce)
     (hDn : ∀ h, h < g.N → P.RegInd A K cR (h + 1) → ∀ (K₁ J : Fam g) (w : Wd M) (s : Sys (Si (side M g.N))) (r : ℝ) (hr : 0 ≤ r) (Y : s.Om → (↥J → Bool) → Yy (side M h)), IsFam g (K₁ ∪ J) → Disjoint K₁ J → AdmSys A.γ h s J r hr → P.Adm K cR 1 h s K₁ J w Y → DnP P A K Cn h K₁ J w s Y)
     (hv : ∀ h, h < g.N → ∀ q : Si (side M h), |P.vS h q| ≤ Cv) (hcD0 : 0 < cD) (hcD1 : cD ≤ cD₀) (hcD2 : cD ≤ B.cs) (hcb0 : 0 < cb) (hcb1 : Cp * cb ≤ c₁) (hcb2 : Cp * cb ≤ cD) (hCe : 1 ≤ Ce) (hCn : 1 ≤ Cn)
@@ -2322,7 +2335,7 @@ end C1P
 open C1P
 
 /-- **L9, L10.** The bounds of the functions with regions go from the height `h+1` to the height `h`. -/
-theorem stepC1 (hD : DensReg) : StepC1 := by
+theorem stepC1 [LamR] (hD : DensReg) : StepC1 := by
   intro δ Mc gM k hδ hMc hg hg1 F1 F3 hol
   obtain ⟨cH, CH, ν₀, a1, a2, a3, a4, γ₀, a5, HD⟩ := hD δ Mc gM k hδ hMc hg hg1 F1 F3 hol
   obtain ⟨_, _, _, _, _, _, _, γ₁, a6, HB⟩ := bas δ Mc gM k hδ hMc hg hg1 F1 F3 hol

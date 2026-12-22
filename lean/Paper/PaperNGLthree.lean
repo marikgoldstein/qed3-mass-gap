@@ -13,7 +13,7 @@ set_option autoImplicit false
 namespace PaperLean.NGana
 
 /-- **L3T.** -/
-theorem l3T : NGloc.L3T := l3T_of locThm famT nearT
+theorem l3T [LamR] : NGloc.L3T := l3T_of locThm famT nearT
 
 end PaperLean.NGana
 

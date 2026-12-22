@@ -39,7 +39,7 @@ theorem cutA_ne {S : Str g.p} {y : A0Var M → ℝ} (h : cutA P S y ≠ 0) {u : 
 
 include hσ in
 /-- the reads of the region factor. -/
-theorem Rgc_z (hread : ∀ c : Str g.p, IsComp g c → ∀ (y y' : Yy (side M 0)) (w : HV n c), (∀ x, (∃ z ∈ ovR 0 c, dT x z ≤ P.s 0 + 1) → agr y y' x) → P.Rgc n c y w K X = P.Rgc n c y' w K X)
+theorem Rgc_z [LamR] (hread : ∀ c : Str g.p, IsComp g c → ∀ (y y' : Yy (side M 0)) (w : HV n c), (∀ x, (∃ z ∈ ovR 0 c, dT x z ≤ P.s 0 + 1) → agr y y' x) → P.Rgc n c y w K X = P.Rgc n c y' w K X)
     (hs : P.s 0 + 1 ≤ g.ρw) {c : (P.cmp n sR hB).C} (hc : c ∈ σ) : P.Rgc n c.1 (conf (P.p.eh 0) P.rho (zcl c x (w c)) : Yy (side M 0)) (w c).1 K X = P.Rgc n c.1 (cfgF P n σ x w) (w c).1 K X := by
   refine hread c.1 c.2 _ _ _ fun z hz => ?_
   obtain ⟨z', hz', h1⟩ := hz
@@ -52,16 +52,16 @@ theorem Rgc_z (hread : ∀ c : Str g.p, IsComp g c → ∀ (y y' : Yy (side M 0)
     rw [zcl_eq hσ x w hc (u := (Sum.inr (z, μ) : A0Var M)) h2]
 
 /-- the real factor of a component. -/
-def phR (P : RPar g) (n sR : ℕ) (hB : GeomB g sR) (c : (P.cmp n sR hB).C) (z : A0Var M → ℝ) : ℝ :=
+def phR [LamR] (P : RPar g) (n sR : ℕ) (hB : GeomB g sR) (c : (P.cmp n sR hB).C) (z : A0Var M → ℝ) : ℝ :=
   ((∏ u ∈ c.1.fl, (1 - chU P.Pw z u)) * ∏ u ∈ lab (c.1.WW g) \ c.1.fl, chU P.Pw z u) * (∏ q ∈ c.1.RN g.N g.bx g.ρf, (1 + z (Sum.inl q) / P.rho)) *
     (∏ h ∈ range g.N, ∏ q ∈ RR (g := g) {c.1} h, (P.Ch h q)⁻¹) * ∏ q ∈ RR (g := g) {c.1} 0, Real.exp (P.v0 q)
 
-theorem Phi_eq (c : (P.cmp n sR hB).C) (wc : (P.cmp n sR hB).Om c) : PhiF P n K P.Pw X c x wc = P.Rgc n c.1 (conf (P.p.eh 0) P.rho (zcl c x wc)) wc.1 K X * ((phR P n sR hB c (zcl c x wc) : ℝ) : ℂ) := rfl
+theorem Phi_eq [LamR] (c : (P.cmp n sR hB).C) (wc : (P.cmp n sR hB).Om c) : PhiF P n K P.Pw X c x wc = P.Rgc n c.1 (conf (P.p.eh 0) P.rho (zcl c x wc)) wc.1 K X * ((phR P n sR hB c (zcl c x wc) : ℝ) : ℂ) := rfl
 
 include hσ
 
 /-- the real factors of a family. -/
-theorem prod_phR (hN : 0 < g.N) (S : Str g.p) (hS : S.fl = σ.biUnion fun c => c.1.fl) :
+theorem prod_phR [LamR] (hN : 0 < g.N) (S : Str g.p) (hS : S.fl = σ.biUnion fun c => c.1.fl) :
     (∏ c ∈ σ, phR P n sR hB c (zcl c x (w c))) * ∏ u ∈ univ \ lab ((P.cmp n sR hB).WW σ), chU P.Pw x u =
       cutA P S (labF P n σ x w) * (∏ q ∈ σ.biUnion (fun c => c.1.RN g.N g.bx g.ρf), (1 + labF P n σ x w (Sum.inl q) / P.rho)) * (∏ h ∈ range g.N, ∏ q ∈ RR (famS P n σ) h, (P.Ch h q)⁻¹) * Real.exp (∑ q ∈ RR (famS P n σ) 0, P.v0 q) := by
   have h1 := cut_eq hσ x w P.Pw
@@ -80,7 +80,7 @@ def c00 (P : RPar g) (n : ℕ) (S : Fam g) : ℝ := Real.exp (-P.μ₀ * P.p.x�
 theorem famS_fl : (Str.joinF (famS P n σ)).fl = σ.biUnion fun c => c.1.fl := (famUn g (P.omS n) sR hB σ hσ).2.2.2.1
 
 /-- **the integrand of a family** at given labels and held variables. -/
-theorem pt {κ' Ck γ : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ck X L E) (hN : g.N = n + 1) (he : ∀ i, 0 < P.p.eh i) (hr : 0 < P.rho)
+theorem pt [LamR] {κ' Ck γ : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ck X L E) (hN : g.N = n + 1) (he : ∀ i, 0 < P.p.eh i) (hr : 0 < P.rho)
     (hread : ∀ c : Str g.p, IsComp g c → ∀ (y y' : Yy (side M 0)) (w : HV n c), (∀ x, (∃ z ∈ ovR 0 c, dT x z ≤ P.s 0 + 1) → agr y y' x) → P.Rgc n c y w K X = P.Rgc n c y' w K X) (hs : P.s 0 + 1 ≤ g.ρw)
     (hup : ∀ c ∈ σ, ∀ i, i < g.N → ∀ q₁ ∈ HO (g := g) {c.1} i, up M (i + 1) q₁ ∈ RR (g := g) {c.1} 0) (hx : ∀ u ∈ (P.cmp n sR hB).HH σ, x u = 0) (hpos : ∀ q, 0 < 1 + labF P n σ x w (Sum.inl q) / P.rho)
     (hid : (∀ c ∈ σ, P.Rgc n c.1 (cfgF P n σ x w) (w c).1 K X ≠ 0) → cutA P (Str.joinF (famS P n σ)) (labF P n σ x w) ≠ 0 → P.IdC 0 (famS P n σ) (heldF P n σ w) (cfgF P n σ x w)) :

@@ -19,9 +19,9 @@ namespace OsP
 /-! ## the laws of the steps, without the cutoffs -/
 
 /-- the simple facts on good parameters that the assembly uses. -/
-def Fcts : Prop := RLem fun _ K _ => fun {M _} _ {g} P => 1 ≤ K ∧ (∀ h, h < g.N → ScP.Law P h) ∧ (∀ h, h < g.N → 0 ≤ P.pk (h + 1)) ∧ (∀ i, 0 < P.p.eh i) ∧ 0 < P.rho ∧ 0 < P.p.e₀ ∧ 0 < P.p.x₀
+def Fcts [LamR] : Prop := RLem fun _ K _ => fun {M _} _ {g} P => 1 ≤ K ∧ (∀ h, h < g.N → ScP.Law P h) ∧ (∀ h, h < g.N → 0 ≤ P.pk (h + 1)) ∧ (∀ i, 0 < P.p.eh i) ∧ 0 < P.rho ∧ 0 < P.p.e₀ ∧ 0 < P.p.x₀
 
-theorem fcts : Fcts := by
+theorem fcts [LamR] : Fcts := by
   intro δ Mc gM k hδ hMc h0 h1 F1 F3 hol
   obtain ⟨Cc, _, HC⟩ := cenLaw δ Mc gM k hδ hMc h0 h1 F1 hol
   refine ⟨1, 1, 1, one_pos, le_rfl, le_rfl, one_pos, 1, one_pos, fun A hA e1 e2 _ e4 _ κ₁ ε _ _ => ⟨1, 100, le_rfl, by norm_num, fun K hK1 => ?_⟩⟩
@@ -89,7 +89,7 @@ theorem glu_Wq (w : ∀ c : ↥σ, HV n c.1) (q : ∀ h : Fin (n + 1), HX (h : �
       rw [sum_eq_zero fun c _ => dif_neg fun e => hi e.1]
       split_ifs <;> rfl
 
-theorem fldC_seI (c : Str g.p) (w : HV n c) (l : {r : Pl (5 * side M n) // r ∈ Pfc n c} → ℤ) : ∀ i, P.fldC n c y (seI w l) i = P.fldC n c y w i := by
+theorem fldC_seI [LamR] (c : Str g.p) (w : HV n c) (l : {r : Pl (5 * side M n) // r ∈ Pfc n c} → ℤ) : ∀ i, P.fldC n c y (seI w l) i = P.fldC n c y w i := by
   intro i
   induction i with
   | zero => rfl
@@ -98,18 +98,18 @@ theorem fldC_seI (c : Str g.p) (w : HV n c) (l : {r : Pl (5 * side M n) // r ∈
     rw [ih]
 
 /-- the factor of a component without integers does not depend on the integers. -/
-theorem kt_seI (c : Str g.p) (w : HV n c) (l : {r : Pl (5 * side M n) // r ∈ Pfc n c} → ℤ) :
+theorem kt_seI [LamR] (c : Str g.p) (w : HV n c) (l : {r : Pl (5 * side M n) // r ∈ Pfc n c} → ℤ) :
     ((∏ h ∈ range (n + 1), P.kC n c y (seI w l) h) * ∏ h ∈ range n, P.tC n c y (seI w l) K h) = (∏ h ∈ range (n + 1), P.kC n c y w h) * ∏ h ∈ range n, P.tC n c y w K h := by
   have h1 : ∀ h, P.kC n c y (seI w l) h = P.kC n c y w h := fun h => by unfold RPar.kC; simp only [fldC_seI]
   have h2 : ∀ h, P.tC n c y (seI w l) K h = P.tC n c y w K h := fun h => by unfold RPar.tC RPar.numC; simp only [fldC_seI]
   simp only [h1, h2]
 
-theorem Dt_eq (w : ∀ c : ↥σ, HV n c.1) : Dt P K n σ y w = ∏ c : ↥σ, ((∏ h ∈ range (n + 1), P.kC n c.1 y (w c) h) * ∏ h ∈ range n, P.tC n c.1 y (w c) K h) := by
+theorem Dt_eq [LamR] (w : ∀ c : ↥σ, HV n c.1) : Dt P K n σ y w = ∏ c : ↥σ, ((∏ h ∈ range (n + 1), P.kC n c.1 y (w c) h) * ∏ h ∈ range n, P.tC n c.1 y (w c) K h) := by
   unfold Dt kP tP
   rw [prod_comm, prod_comm (s := range n), prod_mul_distrib]
 
 /-- the product of the region factors, where the conditions on the unit lattice hold. -/
-theorem prod_Rgc (hu : ∀ c : ↥σ, P.uC c.1 y K = 1) (w : ∀ c : ↥σ, HV n c.1) (l : Lf n σ) :
+theorem prod_Rgc [LamR] (hu : ∀ c : ↥σ, P.uC c.1 y K = 1) (w : ∀ c : ↥σ, HV n c.1) (l : Lf n σ) :
     ∏ c : ↥σ, P.Rgc n c.1 y (seI (w c) (l c)) K X = Bz P K n X σ y w l * (Dt P K n σ y w : ℂ) := by
   rw [Dt_eq]
   unfold Bz

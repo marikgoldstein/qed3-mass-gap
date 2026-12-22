@@ -10,7 +10,7 @@ public import GGAP.Goal.ReflectionPositive
 namespace Higgs3dCurv
 
 /-- A continuum limit exists, and every continuum limit has the mass gap m / δ₀. -/
-def GoalStatement : Prop :=
+def GoalStatement [LamR] : Prop :=
     ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar →
     ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ →
     ∃ (N₀ j : ℕ) (C m : ℝ) (δm : ℕ → ℕ → ℝ),

@@ -33,7 +33,7 @@ open AdS (Rf)
 /-! ## the facts at the height 0 -/
 
 /-- **the facts at the height 0**, with `4600 ≤ γ K` and `l` larger than `16 K`, `Cp Ce`, `Cp CW`. The proof is the one of `locHyp` up to `f0_ex`. -/
-theorem f0T : TPre fun A K cR Ct _ _ => fun {_ _} _ {g} P => 0 < g.N → ∃ Cd Cp c₁ cb cD Cc Ce cs CT T : ℝ, LhP.F0 P A K cR Cd Cp c₁ cb cD Cc Ce Ct cs CT T ∧
+theorem f0T [LamR] : TPre fun A K cR Ct _ _ => fun {_ _} _ {g} P => 0 < g.N → ∃ Cd Cp c₁ cb cD Cc Ce cs CT T : ℝ, LhP.F0 P A K cR Cd Cp c₁ cb cD Cc Ce Ct cs CT T ∧
     4600 ≤ A.γ * K ∧ 16 * K ≤ P.LL 0 ∧ Cp * Ce ≤ P.LL 0 ∧ Cp * A.CW ≤ P.LL 0 ∧ 4 ≤ Ct := by
   refine TPre.use (regThm.and C1P.bas) startF fun A hA => ?_
   obtain ⟨B, V, m, τ₁, ρv, hBk, hBg, C⟩ := ShQ.cls A.δ A.Mc A.gM A.k hA.δ_pos hA.Mc_le hA.gM_pos hA.gM_le hA.F1 hA.F3 hA.hol
@@ -127,6 +127,7 @@ theorem f0T : TPre fun A K cR Ct _ _ => fun {_ _} _ {g} P => 0 < g.N → ∃ Cd 
 
 /-! ## the comparison of the energy and the interaction with the hole-free functions -/
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A₀ : RBase} {K cR Ct : ℝ} {n sR : ℕ} {hB : GeomB g sR} {Cd Cp c₁ cb cD Cc Ce cs CT T : ℝ}
 
 /-- energy and interaction of the critical configuration of the labels on the whole torus against the hole-free functions: the third clause of `Nu.val`, with its bounds. -/
@@ -272,7 +273,7 @@ theorem far0 (H : LhP.F0 P A₀ K cR Cd Cp c₁ cb cD Cc Ce Ct cs CT T) (hK : 16
 end NearP
 
 /-- **NearT is proved.** -/
-theorem NGana.nearT : NGana.NearT := by
+theorem NGana.nearT [LamR] : NGana.NearT := by
   refine NGloc.TPre.raise NearP.f0T (fun _ => 0) ?_
   intro A K cR Ct a b M κ _ g P _ hl0 h n hn hB σ _ x w hx ha q hq
   obtain ⟨Cd, Cp, c₁, cb, cD, Cc, Ce, cs, CT, T, H, k1, k2, k3, k4, k5⟩ := h (by omega)

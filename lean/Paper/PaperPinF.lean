@@ -94,7 +94,7 @@ theorem card_O23 : (O23 (O3 σ)).card ≤ 3 * (RR (famS P n σ) 0).card := by
   · exact mem_coe.2 ((mem_Eb _ _).2 (ret_bond σ a.2.1 a.2.2.1 h2))
 
 /-- the form in the three parts keeps symmetry, floor and ceiling. -/
-theorem Q3_ok (hs : P.HsF.PosDef) (hsy : P.HsF.IsSymm) {c C : ℝ} (hc : 0 < c) (hf : ∀ y : A0Var M → ℝ, c * (y ⬝ᵥ y) ≤ y ⬝ᵥ (P.HsF *ᵥ y)) (hC : ∀ y : A0Var M → ℝ, y ⬝ᵥ (P.HsF *ᵥ y) ≤ C * (y ⬝ᵥ y)) :
+theorem Q3_ok [LamR] (hs : P.HsF.PosDef) (hsy : P.HsF.IsSymm) {c C : ℝ} (hc : 0 < c) (hf : ∀ y : A0Var M → ℝ, c * (y ⬝ᵥ y) ≤ y ⬝ᵥ (P.HsF *ᵥ y)) (hC : ∀ y : A0Var M → ℝ, y ⬝ᵥ (P.HsF *ᵥ y) ≤ C * (y ⬝ᵥ y)) :
     (Q3 P n sR hB σ).IsSymm ∧ (∀ y, c * (y ⬝ᵥ y) ≤ y ⬝ᵥ (Q3 P n sR hB σ *ᵥ y)) ∧ ∀ y, y ⬝ᵥ (Q3 P n sR hB σ *ᵥ y) ≤ C * (y ⬝ᵥ y) := by
   have h0 : ∀ (y : V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ) a, y ((rr σ).symm (rr σ a)) = y a := fun y a => congrArg y ((rr σ).symm_apply_apply a)
   have h1 : ∀ y : V1 σ ⊕ V2 σ ⊕ V3 σ → ℝ, y ⬝ᵥ (Q3 P n sR hB σ *ᵥ y) = (fun u => y ((rr σ).symm u)) ⬝ᵥ (Qw P.HsF (Lw σ) *ᵥ fun u => y ((rr σ).symm u)) := by

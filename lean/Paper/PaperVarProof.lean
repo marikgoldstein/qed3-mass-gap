@@ -88,14 +88,14 @@ theorem cnt_bl {n : ℕ} [NeZero n] (R : Finset (Si n)) (H : Finset (Si (5 * n))
 /-! ## the constants -/
 
 /-- laws, small angles, the threshold of the windows. -/
-structure Fct {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) (K : ℝ) (h : ℕ) : Prop where
+structure Fct [LamR] {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) (K : ℝ) (h : ℕ) : Prop where
   law : ScP.Law P h
   tc : ∀ y b, |P.p.tc h (P.s h) P.c₇ y b| ≤ 1
   e_pos : 0 < P.p.eh (h + 1)
   P1 : P.P1 h = K ^ 2 * P.pk (h + 1)
   sm : P.p.eh (h + 1) * (K ^ 2 * P.pk (h + 1)) ≤ 1
 
-theorem fct : RLem fun _ K _ => fun {M _} _ {g} P => ∀ h, h < g.N → Fct P K h := by
+theorem fct [LamR] : RLem fun _ K _ => fun {M _} _ {g} P => ∀ h, h < g.N → Fct P K h := by
   intro δ Mc gM k hδ hMc h0 h1 F1 F3 hol
   obtain ⟨Cc, hCc, HC⟩ := cenLaw δ Mc gM k hδ hMc h0 h1 F1 hol
   refine ⟨1, 1, 1, one_pos, le_rfl, le_rfl, one_pos, 1, one_pos, fun A hA e1 e2 _ e4 _ κ₁ ε _ _ => ⟨1, 100, le_rfl, by norm_num, fun K hK1 => ?_⟩⟩
@@ -132,12 +132,12 @@ theorem ms_Ef {n : ℕ} [NeZero n] (y : Yy n) : Measurable (Ef y) := by
   exact measurable_fst.prodMk h1
 
 /-- the windows of the live sites for scalars and angles. -/
-def Wd' (y : Yy (side M h)) (q : (Si (5 * side M h) → ℂ) × (frB (side M h) → ℝ)) : ℝ :=
+def Wd' [LamR] (y : Yy (side M h)) (q : (Si (5 * side M h) → ℂ) × (frB (side M h) → ℝ)) : ℝ :=
   ∏ x ∈ univ \ H, if P.p.Rgl h (P.s h) P.c₇ y (bl (n := side M h) x) ∧ ‖q.1 x - P.p.zc h (P.s h) P.c₇ y x‖ ≤ P.P1 h ∧ ∀ b : frB (side M h), b.1.1 = x → |q.2 b - P.p.tc h (P.s h) P.c₇ y b| ≤ P.p.eh (h + 1) * P.P1 h then 1 else 0
 
 variable {P h H} {K : ℝ}
 
-theorem ms_Wd' (y : Yy (side M h)) : Measurable (Wd' P h H y) := by
+theorem ms_Wd' [LamR] (y : Yy (side M h)) : Measurable (Wd' P h H y) := by
   unfold Wd'
   refine Finset.measurable_prod _ fun x _ => Measurable.ite ?_ measurable_const measurable_const
   refine MeasurableSet.inter (MeasurableSet.const _) (MeasurableSet.inter ?_ ?_)
@@ -153,7 +153,7 @@ theorem ms_Wd' (y : Yy (side M h)) : Measurable (Wd' P h H y) := by
       ext q; exact ⟨fun _ => trivial, fun _ h' => absurd h' hb⟩
 
 /-- on the box of the angles the windows of the sum over structures are these windows. -/
-theorem wnS_Ef (hF : Fct P K h) (y : Yy (side M h)) (q : (Si (5 * side M h) → ℂ) × (frB (side M h) → ℝ)) (hq : ∀ b : frB (side M h), b.1.1 ∉ H → q.2 b ∈ Set.Ioc (-Real.pi) Real.pi) : P.wnS K h H (Ef (n := side M h) y q) y = Wd' P h H y q := by
+theorem wnS_Ef [LamR] (hF : Fct P K h) (y : Yy (side M h)) (q : (Si (5 * side M h) → ℂ) × (frB (side M h) → ℝ)) (hq : ∀ b : frB (side M h), b.1.1 ∉ H → q.2 b ∈ Set.Ioc (-Real.pi) Real.pi) : P.wnS K h H (Ef (n := side M h) y q) y = Wd' P h H y q := by
   unfold RPar.wnS Wd'
   refine prod_congr rfl fun x hx => ?_
   have hxH : x ∉ H := (mem_sdiff.1 hx).2
@@ -180,7 +180,7 @@ theorem wnS_Ef (hF : Fct P K h) (y : Yy (side M h)) (q : (Si (5 * side M h) → 
   rw [h2 b hb]
 
 /-- where the windows are not 0 the live angles lie in the box. -/
-theorem Wd'_sup (hF : Fct P K h) (y : Yy (side M h)) (q : (Si (5 * side M h) → ℂ) × (frB (side M h) → ℝ)) (h0 : Wd' P h H y q ≠ 0) (b : frB (side M h)) (hb : b.1.1 ∉ H) : q.2 b ∈ Set.Ioc (-Real.pi) Real.pi := by
+theorem Wd'_sup [LamR] (hF : Fct P K h) (y : Yy (side M h)) (q : (Si (5 * side M h) → ℂ) × (frB (side M h) → ℝ)) (h0 : Wd' P h H y q ≠ 0) (b : frB (side M h)) (hb : b.1.1 ∉ H) : q.2 b ∈ Set.Ioc (-Real.pi) Real.pi := by
   have h1 := prod_ne_zero_iff.1 h0 b.1.1 (mem_sdiff.2 ⟨mem_univ _, hb⟩)
   have h2 : |q.2 b - P.p.tc h (P.s h) P.c₇ y b| ≤ P.p.eh (h + 1) * P.P1 h := by
     by_contra h9
@@ -199,7 +199,7 @@ theorem exl_exL (v : LX h H) (u : Lb (side M h)) : exl (S := Si (5 * side M h)) 
   · rw [dif_neg hu]; exact exl_neg (S := Si (5 * side M h)) (B := frB (side M h)) hu
 
 /-- the windows in the live labels. -/
-theorem Wd'_Psi (hF : Fct P K h) (y : Yy (side M h)) (p : HX h H × LX h H) :
+theorem Wd'_Psi [LamR] (hF : Fct P K h) (y : Yy (side M h)) (p : HX h H × LX h H) :
     Wd' P h H y (Psi (S := Si (5 * side M h)) (B := frB (side M h)) H (fun b => b.1.1) cbL (P.p.zc h (P.s h) P.c₇ y) (P.p.tc h (P.s h) P.c₇ y) (P.p.eh (h + 1)) p) = P.wnG h H y (exL p.2) := by
   unfold Wd' RPar.wnG
   refine prod_congr rfl fun x hx => ?_
@@ -230,7 +230,7 @@ theorem Wd'_Psi (hF : Fct P K h) (y : Yy (side M h)) (p : HX h H × LX h H) :
   · rw [if_neg hR, if_neg fun H' => hR H'.1]
 
 /-- the configuration of a step in held variables and live labels. -/
-theorem cnX_Psi (y : Yy (side M h)) (p : HX h H × LX h H) :
+theorem cnX_Psi [LamR] (y : Yy (side M h)) (p : HX h H × LX h H) :
     P.cnX h H y p = Ef (n := side M h) y (Psi (S := Si (5 * side M h)) (B := frB (side M h)) H (fun b => b.1.1) cbL (P.p.zc h (P.s h) P.c₇ y) (P.p.tc h (P.s h) P.c₇ y) (P.p.eh (h + 1)) p) := by
   rw [OsP.cnX_eq]
   refine Prod.ext (funext fun x => ?_) (congrArg (fun f => fib y.2 (lnk f)) (funext fun b => ?_))
@@ -254,7 +254,7 @@ theorem lint_raw {n : ℕ} [NeZero n] (G : (Si (5 * n) → ℂ) × (frB n → �
   have h1 := (MeasurePreserving.id (volume : Measure (Si (5 * n) → ℂ))).prod (mp_relb (n := n))
   exact h1.lintegral_comp hG
 
-theorem step_var (hF : Fct P K h) (R : Finset (Si (side M h))) (hH : ∀ x, x ∈ H ↔ bl (n := side M h) x ∈ R) (y : Yy (side M h)) :
+theorem step_var [LamR] (hF : Fct P K h) (R : Finset (Si (side M h))) (hH : ∀ x, x ∈ H ↔ bl (n := side M h) x ∈ R) (y : Yy (side M h)) :
     Measure.map (fun Y : Yy (5 * side M h) => eff y Y) ((volY (5 * side M h)).withDensity fun Y => ENNReal.ofReal (P.wnS K h H (eff y Y) y)) =
     ENNReal.ofReal ((P.p.eh (h + 1) / (2 * Real.pi)) ^ (248 * (univ \ R).card)) • Measure.map (P.cnX h H y) (((mHX h H).prod (volume : Measure (LX h H))).withDensity fun p => ENNReal.ofReal (P.wnG h H y (exL p.2))) := by
   have he := hF.e_pos
@@ -310,7 +310,7 @@ theorem step_var (hF : Fct P K h) (R : Finset (Si (side M h))) (hH : ∀ x, x �
   refine hL.trans (Eq.trans ?_ (lintegral_smul_measure _ _).symm)
   exact h8.trans (congrArg (fun z => ENNReal.ofReal ((P.p.eh (h + 1) / (2 * Real.pi)) ^ (248 * (univ \ R).card)) * z) hR.symm)
 
-theorem win_eq (hF : Fct P K h) (y : Yy (side M h)) (p : HX h H × LX h H) (h0 : P.wnG h H y (exL p.2) ≠ 0) : P.wnS K h H (P.cnX h H y p) y = 1 := by
+theorem win_eq [LamR] (hF : Fct P K h) (y : Yy (side M h)) (p : HX h H × LX h H) (h0 : P.wnG h H y (exL p.2) ≠ 0) : P.wnS K h H (P.cnX h H y p) y = 1 := by
   have h1 := Wd'_Psi hF y p
   have h2 : Wd' P h H y (Psi (S := Si (5 * side M h)) (B := frB (side M h)) H (fun b => b.1.1) cbL (P.p.zc h (P.s h) P.c₇ y) (P.p.tc h (P.s h) P.c₇ y) (P.p.eh (h + 1)) p) ≠ 0 := by rw [h1]; exact h0
   rw [cnX_Psi y p]
@@ -325,10 +325,10 @@ end Win
 end SvP
 
 /-- **one step in held and live labels.** -/
-theorem stepVar : StepVar := RLem.impG SvP.fct fun _ _ _ _ _ _ _ _ _ _ H h hh R H' hH y => SvP.step_var (H h hh) R hH y
+theorem stepVar [LamR] : StepVar := RLem.impG SvP.fct fun _ _ _ _ _ _ _ _ _ _ H h hh R H' hH y => SvP.step_var (H h hh) R hH y
 
 /-- where the windows of the live labels are not 0 the others are 1. -/
-theorem winEq : WinEq := RLem.impG SvP.fct fun _ _ _ _ _ _ _ _ _ _ H h hh _ _ _ y p h0 => SvP.win_eq (H h hh) y p h0
+theorem winEq [LamR] : WinEq := RLem.impG SvP.fct fun _ _ _ _ _ _ _ _ _ _ H h hh _ _ _ y p h0 => SvP.win_eq (H h hh) y p h0
 
 end
 

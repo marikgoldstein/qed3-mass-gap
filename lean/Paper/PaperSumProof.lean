@@ -94,6 +94,7 @@ theorem omW_univ (i : ℕ) (Y : Yy (side M i)) : P.omW K i univ Y = 1 := by
   obtain ⟨z, hz⟩ := crn_ne e
   exact absurd (mem_univ z) (disjoint_left.1 he hz)
 
+variable [LamR]
 variable (H1 : ∀ h, h < g.N → ∀ (Rm Dp : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)), Fac (n := side M h) (P.thS K h Rm Dp t))
   (H2 : ∀ i, i < g.N → ∀ Dp : Finset (Si (side M i)), Measurable (P.omW K i Dp) ∧ GInv (P.omW K i Dp))
   (H3 : ∀ h, h + 1 < g.N → ∀ (Rm Dp : Finset (Si (side M (h + 1)))) (Y : Yy (side M (h + 1))) (ψ : Si (side M h) → ℂ),
@@ -334,14 +335,14 @@ section Main
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {K : ℝ}
 
 /-- the coefficients of the model. -/
-def cfP (P : RPar g) (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀) : HiggsIF.Coeffs := ⟨P.p.e₀, P.p.e₀ ^ 2 / 8, P.p.x₀ / P.p.e₀, 1, 2 * P.μ₀ * P.p.e₀ ^ 2, he, by positivity, by positivity, zero_le_one⟩
+def cfP [LamR] (P : RPar g) (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀) : HiggsIF.Coeffs := ⟨P.p.e₀, lamR * P.p.e₀ ^ 2, P.p.x₀ / P.p.e₀, 1, 2 * P.μ₀ * P.p.e₀ ^ 2, he, by positivity, by positivity, zero_le_one⟩
 
 /-- the integral of a structure. -/
-def IS (P : RPar g) (K Pw : ℝ) (n : ℕ) (Xb : (Pl (5 * side M n) → ℝ) → ℂ) (s : Str g.p) : ℂ :=
+def IS [LamR] (P : RPar g) (K Pw : ℝ) (n : ℕ) (Xb : (Pl (5 * side M n) → ℝ) → ℂ) (s : Str g.p) : ℂ :=
   ∫ x in rangeL (n := M) (P.p.eh 0) P.rho, ((labD (P.p.eh 0) P.rho x * (∏ u ∈ s.fl, (1 - chU Pw x u)) * (∏ u ∈ univ \ s.fl, chU Pw x u) * P.omW K 0 (Dps s 0) (conf (P.p.eh 0) P.rho x) : ℝ) : ℂ) *
     P.dnsS K s n (P.fstS K s n Xb) (conf (P.p.eh 0) P.rho x)
 
-theorem IS_inv (Pw : ℝ) {n : ℕ} (Xb : (Pl (5 * side M n) → ℝ) → ℂ) (s : Str g.p) (hs : ∃ h, h ≤ n ∧ ¬ ((g.p h).geo (RRs s (h + 1))).IsStr (s.t h)) : IS P K Pw n Xb s = 0 := by
+theorem IS_inv [LamR] (Pw : ℝ) {n : ℕ} (Xb : (Pl (5 * side M n) → ℝ) → ℂ) (s : Str g.p) (hs : ∃ h, h ≤ n ∧ ¬ ((g.p h).geo (RRs s (h + 1))).IsStr (s.t h)) : IS P K Pw n Xb s = 0 := by
   have h1 : P.dnsS K s n (P.fstS K s n Xb) = fun _ => 0 := by
     obtain ⟨h, hh, hn⟩ := hs
     rcases Nat.lt_or_eq_of_le hh with h2 | h2
@@ -352,7 +353,7 @@ theorem IS_inv (Pw : ℝ) {n : ℕ} (Xb : (Pl (5 * side M n) → ℝ) → ℂ) (
   unfold IS
   simp only [h1, mul_zero, integral_zero]
 
-theorem sum_at (h2 : RepFirst) (h3 : RepHistW) (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀)
+theorem sum_at [LamR] (h2 : RepFirst) (h3 : RepHistW) (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀)
     (H1 : ∀ h, h < g.N → ∀ (Rm Dp : Finset (Si (side M (h + 1)))) (t : Trip (g.p h)), Fac (n := side M h) (P.thS K h Rm Dp t))
     (H2 : ∀ i, i < g.N → ∀ Dp : Finset (Si (side M i)), Measurable (P.omW K i Dp) ∧ GInv (P.omW K i Dp))
     (H3 : ∀ h, h + 1 < g.N → ∀ (Rm Dp : Finset (Si (side M (h + 1)))) (Y : Yy (side M (h + 1))) (ψ : Si (side M h) → ℂ),
@@ -363,13 +364,13 @@ theorem sum_at (h2 : RepFirst) (h3 : RepHistW) (he : 0 < P.p.e₀) (hx : 0 < P.p
     (H5 : ∀ (Rm : Finset (Si (side M (n + 1)))) (Y : Yy (5 * side M n)) (m : Cl (5 * side M n)) (ψ : Si (side M n) → ℂ),
       ∑ t : Trip (g.p n), P.thZ K n Rm t Y m (ψ, avuC Y.2) * P.omW K n (dpV (g := g) n Rm t.1) (ψ, avuC Y.2) = 1)
     (Pw : ℝ) (Xb : (Pl (5 * side M n) → ℝ) → ℂ) (hXm : Measurable Xb) (CB : ℝ) (hXb : ∀ F, ‖Xb F‖ ≤ CB) (B : Finset (Fin 2)) :
-    int0 (n := 5 * side M n) P.p.e₀ (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Xb =
+    int0 (n := 5 * side M n) P.p.e₀ (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Xb =
       ∑ t : Trip (g.p n), ∑ tt : (∀ h : Fin n, Trip (g.p h)), ∑ fl : Finset (NewLeanP5.A0Var M), IS P K Pw n Xb (mk n B t tt fl) := by
   have hnN : n < g.N := by omega
   have hCB : 0 ≤ CB := (norm_nonneg _).trans (hXb 0)
-  let G : Yy (5 * side M n) → Cl (5 * side M n) → ℂ := fun Y m => (wgt0 (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Y (curvC P.p.e₀ Y.2 m.1) : ℂ) * Xb (curvC P.p.e₀ Y.2 m.1)
+  let G : Yy (5 * side M n) → Cl (5 * side M n) → ℂ := fun Y m => (wgt0 (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Y (curvC P.p.e₀ Y.2 m.1) : ℂ) * Xb (curvC P.p.e₀ Y.2 m.1)
   have hGm : ∀ m, Measurable fun Y => G Y m := fun m =>
-    (Complex.measurable_ofReal.comp (StP.meas_wgt0 P.p.e₀ (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) m.1)).mul (hXm.comp (StP.meas_curvC P.p.e₀ m.1))
+    (Complex.measurable_ofReal.comp (StP.meas_wgt0 P.p.e₀ (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) m.1)).mul (hXm.comp (StP.meas_curvC P.p.e₀ m.1))
   have hGf : ∫⁻ Y, ∑' m, ENNReal.ofReal ‖G Y m‖ ∂(volY (5 * side M n)) ≠ ⊤ := by
     have h4 := StP.lint_sE_ne_top (n := 5 * side M n) (cfP P he hx) rfl
     have h5 : ∀ Y, ∑' m, ENNReal.ofReal ‖G Y m‖ ≤ ENNReal.ofReal CB * StP.sE (cfP P he hx).γ (cfP P he hx).lam (cfP P he hx).ρ0 (cfP P he hx).δm Y := by
@@ -387,7 +388,7 @@ theorem sum_at (h2 : RepFirst) (h3 : RepHistW) (he : 0 < P.p.e₀) (hx : 0 < P.p
     exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top h4
   have hGi : ∀ lam Y m, G (gY lam Y) (σ lam Y m) = G Y m := by
     intro lam Y m
-    have h4 : wgt0 (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (gY lam Y) (curvC P.p.e₀ Y.2 m.1) = wgt0 (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Y (curvC P.p.e₀ Y.2 m.1) := StP.wgt0_gY _ _ _ lam Y _
+    have h4 : wgt0 (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (gY lam Y) (curvC P.p.e₀ Y.2 m.1) = wgt0 (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) Y (curvC P.p.e₀ Y.2 m.1) := StP.wgt0_gY _ _ _ lam Y _
     show (wgt0 _ _ _ (gY lam Y) (curvC P.p.e₀ (guC lam Y.2) (σ lam Y m).1) : ℂ) * Xb (curvC P.p.e₀ (guC lam Y.2) (σ lam Y m).1) = _
     rw [hσ lam Y m, h4]
   let RB : Finset (Si (side M (n + 1))) := B.biUnion fun i => g.bx i (n + 1)
@@ -479,7 +480,7 @@ end Main
 end SuP
 
 /-- a lemma of the common form implies another one, with the good parameters at hand. -/
-theorem RLem.impG {C₁ C₂ : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h₁ : RLem C₁)
+theorem RLem.impG [LamR] {C₁ C₂ : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop} (h₁ : RLem C₁)
     (h : ∀ (A : RBase) (K cR η : ℝ) (M κ : ℕ) [NeZero M] (g : Geom M κ) (P : RPar g), P.Good A K cR η → C₁ A K cR P → C₂ A K cR P) : RLem C₂ := by
   intro δ Mc gM k hδ hMc h0 h1 F1 F3 hol
   obtain ⟨cH, CH, ν₀, a1, a2, a3, a4, γ₁, hγ₁, H₁⟩ := h₁ δ Mc gM k hδ hMc h0 h1 F1 F3 hol
@@ -492,7 +493,7 @@ theorem RLem.impG {C₁ C₂ : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZ
   exact ⟨η₁, f1, fun M κ _ g P hP => h A K cR η₁ M κ g P hP (H₁ M κ g P hP)⟩
 
 /-- **T4.** The integral of the model with observables is the sum over the valid structures. -/
-theorem sumStr (h1 : SchLaw) (h2 : RepFirst) (h3 : RepHistW) : SumStr := by
+theorem sumStr [LamR] (h1 : SchLaw) (h2 : RepFirst) (h3 : RepHistW) : SumStr := by
   refine RLem.impG h1 fun A K cR η M κ _ g P hG H n hN Pw _ X hX B => ?_
   obtain ⟨H1, H2, H3, H4⟩ := H
   obtain ⟨⟨σ, hσ, H4⟩, H5⟩ := H4 n hN.symm

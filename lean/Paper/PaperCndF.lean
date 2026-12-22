@@ -42,12 +42,12 @@ def axgC {n : ℕ} (u : Bo (5 * n) → Circle) (x : Si (5 * n)) : Circle := toC 
 def axY {n : ℕ} (Y : Yy (5 * n)) : Yy (5 * n) := gY (axgC Y.2) Y
 
 /-- the labels relative to the centre at the sites and free bonds of the block of `y₀` are at most `t`; invariant under block gauge functions. -/
-def Par.labLe (p : Par M N) (h s : ℕ) (c₇ t : ℝ) (Y : Yy (side M (h + 1))) (Y' : Yy (side M h)) (x : Si (side M (h + 1))) : Prop :=
+def Par.labLe [LamR] (p : Par M N) (h s : ℕ) (c₇ t : ℝ) (Y : Yy (side M (h + 1))) (Y' : Yy (side M h)) (x : Si (side M (h + 1))) : Prop :=
   ‖(axY (n := side M h) Y).1 x - p.zc h s c₇ Y' x‖ ≤ t ∧ ∀ b : frB (side M h), b.1.1 = x → |rel (n := side M h) (axY (n := side M h) Y).2 b - p.tc h s c₇ Y' b| ≤ p.eh (h + 1) * t
 
-/-- **Cutoffs imply windows.** `t` : the threshold; the numbers `cw`, `Cw` depend on the constants of Lemma 6.3 only. If every element with a site within `5(s+2)` of the block of `y₀` satisfies its condition with `t`, then (i) the data of the next height are regular on the ball of radius `s` around `y₀`; (ii) the labels over `y₀` relative to the centre are at most `Cw t`; (iii) every site,
+/-- **Cutoffs imply windows.** `t` : the threshold; the numbers `cw`, `Cw` depend on the constants of Lemma 6.3 and on the ratio `lamR` only. If every element with a site within `5(s+2)` of the block of `y₀` satisfies its condition with `t`, then (i) the data of the next height are regular on the ball of radius `s` around `y₀`; (ii) the labels over `y₀` relative to the centre are at most `Cw t`; (iii) every site,
     bond and plaquette of the next height with all its sites within distance 1 of `y₀` satisfies its condition with `Cw t`. -/
-def CutWin : Prop := ∀ (δ Mc g : ℝ) (k : MinC), 0 < δ → 1 ≤ Mc → 0 < g → g ≤ 1 → MinF1 δ Mc g k → ∃ Cw cw : ℝ, 1 ≤ Cw ∧ 0 < cw ∧ ∀ (M N h s : ℕ) [NeZero M], h < N → ∀ (p : Par M N) (c₇ t : ℝ), p.CenOK δ Mc k h s c₇ → 1 ≤ t →
+def CutWin [LamR] : Prop := ∀ (δ Mc g : ℝ) (k : MinC), 0 < δ → 1 ≤ Mc → 0 < g → g ≤ 1 → MinF1 δ Mc g k → ∃ Cw cw : ℝ, 1 ≤ Cw ∧ 0 < cw ∧ ∀ (M N h s : ℕ) [NeZero M], h < N → ∀ (p : Par M N) (c₇ t : ℝ), p.CenOK δ Mc k h s c₇ → 1 ≤ t →
   ((s : ℝ) + 1) * Real.sqrt (p.eh (h + 1)) * t ≤ cw * c₇ → Real.sqrt (p.eh (h + 1)) * t ^ 2 ≤ 1 → p.xh h ≤ cw * c₇ → ∀ (Y : Yy (side M (h + 1))) (ψ : Si (side M h) → ℂ) (y₀ : Si (side M h)),
     (∀ e : El (side M h), (∃ x ∈ ste e, ∃ r : Offs, NewLeanP5.dT x (pt y₀ r) ≤ 5 * (s + 2)) → p.cnd h t Y ψ e) →
       let Y' : Yy (side M h) := (ψ, avuC (n := side M h) Y.2)

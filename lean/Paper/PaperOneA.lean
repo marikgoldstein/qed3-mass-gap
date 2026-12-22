@@ -29,17 +29,17 @@ instance sf_mHX (h : ℕ) (H : Finset (Si (side M (h + 1)))) : SigmaFinite (mHX 
   infer_instance
 
 /-- the configuration of a step in terms of its held labels. -/
-theorem cnf_held {N : ℕ} (p : Par M N) (s : ℕ) (c₇ : ℝ) (w : Wd M) (q : (Si (side M (h + 1)) → ℂ) × (frB (side M h) → ℝ)) (e : w h = q) (y : Yy (side M h)) (l : Lb (side M h) → ℝ) :
+theorem cnf_held [LamR] {N : ℕ} (p : Par M N) (s : ℕ) (c₇ : ℝ) (w : Wd M) (q : (Si (side M (h + 1)) → ℂ) × (frB (side M h) → ℝ)) (e : w h = q) (y : Yy (side M h)) (l : Lb (side M h) → ℝ) :
     p.cnf h s c₇ H w y l = (fun x => if x ∈ H then q.1 x else p.zc h s c₇ y x + ((l (Sum.inl (x, 0)) : ℂ) + Complex.I * (l (Sum.inl (x, 1)) : ℂ)),
       fib y.2 (lnk fun b => if b.1.1 ∈ H then q.2 b else p.tc h s c₇ y b + p.ek h * l (Sum.inr b))) := by
   subst e; rfl
 
-theorem cnX_eq (y : Yy (side M h)) (p : HX h H × LX h H) : P.cnX h H y p = (fun x => if x ∈ H then (exH p.1).1 x else P.p.zc h (P.s h) P.c₇ y x + ((exL p.2 (Sum.inl (x, 0)) : ℂ) + Complex.I * (exL p.2 (Sum.inl (x, 1)) : ℂ)),
+theorem cnX_eq [LamR] (y : Yy (side M h)) (p : HX h H × LX h H) : P.cnX h H y p = (fun x => if x ∈ H then (exH p.1).1 x else P.p.zc h (P.s h) P.c₇ y x + ((exL p.2 (Sum.inl (x, 0)) : ℂ) + Complex.I * (exL p.2 (Sum.inl (x, 1)) : ℂ)),
       fib y.2 (lnk fun b => if b.1.1 ∈ H then (exH p.1).2 b else P.p.tc h (P.s h) P.c₇ y b + P.p.ek h * exL p.2 (Sum.inr b))) :=
   cnf_held P.p (P.s h) P.c₇ _ (exH p.1) (dif_pos rfl) y (exL p.2)
 
 /-- measurability of the configuration of a step in the new field and the variables. -/
-theorem ms_cnX (L : ScP.Law P h) : Measurable fun q : Yy (side M h) × (HX h H × LX h H) => P.cnX h H q.1 q.2 := by
+theorem ms_cnX [LamR] (L : ScP.Law P h) : Measurable fun q : Yy (side M h) × (HX h H × LX h H) => P.cnX h H q.1 q.2 := by
   have hq1 : ∀ x : {x : Si (side M (h + 1)) // x ∈ H}, Measurable fun q : Yy (side M h) × (HX h H × LX h H) => q.2.1.1 x := fun x => (measurable_pi_apply x).comp (measurable_fst.comp (measurable_fst.comp measurable_snd))
   have hq2 : ∀ b : {b : frB (side M h) // b.1.1 ∈ H}, Measurable fun q : Yy (side M h) × (HX h H × LX h H) => q.2.1.2 b := fun b => (measurable_pi_apply b).comp (measurable_snd.comp (measurable_fst.comp measurable_snd))
   have hv : ∀ u, Measurable fun q : Yy (side M h) × (HX h H × LX h H) => exL q.2.2 u := by
@@ -65,7 +65,7 @@ theorem ms_cnX (L : ScP.Law P h) : Measurable fun q : Yy (side M h) × (HX h H �
     have h6 := AvP.meas_fib.comp (h4.prodMk h5)
     exact h6
 
-theorem ms_wnG (L : ScP.Law P h) : Measurable fun q : Yy (side M h) × (HX h H × LX h H) => P.wnG h H q.1 (exL q.2.2) := by
+theorem ms_wnG [LamR] (L : ScP.Law P h) : Measurable fun q : Yy (side M h) × (HX h H × LX h H) => P.wnG h H q.1 (exL q.2.2) := by
   have hv : ∀ u, Measurable fun q : Yy (side M h) × (HX h H × LX h H) => exL q.2.2 u := by
     intro u
     unfold exL
@@ -81,11 +81,11 @@ theorem ms_wnG (L : ScP.Law P h) : Measurable fun q : Yy (side M h) × (HX h H �
   · exact measurableSet_setOf.1 (measurableSet_le ((((hv _).pow_const 2).add ((hv _).pow_const 2)).sqrt) measurable_const)
   · exact measurableSet_setOf.1 (measurableSet_le (hv _).abs measurable_const)
 
-theorem ms_wnS (L : ScP.Law P h) (K : ℝ) : Measurable fun p : Yy (5 * side M h) × Yy (side M h) => P.wnS K h H p.1 p.2 := by
+theorem ms_wnS [LamR] (L : ScP.Law P h) (K : ℝ) : Measurable fun p : Yy (5 * side M h) × Yy (side M h) => P.wnS K h H p.1 p.2 := by
   unfold RPar.wnS
   exact Finset.measurable_prod _ fun x _ => ScP.ms_winL L _ x
 
-theorem wnS_01 (K : ℝ) (Y : Yy (side M (h + 1))) (y : Yy (side M h)) : P.wnS K h H Y y = 0 ∨ P.wnS K h H Y y = 1 := by
+theorem wnS_01 [LamR] (K : ℝ) (Y : Yy (side M (h + 1))) (y : Yy (side M h)) : P.wnS K h H Y y = 0 ∨ P.wnS K h H Y y = 1 := by
   by_cases h0 : ∀ x ∈ univ \ H, P.winL h (K ^ 2 * P.pk (h + 1)) Y y x = 1
   · exact Or.inr (prod_eq_one h0)
   · push Not at h0
@@ -128,13 +128,13 @@ variable {R : Finset (Si (side M h))} {K : ℝ}
 
 theorem ms_effy {n : ℕ} [NeZero n] (y : Yy n) : Measurable fun Y : Yy (5 * n) => eff y Y := (RpP.ms_eff (n := n)).comp measurable_prodMk_left
 
-theorem ms_wnSy (L : ScP.Law P h) (y : Yy (side M h)) : Measurable fun Y : Yy (5 * side M h) => P.wnS K h H (eff y Y) y := by
+theorem ms_wnSy [LamR] (L : ScP.Law P h) (y : Yy (side M h)) : Measurable fun Y : Yy (5 * side M h) => P.wnS K h H (eff y Y) y := by
   have h1 := (ms_wnS (H := H) L K).comp ((ms_effy y).prodMk (measurable_const (a := y)))
   exact h1
-theorem ms_cnXy (L : ScP.Law P h) (y : Yy (side M h)) : Measurable fun p : HX h H × LX h H => P.cnX h H y p := by
+theorem ms_cnXy [LamR] (L : ScP.Law P h) (y : Yy (side M h)) : Measurable fun p : HX h H × LX h H => P.cnX h H y p := by
   have h1 := (ms_cnX (H := H) L).comp (measurable_prodMk_left (x := y))
   exact h1
-theorem ms_wnGy (L : ScP.Law P h) (y : Yy (side M h)) : Measurable fun p : HX h H × LX h H => P.wnG h H y (exL p.2) := by
+theorem ms_wnGy [LamR] (L : ScP.Law P h) (y : Yy (side M h)) : Measurable fun p : HX h H × LX h H => P.wnG h H y (exL p.2) := by
   have h1 := (ms_wnG (H := H) L).comp (measurable_prodMk_left (x := y))
   exact h1
 
@@ -180,21 +180,21 @@ section StepB
 
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ} {H : Finset (Si (side M (h + 1)))} {R : Finset (Si (side M h))} {K : ℝ}
 
-theorem wnS_nn (Y : Yy (side M (h + 1))) (y : Yy (side M h)) : 0 ≤ P.wnS K h H Y y := by rcases wnS_01 (P := P) (H := H) K Y y with e | e <;> rw [e]; norm_num
+theorem wnS_nn [LamR] (Y : Yy (side M (h + 1))) (y : Yy (side M h)) : 0 ≤ P.wnS K h H Y y := by rcases wnS_01 (P := P) (H := H) K Y y with e | e <;> rw [e]; norm_num
 theorem wnG_nn (y : Yy (side M h)) (l : Lb (side M h) → ℝ) : 0 ≤ P.wnG h H y l := by rcases wnG_01 (P := P) (H := H) y l with e | e <;> rw [e]; norm_num
 
 /-- the statement `StepVar` at one height. -/
-def SV (P : RPar g) (K : ℝ) (h : ℕ) (R : Finset (Si (side M h))) (H : Finset (Si (side M (h + 1)))) : Prop := ∀ y : Yy (side M h),
+def SV [LamR] (P : RPar g) (K : ℝ) (h : ℕ) (R : Finset (Si (side M h))) (H : Finset (Si (side M (h + 1)))) : Prop := ∀ y : Yy (side M h),
   Measure.map (fun Y : Yy (5 * side M h) => eff y Y) ((volY (5 * side M h)).withDensity fun Y => ENNReal.ofReal (P.wnS K h H (eff y Y) y)) =
     ENNReal.ofReal (cst P h R) • Measure.map (P.cnX h H y) (((mHX h H).prod (volume : Measure (LX h H))).withDensity fun p => ENNReal.ofReal (P.wnG h H y (exL p.2)))
 
 /-- one step for complex functions. -/
-theorem step_b (L : ScP.Law P h) (hc : 0 ≤ cst P h R) (hE : SV P K h R H) (y : Yy (side M h)) (f : Yy (5 * side M h) → ℂ) (hf : Measurable f) :
+theorem step_b [LamR] (L : ScP.Law P h) (hc : 0 ≤ cst P h R) (hE : SV P K h R H) (y : Yy (side M h)) (f : Yy (5 * side M h) → ℂ) (hf : Measurable f) :
     ∫ Y, f (eff y Y) * (P.wnS K h H (eff y Y) y : ℂ) ∂(volY (5 * side M h)) = (cst P h R : ℂ) * ∫ p, f (P.cnX h H y p) * (P.wnG h H y (exL p.2) : ℂ) ∂((mHX h H).prod (volume : Measure (LX h H))) :=
   dens_b (Z := Yy (5 * side M h)) (ms_effy y) (ms_cnXy (H := H) L y) (ms_wnSy (H := H) (K := K) L y) (ms_wnGy (H := H) L y) (fun _ => wnS_nn _ _) (fun _ => wnG_nn _ _) hc (hE y) f hf
 
 /-- one step for functions with values in `[0, ∞]`. -/
-theorem step_l (L : ScP.Law P h) (hE : SV P K h R H) (y : Yy (side M h)) (f : Yy (5 * side M h) → ℝ≥0∞) (hf : Measurable f) :
+theorem step_l [LamR] (L : ScP.Law P h) (hE : SV P K h R H) (y : Yy (side M h)) (f : Yy (5 * side M h) → ℝ≥0∞) (hf : Measurable f) :
     ∫⁻ Y, f (eff y Y) * ENNReal.ofReal (P.wnS K h H (eff y Y) y) ∂(volY (5 * side M h)) = ENNReal.ofReal (cst P h R) * ∫⁻ p, f (P.cnX h H y p) * ENNReal.ofReal (P.wnG h H y (exL p.2)) ∂((mHX h H).prod (volume : Measure (LX h H))) :=
   dens_l (Z := Yy (5 * side M h)) (ms_effy y) (ms_cnXy (H := H) L y) (ms_wnSy (H := H) (K := K) L y) (ms_wnGy (H := H) L y) (hE y) f hf
 
@@ -246,19 +246,19 @@ variable (P : RPar g) (H : ∀ h, Finset (Si (side M (h + 1)))) (R : ∀ h, Fins
 abbrev TT (i : ℕ) : Type := HX i (H i) × LX i (H i)
 def tau (i : ℕ) : Measure (TT H i) := (mHX i (H i)).prod (volume : Measure (LX i (H i)))
 instance sf_tau (i : ℕ) : SigmaFinite (tau H i) := by unfold tau; infer_instance
-def phi (N : ℕ) (i : ℕ) (y : Yy (side M i)) (t : TT H i) : Yy (side M (i + 1)) := if i < N then P.cnX i (H i) y t else (fun _ => 0, fun _ => 1)
+def phi [LamR] (N : ℕ) (i : ℕ) (y : Yy (side M i)) (t : TT H i) : Yy (side M (i + 1)) := if i < N then P.cnX i (H i) y t else (fun _ => 0, fun _ => 1)
 def t00 (i : ℕ) : TT H i := ((fun _ => 0, fun _ => 0), fun _ => 0)
 
 /-- the factors along the chain. -/
-def gg (θ : ∀ i, Yy (5 * side M i) → Yy (side M i) → ℂ) (N : ℕ) (i : ℕ) (y : Yy (side M i)) (t : TT H i) : ℂ :=
+def gg [LamR] (θ : ∀ i, Yy (5 * side M i) → Yy (side M i) → ℂ) (N : ℕ) (i : ℕ) (y : Yy (side M i)) (t : TT H i) : ℂ :=
   if i < N then (cst P i (R i) : ℂ) * (θ i (P.cnX i (H i) y t) y * (kr (n := side M i) (P.cnX i (H i) y t) y : ℂ) * (P.wnG i (H i) y (exL t.2) : ℂ)) else 0
-def GG' (Θ : ∀ i, Yy (5 * side M i) → Yy (side M i) → ℝ≥0∞) (N : ℕ) (i : ℕ) (y : Yy (side M i)) (t : TT H i) : ℝ≥0∞ :=
+def GG' [LamR] (Θ : ∀ i, Yy (5 * side M i) → Yy (side M i) → ℝ≥0∞) (N : ℕ) (i : ℕ) (y : Yy (side M i)) (t : TT H i) : ℝ≥0∞ :=
   if i < N then ENNReal.ofReal (cst P i (R i)) * (Θ i (P.cnX i (H i) y t) y * ENNReal.ofReal (kr (n := side M i) (P.cnX i (H i) y t) y) * ENNReal.ofReal (P.wnG i (H i) y (exL t.2))) else 0
 
 variable {P H R K}
 
 /-- **the chain**: the density at the height 0 as one integral over the held and live labels of all steps. -/
-theorem path_b {N : ℕ} (L : ∀ h, h < N → ScP.Law P h) (hc : ∀ h, 0 ≤ cst P h (R h)) (hE : ∀ h, h < N → SV P K h (R h) (H h))
+theorem path_b [LamR] {N : ℕ} (L : ∀ h, h < N → ScP.Law P h) (hc : ∀ h, 0 ≤ cst P h (R h)) (hE : ∀ h, h < N → SV P K h (R h) (H h))
     (hθ : ∀ i, Measurable fun p : Yy (5 * side M i) × Yy (side M i) => θ i p.1 p.2) (hΘ : ∀ i, Measurable fun p : Yy (5 * side M i) × Yy (side M i) => Θ i p.1 p.2) (hle : ∀ i Z y, ‖θ i Z y‖ₑ ≤ Θ i Z y)
     (hw : ∀ i, i < N → ∀ (Z : Yy (5 * side M i)) y, θ i Z y * (P.wnS K i (H i) Z y : ℂ) = θ i Z y) (hW : ∀ i, i < N → ∀ (Z : Yy (5 * side M i)) y, Θ i Z y * ENNReal.ofReal (P.wnS K i (H i) Z y) = Θ i Z y) (y : Yy (side M 0)) :
     Ad Θ N 0 y = ∫⁻ t : (∀ i : Fin N, TT H i), prP (fun i => Yy (side M i)) (TT H) (phi P H N) (t00 H) N (GG' P H R Θ N) (fun _ => 1) y t ∂(Measure.pi fun i : Fin N => tau H i) ∧

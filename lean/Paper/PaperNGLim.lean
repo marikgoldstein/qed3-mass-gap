@@ -63,7 +63,7 @@ theorem limit_taylor (F : ℕ → ℝ → ℂ) (φ : ℝ → ℂ) (hF : ∀ s, T
     exact le_of_tendsto' ((h1.sub h2).norm) (fun i => hν3 (ψ i) s)
 
 /-- step 3a: the level limit at the level `N`. -/
-theorem level_step (δ₀ ℓ : ℝ) (j N : ℕ) (δm : ℕ → ℕ → ℝ) (ZN : Source → ℂ)
+theorem level_step [LamR] (δ₀ ℓ : ℝ) (j N : ℕ) (δm : ℕ → ℕ → ℝ) (ZN : Source → ℂ)
     (hL : IsLevelLimit δ₀ ℓ δm j N ZN) (g : Source) (hg : IsTest g) (c C : ℝ) (n₀ : ℕ)
     (hK : KapAt δ₀ ℓ j N (δm N) n₀ g c C) :
     ∃ μ : Fin 5 → ℝ, (∀ k, |μ k| ≤ C) ∧ c ≤ cum4 μ ∧ ∀ s : ℝ, ‖ZN (s • g) - tay4 μ s‖ ≤ C * |s| ^ 5 := by
@@ -268,7 +268,7 @@ end NGG1
 open NGG1 in
 /-- **the limit argument** `LimNG`: every continuum limit of level limits with `KapAt` is not Gaussian
 (along the test source `g` of the hypothesis). -/
-theorem limNG : LimNG := by
+theorem limNG [LamR] : LimNG := by
   intro δ₀ ℓ j δm N₀ Zlev hlev g c C hg hc hK Z hZ
   have hl : ∀ N, N₀ ≤ N → ∃ μ : Fin 5 → ℝ, (∀ k, |μ k| ≤ C) ∧ c ≤ cum4 μ ∧
       ∀ s : ℝ, ‖Zlev N (s • g) - tay4 μ s‖ ≤ C * |s| ^ 5 := fun N hN => by

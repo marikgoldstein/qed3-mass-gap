@@ -38,7 +38,7 @@ theorem eV_apply (v : ∀ c : ↥σ, HV n c.1.1) (c : ↥σ) : eV σ v (eS σ c)
 
 theorem mp_eV : MeasurePreserving (eV σ) (Measure.pi fun c : ↥σ => mHV n c.1.1) (Measure.pi fun c : ↥(famS P n σ) => mHV n c.1) := measurePreserving_piCongrLeft (fun c : ↥(famS P n σ) => mHV n c.1) (eS σ)
 
-theorem prod_eV (y : Yy (side M 0)) (v : ∀ c : ↥σ, HV n c.1.1) : ∏ c : ↥(famS P n σ), P.Rgc n c.1 y (eV σ v c) K X = ∏ c : ↥σ, P.Rgc n c.1.1 y (v c) K X := by
+theorem prod_eV [LamR] (y : Yy (side M 0)) (v : ∀ c : ↥σ, HV n c.1.1) : ∏ c : ↥(famS P n σ), P.Rgc n c.1 y (eV σ v c) K X = ∏ c : ↥σ, P.Rgc n c.1.1 y (v c) K X := by
   rw [← (eS σ).prod_comp]
   exact prod_congr rfl fun c _ => by rw [eV_apply]; rfl
 
@@ -55,7 +55,7 @@ theorem glu_eV (v : ∀ c : ↥σ, HV n c.1.1) (w : ∀ c, (P.cmp n sR hB).Om c)
 
 include hσ in
 /-- **the integral of one family.** -/
-theorem fam_int {κ' Ck γ : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ck X L E) (hC : E.Conv) (hN : g.N = n + 1) (hQ : Nums P K) (he : ∀ i, 0 < P.p.eh i)
+theorem fam_int [LamR] {κ' Ck γ : ℝ} {L : Local (P.cmp n sR hB)} {E : Expo (P.cmp n sR hB)} (hE : IsExp P n γ K P.Pw κ' Ck X L E) (hC : E.Conv) (hN : g.N = n + 1) (hQ : Nums P K) (he : ∀ i, 0 < P.p.eh i)
     (hread : ∀ c : Str g.p, IsComp g c → ∀ (y y' : Yy (side M 0)) (w : HV n c), (∀ x, (∃ z ∈ ovR 0 c, dT x z ≤ P.s 0 + 1) → agr y y' x) → P.Rgc n c y w K X = P.Rgc n c y' w K X)
     (hup : ∀ c ∈ σ, ∀ i, i < g.N → ∀ q₁ ∈ HO (g := g) {c.1} i, up M (i + 1) q₁ ∈ RR (g := g) {c.1} 0)
     (hid : ∀ (z : A0Var M → ℝ), (∀ q, -P.rho < z (Sum.inl q)) → (∀ u, u ∉ (famS P n σ).biUnion (fun c => lab (c.RN g.N g.bx g.ρf)) → |z u| ≤ P.Pw) → ∀ w : ∀ c : ↥(famS P n σ), HV n c.1,
@@ -193,6 +193,7 @@ end Fam
 
 section Num
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR η δ₀ : ℝ}
 
 theorem nums_ok (H : P.Good A K cR η) (h0 : 0 < η) (h1 : η ≤ 1 / 4) (hK : 100 ≤ K) (hδ : 0 < δ₀) (hx : P.p.xh 0 = δ₀) (hl : -2 * Real.log δ₀ ≤ P.LL 0) (hN : 1 ≤ g.N) : Nums P K := by

@@ -27,7 +27,7 @@ namespace NGloc
 
 open FoP LhP NewLeanP5 in
 /-- **the entries of the form decay** (the setting and the constants are those of `rowH`; `Ct ≥ max (C₁, 4/gM)`). -/
-theorem hEntT : HEntT := by
+theorem hEntT [LamR] : HEntT := by
   intro δ Mc gM k hδ hMc hg hg1 F1 F3 hol
   obtain ⟨C₄, hC₄, hdat⟩ := datB_ex hδ hMc hg hg1 k
   obtain ⟨Ce, cs, hCe, hcs, hcs2, hloc⟩ := engLoc δ Mc gM k hδ hMc hg hg1 F1
@@ -271,6 +271,7 @@ theorem ms_qavN {M : ℕ} (i : ℕ) : ∀ p : Pl (side M 0), Measurable fun G : 
 
 section At
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR η : ℝ} {n : ℕ}
 
 theorem mX_eq (he : 0 < P.p.e₀) (hx : 0 < P.p.x₀) (k : ℕ) :
@@ -335,7 +336,7 @@ theorem coupleAt {l₁ : ℝ} (hC : ∀ l : ℝ, l₁ ≤ l → ∀ (N M : ℕ) 
   haveI : IsFiniteMeasure (mdR P n) := hfin
   have hm : 0 < (mdR P n).real Set.univ := hm
   -- the event of `C1y`
-  have hA := hC (P.LL 0) hl1 (n + 1) M hM (by omega) (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (by positivity) (by positivity) z
+  have hA := hC (P.LL 0) hl1 (n + 1) M hM (by omega) (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) (by positivity) (by positivity) z
   rw [hef] at hA
   -- the two functions
   let f : Yy (side M (n + 1)) × Cl (side M (n + 1)) → ℝ := fun x => Hc (4 * P.Pw) q (fz P z (avN (n + 1) x.1.2))
@@ -393,7 +394,7 @@ end CplP
 
 open CplP in
 /-- **CoupleT for every plaquette.** -/
-theorem coupleOf : CoupleOf := by
+theorem coupleOf [LamR] : CoupleOf := by
   intro hC hAF hMM hAS δ Mc gM k _ _ _ _ _ _ _
   obtain ⟨l₁, hC⟩ := hC
   refine ⟨1, one_pos, fun A _ _ _ _ _ _ => ⟨1, le_rfl, fun K _ => ⟨1, one_pos, fun cR _ _ => ⟨1, one_pos, fun δ₀ _ _ => ⟨1, le_rfl, fun Ct _ a b _ _ =>
@@ -411,7 +412,7 @@ theorem coupleOf : CoupleOf := by
   exact coupleAt hC hAF hMM hAS hP hn hM hM3 hl1 hl2 hl3 he hx
 
 /-- **CoupleT is proved.** -/
-theorem coupleT : CoupleT := coupleOf c1y avgForm mdlMean avgShift
+theorem coupleT [LamR] : CoupleT := coupleOf c1y avgForm mdlMean avgShift
 
 end NGloc
 

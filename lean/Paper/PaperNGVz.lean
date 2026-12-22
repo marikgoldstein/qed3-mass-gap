@@ -24,12 +24,12 @@ namespace NGloc
 open FoP LhP
 
 /-- `v_z` has bond components only. -/
-def VzRad : Prop := TPre fun _ _ _ _ _ _ => fun {M _} _ {_} P => ∀ (z : Si M) (q : Si M), vz P z (Sum.inl q) = 0
+def VzRad [LamR] : Prop := TPre fun _ _ _ _ _ _ => fun {M _} _ {_} P => ∀ (z : Si M) (q : Si M), vz P z (Sum.inl q) = 0
 
 /-! ## the hypotheses at the points of the construction -/
 
 /-- **the hypotheses `Hy`** for all labels up to `t₀/E₀`, `t₀ = δ₀/3`; the constants do not depend on `δ₀`. -/
-theorem hyEx {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0 < gM) (hg1 : gM ≤ 1) (F1 : MinF1 δ Mc gM k) (hol : MinHol δ Mc k) :
+theorem hyEx [LamR] {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0 < gM) (hg1 : gM ≤ 1) (F1 : MinF1 δ Mc gM k) (hol : MinHol δ Mc k) :
     ∃ w cs Ce C₄ : ℝ, 0 < w ∧ 1 ≤ Ce ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ w → ∃ l₀ : ℝ, ∀ (A : RBase) (K cR η : ℝ), A.δ = δ → A.Mc = Mc → A.gM = gM → A.k = k →
       ∀ (M κ : ℕ) [NeZero M] (g : Geom M κ) (P : RPar g), P.Good A K cR η → P.p.xh 0 = δ₀ → l₀ ≤ P.LL 0 →
         Hy P.p k gM cs Ce C₄ (δ₀ / 3 / P.p.eh 0) ∧ 16 ≤ δ₀ / 3 / P.p.eh 0 := by
@@ -97,7 +97,7 @@ theorem hyEx {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0
       R1 := by rw [hx, ht]; exact le_of_eq (by field_simp) }
 
 /-- a property that holds wherever `Hy` holds with labels up to `ρ/3` is a statement `TPre`. -/
-theorem TPre.of_hy {C : ∀ {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop}
+theorem TPre.of_hy [LamR] {C : ∀ {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop}
     (h : ∀ {M κ : ℕ} [NeZero M] {g : Geom M κ} (P : RPar g) (k : MinC) (gM cs Ce C₄ : ℝ), Hy P.p k gM cs Ce C₄ (P.rho / 3) → 16 ≤ P.rho / 3 → C P) :
     TPre fun _ _ _ _ _ _ => fun {_ _} _ {_} P => C P := by
   intro δ Mc gM k hδ hMc hg hg1 F1 _ hol
@@ -157,6 +157,7 @@ end flip
 
 section field
 
+variable [LamR]
 variable {M N : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM cD Ce C₄ R : ℝ}
 
 /-- **the critical configuration of the labels with the other sign is the conjugate one.** -/
@@ -210,6 +211,7 @@ end field
 
 section unit
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {k : MinC} {gM cD Ce C₄ R : ℝ}
 
 /-- the energies `en0` and `Eu` are even in the bond labels. -/
@@ -236,7 +238,7 @@ theorem HsF_mul_flp (H : Hy P.p k gM cD Ce C₄ R) (x : A0Var M → ℝ) : P.HsF
 theorem HsF_inj (H : Hy P.p k gM cD Ce C₄ R) {x : A0Var M → ℝ} (hx : P.HsF *ᵥ x = 0) : x = 0 := by
   have h1 := HsF_low H x
   rw [hx, dotProduct_zero] at h1
-  have h2 : 0 < P.p.xh 0 ^ 2 / 150 := by have := H.hx; unfold Par.xh; positivity
+  have h2 : 0 < lamLo * P.p.xh 0 ^ 2 / 150 := by have := H.hx; unfold Par.xh; positivity
   have h3 : x ⬝ᵥ x ≤ 0 := by nlinarith
   have h4 : 0 ≤ x ⬝ᵥ x := sum_nonneg fun u _ => mul_self_nonneg _
   exact dotProduct_self_eq_zero.1 (le_antisymm h3 h4)
@@ -274,14 +276,14 @@ theorem vz_inl (H : Hy P.p k gM cD Ce C₄ R) (z q : Si M) : vz P z (Sum.inl q) 
 end unit
 
 /-- **the response to the flux of a plaquette has no radial components.** -/
-theorem vzRad : VzRad := TPre.of_hy (C := fun {M _} _ {_} P => ∀ (z : Si M) (q : Si M), vz P z (Sum.inl q) = 0) fun _ _ _ _ _ _ H _ z q => vz_inl H z q
+theorem vzRad [LamR] : VzRad := TPre.of_hy (C := fun {M _} _ {_} P => ∀ (z : Si M) (q : Si M), vz P z (Sum.inl q) = 0) fun _ _ _ _ _ _ H _ z q => vz_inl H z q
 
 /-- the energies are even in the bond labels, for all labels up to `ρ/3`. -/
-def EnEven : Prop := TPre fun _ _ _ _ _ _ => fun {M _} _ {_} P => ∀ x : A0Var M → ℝ, (∀ u, |x u| ≤ P.rho / 3) →
+def EnEven [LamR] : Prop := TPre fun _ _ _ _ _ _ => fun {M _} _ {_} P => ∀ x : A0Var M → ℝ, (∀ u, |x u| ≤ P.rho / 3) →
   (∀ q, P.en0 (fun u => match u with | Sum.inl s => x (Sum.inl s) | Sum.inr b => -x (Sum.inr b)) q = P.en0 x q) ∧
     Eu P (fun u => match u with | Sum.inl s => x (Sum.inl s) | Sum.inr b => -x (Sum.inr b)) = Eu P x
 
-theorem enEven : EnEven := by
+theorem enEven [LamR] : EnEven := by
   refine TPre.of_hy (C := fun {M _} _ {_} P => ∀ x : A0Var M → ℝ, (∀ u, |x u| ≤ P.rho / 3) →
     (∀ q, P.en0 (fun u => match u with | Sum.inl s => x (Sum.inl s) | Sum.inr b => -x (Sum.inr b)) q = P.en0 x q) ∧
       Eu P (fun u => match u with | Sum.inl s => x (Sum.inl s) | Sum.inr b => -x (Sum.inr b)) = Eu P x) fun {M _} _ {_} P _ _ _ _ _ H _ x hx => ?_

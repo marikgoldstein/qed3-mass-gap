@@ -162,6 +162,7 @@ open NewLeanP5 (dT)
 open OnS
 
 variable {M N h : ℕ} [NeZero M]
+variable [LamR]
 variable {s : Sys (Si (side M N))} {g gM gL : ℝ} {k : MinC}
 
 /-! ## Part 2: the power series of the exponent in rotated labels -/
@@ -169,7 +170,7 @@ variable {s : Sys (Si (side M N))} {g gM gL : ℝ} {k : MinC}
 /-- the labels rotated by `mu exp (-i t phs)`, `mu' exp (i t phs)`. -/
 def rT (N h : ℕ) (mu mu' : Si (side M (h + 1)) → ℂ) (α : Bf M N) (t : ℂ) (v : Lb (side M h) → ℂ) : Lb (side M h) → ℂ := rM (n := side M h) (pm N h (-Complex.I) mu α t) (pm N h Complex.I mu' α t) v
 
-theorem dbdR (p : Par M N) (hs : SysH N h g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hh : h < N) (he : 0 < p.e₀) (hx0 : 0 ≤ p.x₀) (hgM : 0 ≤ gM) (hgM1 : gM ≤ 1) (hgL : 0 ≤ gL) (hsum : g / 5 + gL ≤ gM) {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hc1 : 70000 * c ≤ 1)
+theorem dbdR (p : Par M N) (hs : SysH N h g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hh : h < N) (he : 0 < p.e₀) (hx0 : 0 ≤ p.x₀) (hgM : 0 ≤ gM) (hgM1 : gM ≤ 1) (hgL : 0 ≤ gL) (hsum : g / 5 + gL ≤ gM) {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hcL : 70000 * (lamHi * c) ≤ 1)
     (hx : p.x₀ * 5 ^ (N - (h + 1)) ≤ c) (hF : ∀ ω, p.CritF (h + 1) (F ω)) (hFb : FBd N (h + 1) s F c) {T ρ τ₁ : ℝ} (hT : 0 ≤ T) (hρ : 0 < ρ) (hTc : T * (2100 * c) ≤ τ₁) (hρ1 : 3 * (12 * 3 ^ 9 * ρ) ≤ τ₁) (hτ3 : 6000 * τ₁ ≤ 1)
     {mu mu' : Si (side M (h + 1)) → ℂ} (hmu : ∀ x, ‖mu x‖ ≤ 1) (hmu' : ∀ x, ‖mu' x‖ ≤ 1) :
     DBd N (h + 1) (SS3 s hh gL hgL) (fun ω => dZt p h (F (fstO ω)) (tv T ω) (rT N h mu mu' (F (fstO ω)).α (tv T ω) (lv (2 * ρ / p.ek h) ω))) (fun ω => dZt' p h (F (fstO ω)) (tv T ω) (rT N h mu mu' (F (fstO ω)).α (tv T ω) (lv (2 * ρ / p.ek h) ω)))
@@ -179,7 +180,7 @@ theorem dbdR (p : Par M N) (hs : SysH N h g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (h
   have hgL1 : gL ≤ 1 := by linarith
   have hr0 : 0 ≤ 12 * 3 ^ 9 * ρ := by positivity
   have hτ0 : 0 ≤ τ₁ := by linarith
-  have hD := (dbd_t (gL := gL) p hs hg hg1 hh he hx0 hgL hgL1 hc hc1 hx hF hFb hT hρ hTc (by linarith)).2
+  have hD := (dbd_t (gL := gL) p hs hg hg1 hh he hx0 hgL hgL1 hc hcL hx hF hFb hT hρ hTc (by linarith)).2
   have h2 := TaP.dbd_step (h := h) p he hh hρ hgL hgL1 (le_refl (12 * 3 ^ 9 * ρ))
   have hS := ss3_H (s := s) hs hh hgL hsum
   have hpos : (0 : ℝ) < (1 / 5 : ℝ) ^ (N - (h + 1)) := by positivity
@@ -215,7 +216,7 @@ theorem famR (p : Par M N) (hc₀ : p.c₀ = k.c₀) (hgM : 0 ≤ gM) (hgM1 : gM
   have hτ0 : 0 ≤ τ₁ := le_trans (by positivity) hρ1
   have hxx : p.x₀ * 5 ^ (N - (h + 1)) ≤ cD := (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 5) (by omega)) hx0).trans hx
   have hF' : ∀ ω, p.CritF (h + 1) (F ω) := fun ω => (datEq _ _ M N h hh.le p.K p.x₀ _ _ _ _ (hF ω)).2.2 (h + 1) (Nat.le_succ h) hh
-  have h1 := (dbdR (gL := gL) p hs hg hg1 hh he hx0 hgM hgM1 hgL hsum hcD0 hcD1 hxx hF' (MiP.FBd.mono' (TaP.fbd_up hcD0 hh hFb) (by linarith)) hT hρ hTc hρ1 hτ3 hmu hmu').1
+  have h1 := (dbdR (gL := gL) p hs hg hg1 hh he hx0 hgM hgM1 hgL hsum hcD0 (by have a1 := k.lam_le₂ hcD2; have a2 := mul_nonneg lamHi_pos.le hcD0; linarith) hxx hF' (MiP.FBd.mono' (TaP.fbd_up hcD0 hh hFb) (by linarith)) hT hρ hTc hρ1 hτ3 hmu hmu').1
   obtain ⟨G, g1, g2, -⟩ := (f1 M N (h + 1) hd hh' p.K p.x₀ hx0 (hxx.trans hcD2)).1 _ (ss3_H hs hh hgL hsum) _ _ _ (2 * τ₁) (by linarith) hτ2 h1
   refine ⟨G, fun ω => ?_, g1, MiP.FBd.mono' g2 hτ⟩
   unfold dspt
@@ -246,6 +247,7 @@ open NewLeanP5 (dT)
 open OnS
 
 variable {M N h : ℕ} [NeZero M]
+variable [LamR]
 variable {s : Sys (Si (side M N))} {g gM gL : ℝ} {k : MinC}
 
 /-! ## Part 3: the series of the exponent at one cube, in the rotated labels and in `t` (as `OnS.tayT`) -/
@@ -268,7 +270,7 @@ theorem tayR (p : Par M N) (hc₀ : p.c₀ = k.c₀) (hgM : 0 < gM) (hgM1 : gM �
   have hxk := hxx.trans hcD2
   have hgL1 : gL ≤ 1 := by linarith
   have hF' : ∀ ω, p.CritF (h + 1) (F ω) := fun ω => (datEq _ _ M N h hh.le p.K p.x₀ _ _ _ _ (hF ω)).2.2 (h + 1) (Nat.le_succ h) hh
-  obtain ⟨hD1, hD2⟩ := dbdR (gL := gL) p hs hg hg1 hh he hx0 hgM.le hgM1 hgL hsum hcD0 hcD1 hxx hF' (MiP.FBd.mono' (TaP.fbd_up hcD0 hh hFb) (by linarith)) hT hρ hTc hρ1 hτ3 hmu hmu'
+  obtain ⟨hD1, hD2⟩ := dbdR (gL := gL) p hs hg hg1 hh he hx0 hgM.le hgM1 hgL hsum hcD0 (by have a1 := k.lam_le₂ hcD2; have a2 := mul_nonneg lamHi_pos.le hcD0; linarith) hxx hF' (MiP.FBd.mono' (TaP.fbd_up hcD0 hh hFb) (by linarith)) hT hρ hTc hρ1 hτ3 hmu hmu'
   obtain ⟨G, g1, g2, g3⟩ := famR (gL := gL) p hc₀ hgM.le hgM1 f1 hd hh he hx0 hs hg hgL hsum hcD0 hcD1 hcD2 hx hF hFb hcE hT hρ hTc hρ1 hτ3 hτ hτ2 hg1 hmu hmu'
   have hS := ss3_H (s := s) hs hh hgL hsum
   set w := wT (TaP.lbW (M := M) (N := N) (i := h + 1) hh (fun u : Lb (side M h) => cbL u) gL hgL) with hw
@@ -312,7 +314,7 @@ theorem tayR (p : Par M N) (hc₀ : p.c₀ = k.c₀) (hgM : 0 < gM) (hgM1 : gM �
           have h2 := hD1.ζ'_le x'
           rw [hx'] at h2
           exact hmv x' (by rw [MiP.prj_lt hh, hx']; exact AvP.bl_pt (n := side M h) z t) h2
-        have h3 := dbd_of hs hg hg1 hh.le p.K hcD0 hcD1 hx0 hx hF hFb
+        have h3 := dbd_of hs hg hg1 hh.le p.K hcD0 (by have a1 := k.lam_le₂ hcD2; have a2 := mul_nonneg lamHi_pos.le hcD0; linarith) hx0 hx hF hFb
         have e4 : T * (2100 * cD * (1 / 5 : ℝ) ^ (N - h)) ≤ τ₁ * l := by
           have : (1 / 5 : ℝ) ^ (N - h) ≤ l := by rw [hNh, pow_succ]; linarith
           calc _ = T * (2100 * cD) * (1 / 5 : ℝ) ^ (N - h) := by ring
@@ -445,6 +447,7 @@ open NewLeanP5 (dT)
 open OnS
 
 variable {M N h : ℕ} [NeZero M]
+variable [LamR]
 variable {s : Sys (Si (side M N))} {g gM gL : ℝ} {k : MinC}
 
 /-! ## Part 4: the coefficients at `t = 1` and `t = 0` (as `OnS.coefE`) -/
@@ -566,7 +569,7 @@ def rL (m m' : Si (5 * n) → ℂ) : (Lb n → ℂ) →ₗ[ℂ] (Lb n → ℂ) w
   map_smul' := fun r v => rM_smul m m' r v
 
 /-- on real labels the rotation by a circle valued function is `Ro`. -/
-theorem rM_real (θ : Si (5 * n) → Circle) (v : Lb n → ℝ) (u : Lb n) : rM (fun x => (θ x : ℂ)) (fun x => (starRingEnd ℂ) (θ x : ℂ)) (fun u => ((v u : ℝ) : ℂ)) u = ((LaP.Ro θ v u : ℝ) : ℂ) := by
+theorem rM_real [LamR] (θ : Si (5 * n) → Circle) (v : Lb n → ℝ) (u : Lb n) : rM (fun x => (θ x : ℂ)) (fun x => (starRingEnd ℂ) (θ x : ℂ)) (fun u => ((v u : ℝ) : ℂ)) u = ((LaP.Ro θ v u : ℝ) : ℂ) := by
   rcases u with ⟨x, i⟩ | b
   · have h1 := LaP.ro_z θ v x
     have h2 := congrArg (starRingEnd ℂ) h1
@@ -581,16 +584,16 @@ theorem rM_real (θ : Si (5 * n) → Circle) (v : Lb n → ℝ) (u : Lb n) : rM 
   · rfl
 
 /-- the matrix of the rotation. -/
-def rA (θ : Si (5 * n) → Circle) : Matrix (Lb n) (Lb n) ℝ := Matrix.of fun v u => LaP.Ro θ (fun j => if u = j then 1 else 0) v
+def rA [LamR] (θ : Si (5 * n) → Circle) : Matrix (Lb n) (Lb n) ℝ := Matrix.of fun v u => LaP.Ro θ (fun j => if u = j then 1 else 0) v
 
-theorem rA_mul (θ : Si (5 * n) → Circle) (y : Lb n → ℝ) : rA θ *ᵥ y = LaP.Ro θ y := by
+theorem rA_mul [LamR] (θ : Si (5 * n) → Circle) (y : Lb n → ℝ) : rA θ *ᵥ y = LaP.Ro θ y := by
   funext v
   have h := congrFun (LinearMap.pi_apply_eq_sum_univ (LaP.Ro θ).toLinearMap y) v
   refine Eq.trans ?_ h.symm
   rw [Finset.sum_apply]
   exact Finset.sum_congr rfl fun u _ => mul_comm _ _
 
-theorem rA_mulC (θ : Si (5 * n) → Circle) (y : Lb n → ℂ) : (rA θ).map (fun r : ℝ => (r : ℂ)) *ᵥ y = rM (fun x => (θ x : ℂ)) (fun x => (starRingEnd ℂ) (θ x : ℂ)) y := by
+theorem rA_mulC [LamR] (θ : Si (5 * n) → Circle) (y : Lb n → ℂ) : (rA θ).map (fun r : ℝ => (r : ℂ)) *ᵥ y = rM (fun x => (θ x : ℂ)) (fun x => (starRingEnd ℂ) (θ x : ℂ)) y := by
   funext v
   have h := congrFun (LinearMap.pi_apply_eq_sum_univ (rL (fun x => (θ x : ℂ)) (fun x => (starRingEnd ℂ) (θ x : ℂ))) y) v
   refine Eq.trans ?_ h.symm
@@ -603,7 +606,7 @@ theorem rA_mulC (θ : Si (5 * n) → Circle) (y : Lb n → ℂ) : (rA θ).map (f
   show ((rA θ v u : ℝ) : ℂ) * y u = y u * rM _ _ (fun j => if u = j then 1 else 0) v
   rw [h1, mul_comm]; rfl
 
-theorem rA_loc (θ : Si (5 * n) → Circle) (v u : Lb n) (h : cbL v ≠ cbL u) : rA θ v u = 0 := by
+theorem rA_loc [LamR] (θ : Si (5 * n) → Circle) (v u : Lb n) (h : cbL v ≠ cbL u) : rA θ v u = 0 := by
   have h0 : ∀ j : Lb n, cbL j = cbL v → (if u = j then (1 : ℝ) else 0) = 0 := fun j hj => ite_eq_right fun e => h (by rw [e, hj])
   show LaP.Ro θ (fun j => if u = j then (1 : ℝ) else 0) v = 0
   rcases v with ⟨x, i⟩ | b
@@ -617,7 +620,7 @@ theorem rA_loc (θ : Si (5 * n) → Circle) (v u : Lb n) (h : cbL v ≠ cbL u) :
     · exact h3
   · exact h0 (Sum.inr b) rfl
 
-theorem rA_le (θ : Si (5 * n) → Circle) (v u : Lb n) : |rA θ v u| ≤ 1 := by
+theorem rA_le [LamR] (θ : Si (5 * n) → Circle) (v u : Lb n) : |rA θ v u| ≤ 1 := by
   have h := LaP.ro_sq θ (fun j => if u = j then (1 : ℝ) else 0)
   have h1 : ∑ j : Lb n, (if u = j then (1 : ℝ) else 0) ^ 2 = 1 := by simp
   rw [h1] at h
@@ -630,7 +633,7 @@ theorem qfR {L 𝕜 : Type} [Fintype L] [CommSemiring 𝕜] (R H : Matrix L L �
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec y Rᵀ, Matrix.vecMul_transpose]
 
 /-- the vacuum form in rotated labels. -/
-theorem vacR (θ : Si (5 * n) → Circle) {H : Matrix (Lb n) (Lb n) ℝ} {cH CH : ℝ} (h1 : H.IsSymm) (h2 : ∀ y : Lb n → ℝ, cH * (∑ u, y u * y u) ≤ ∑ u, y u * ∑ u', H u u' * y u') (h3 : ∀ y : Lb n → ℝ, ∑ u, y u * ∑ u', H u u' * y u' ≤ CH * ∑ u, y u * y u) :
+theorem vacR [LamR] (θ : Si (5 * n) → Circle) {H : Matrix (Lb n) (Lb n) ℝ} {cH CH : ℝ} (h1 : H.IsSymm) (h2 : ∀ y : Lb n → ℝ, cH * (∑ u, y u * y u) ≤ ∑ u, y u * ∑ u', H u u' * y u') (h3 : ∀ y : Lb n → ℝ, ∑ u, y u * ∑ u', H u u' * y u' ≤ CH * ∑ u, y u * y u) :
     ((rA θ)ᵀ * H * rA θ).IsSymm ∧ (∀ y : Lb n → ℝ, cH * (y ⬝ᵥ y) ≤ y ⬝ᵥ (((rA θ)ᵀ * H * rA θ) *ᵥ y)) ∧ (∀ y : Lb n → ℝ, y ⬝ᵥ (((rA θ)ᵀ * H * rA θ) *ᵥ y) ≤ CH * (y ⬝ᵥ y)) ∧
       ∀ y : Lb n → ℂ, ∑ u, y u * ∑ u', ((((rA θ)ᵀ * H * rA θ) u u' : ℝ) : ℂ) * y u' =
         ∑ u, rM (fun x => (θ x : ℂ)) (fun x => (starRingEnd ℂ) (θ x : ℂ)) y u * ∑ u', (H u u' : ℂ) * rM (fun x => (θ x : ℂ)) (fun x => (starRingEnd ℂ) (θ x : ℂ)) y u' := by
@@ -653,7 +656,7 @@ theorem vacR (θ : Si (5 * n) → Circle) {H : Matrix (Lb n) (Lb n) ℝ} {cH CH 
     rw [← e, rA_mulC] at h4
     exact h4
 
-theorem vacR_dec (θ : Si (5 * n) → Circle) {H : Matrix (Lb n) (Lb n) ℝ} {CH ν : ℝ} (hCH : 0 ≤ CH) (h4 : ∀ u u', |H u u'| ≤ CH * Real.exp (-ν * (dT (cbL u) (cbL u') : ℝ))) (hc : ∀ x : Si (5 * n), (univ.filter fun u : Lb n => cbL u = x).card ≤ 5) (u u' : Lb n) :
+theorem vacR_dec [LamR] (θ : Si (5 * n) → Circle) {H : Matrix (Lb n) (Lb n) ℝ} {CH ν : ℝ} (hCH : 0 ≤ CH) (h4 : ∀ u u', |H u u'| ≤ CH * Real.exp (-ν * (dT (cbL u) (cbL u') : ℝ))) (hc : ∀ x : Si (5 * n), (univ.filter fun u : Lb n => cbL u = x).card ≤ 5) (u u' : Lb n) :
     |((rA θ)ᵀ * H * rA θ) u u'| ≤ 25 * CH * Real.exp (-ν * (dT (cbL u) (cbL u') : ℝ)) := by
   set E : ℝ := CH * Real.exp (-ν * (dT (cbL u) (cbL u') : ℝ)) with hE
   have hE0 : 0 ≤ E := by positivity
@@ -719,24 +722,24 @@ theorem rT_zero (mu mu' : Si (side M (h + 1)) → ℂ) (α : Bf M N) (v : Lb (si
   unfold rT; rw [pm_zero, pm_zero]
 
 /-- the phases of a small family. -/
-theorem pm1 {s : Sys (Si (side M N))} {g gM : ℝ} (p : Par M N) (hh : h < N) (hs : SysH N h g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hx0 : 0 ≤ p.x₀) {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hc1 : 6000 * (2100 * c) ≤ 1) (hx : p.x₀ * 5 ^ (N - h) ≤ c)
+theorem pm1 [LamR] {s : Sys (Si (side M N))} {g gM : ℝ} (p : Par M N) (hh : h < N) (hs : SysH N h g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hx0 : 0 ≤ p.x₀) {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hc1 : 6000 * (2100 * c) ≤ 1) (hcL : 70000 * (lamHi * c) ≤ 1) (hx : p.x₀ * 5 ^ (N - h) ≤ c)
     (hF : ∀ ω, p.CritF h (F ω)) (hFb : FBd N h s F c) {a : ℂ} (ha : ‖a‖ ≤ 1) {mu : Si (side M (h + 1)) → ℂ} (hmu : ∀ x, ‖mu x‖ ≤ 1) (x : Si (side M N)) :
     s.NB x (fun ω => pm N h a mu (F ω).α 1 (prj N (h + 1) x)) 3 := by
   have hs' : SysH N (h + 1) g s := TaP.lip_mono hs (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)) hg)
   have hxx : p.x₀ * 5 ^ (N - (h + 1)) ≤ c := (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 5) (by omega)) hx0).trans hx
   have hF' : ∀ ω, p.CritF (h + 1) (F ω) := fun ω => (datEq _ _ M N h hh.le p.K p.x₀ _ _ _ _ (hF ω)).2.2 (h + 1) (Nat.le_succ h) hh
-  have h1 := dbd_of hs' hg hg1 (Nat.succ_le_of_lt hh) p.K hc (by linarith) hx0 hxx hF' (MiP.FBd.mono' (TaP.fbd_up hc hh hFb) (by linarith))
+  have h1 := dbd_of hs' hg hg1 (Nat.succ_le_of_lt hh) p.K hc hcL hx0 hxx hF' (MiP.FBd.mono' (TaP.fbd_up hc hh hFb) (by linarith))
   exact pmNB (S := s) hs' hg hg1 hh (α := fun ω => (F ω).α) (t := fun _ => 1) (τ := 2100 * c) (by positivity) hc1 (fun x μ => (h1.a_le x μ).congr fun ω => one_mul _) ha hmu x
 
-theorem pm1_le {s : Sys (Si (side M N))} {g gM : ℝ} (p : Par M N) (hh : h < N) (hs : SysH N h g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hx0 : 0 ≤ p.x₀) {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hc1 : 6000 * (2100 * c) ≤ 1) (hx : p.x₀ * 5 ^ (N - h) ≤ c)
+theorem pm1_le [LamR] {s : Sys (Si (side M N))} {g gM : ℝ} (p : Par M N) (hh : h < N) (hs : SysH N h g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hx0 : 0 ≤ p.x₀) {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hc1 : 6000 * (2100 * c) ≤ 1) (hcL : 70000 * (lamHi * c) ≤ 1) (hx : p.x₀ * 5 ^ (N - h) ≤ c)
     (hF : ∀ ω, p.CritF h (F ω)) (hFb : FBd N h s F c) {a : ℂ} (ha : ‖a‖ ≤ 1) {mu : Si (side M (h + 1)) → ℂ} (hmu : ∀ x, ‖mu x‖ ≤ 1) (ω : s.Om) (y : Si (side M (h + 1))) :
     ‖pm N h a mu (F ω).α 1 y‖ ≤ 3 := by
   obtain ⟨x, hx'⟩ := MiP.fib_ne (M := M) (Nat.succ_le_of_lt hh) y
-  have h1 := (pm1 (gM := gM) p hh hs hg hg1 hx0 hc hc1 hx hF hFb ha hmu x).norm_le ω
+  have h1 := (pm1 (gM := gM) p hh hs hg hg1 hx0 hc hc1 hcL hx hF hFb ha hmu x).norm_le ω
   rwa [hx'] at h1
 
 /-- the terms of order 1 in rotated labels vanish in the sum over the cubes. -/
-theorem ord1R (p : Par M N) (hh : h < N) {F : FF M N} {m m' : Si (side M (h + 1)) → ℂ} {c : Si (side M (h + 1)) → (Lb (side M h) → ℕ) → ℂ} {ρ : ℝ} (hρ : 0 < ρ)
+theorem ord1R [LamR] (p : Par M N) (hh : h < N) {F : FF M N} {m m' : Si (side M (h + 1)) → ℂ} {c : Si (side M (h + 1)) → (Lb (side M h) → ℕ) → ℂ} {ρ : ℝ} (hρ : 0 < ρ)
     (hc : ∀ v : Lb (side M h) → ℂ, (∀ u, ‖v u‖ < ρ) → Crit p.K (h + 1) p.x₀ (p.dsp h F (rM (n := side M h) m m' v)) (dZt p h F 1 (rM (n := side M h) m m' v)) (dZt' p h F 1 (rM (n := side M h) m m' v)) (dBt p h F 1 (rM (n := side M h) m m' v)))
     (hs : ∀ v : Lb (side M h) → ℂ, (∀ u, ‖v u‖ < ρ) → ∀ q, HasSum (fun α => c q α * ∏ u, v u ^ α u) (ff p h F 1 (rM (n := side M h) m m' v) q))
     (hd : ∀ y : Lb (side M h) → ℂ, HasDerivAt (fun r : ℂ => p.actS h (fun _ _ => 0) F fun u => r * y u) 0 0) (u : Lb (side M h)) : ∑ q, c q (ex1 u) = 0 := by
@@ -749,7 +752,7 @@ theorem ord1R (p : Par M N) (hh : h < N) {F : FF M N} {m m' : Si (side M (h + 1)
     exact key _
 
 /-- the terms of order 2 at the zero configuration, in rotated labels. -/
-theorem ord2R (p : Par M N) (hh : h < N) {m m' : Si (side M (h + 1)) → ℂ} {c : Si (side M (h + 1)) → (Lb (side M h) → ℕ) → ℂ} {ρ : ℝ} (hρ : 0 < ρ)
+theorem ord2R [LamR] (p : Par M N) (hh : h < N) {m m' : Si (side M (h + 1)) → ℂ} {c : Si (side M (h + 1)) → (Lb (side M h) → ℕ) → ℂ} {ρ : ℝ} (hρ : 0 < ρ)
     (hc : ∀ v : Lb (side M h) → ℂ, (∀ u, ‖v u‖ < ρ) → Crit p.K (h + 1) p.x₀ (p.dsp h ⟨0, 0, 0⟩ (rM (n := side M h) m m' v)) (dZt p h ⟨0, 0, 0⟩ 1 (rM (n := side M h) m m' v)) (dZt' p h ⟨0, 0, 0⟩ 1 (rM (n := side M h) m m' v)) (dBt p h ⟨0, 0, 0⟩ 1 (rM (n := side M h) m m' v)))
     (hs : ∀ v : Lb (side M h) → ℂ, (∀ u, ‖v u‖ < ρ) → ∀ q, HasSum (fun α => c q α * ∏ u, v u ^ α u) (ff p h ⟨0, 0, 0⟩ 1 (rM (n := side M h) m m' v) q))
     (hd : ∀ y : Lb (side M h) → ℂ, HasDerivAt (fun r : ℂ => p.actS h (fun _ _ => 0) ⟨0, 0, 0⟩ fun u => r * y u) 0 0)
@@ -791,7 +794,7 @@ open NewLeanP5 (dT)
 open OnS
 
 /-- the claims on the coefficients and the form of the exponent `ff` around the family `F`, in the labels rotated by `θ exp(-i phs F)`. -/
-structure FrmR {M N : ℕ} [NeZero M] (p : Par M N) (h : ℕ) (gM : ℝ) (s : Sys (Si (side M N))) (F : s.Om → FF M N) (θ : Si (side M (h + 1)) → Circle) (cH CH ν₀ ρ CE K₂ c : ℝ)
+structure FrmR [LamR] {M N : ℕ} [NeZero M] (p : Par M N) (h : ℕ) (gM : ℝ) (s : Sys (Si (side M N))) (F : s.Om → FF M N) (θ : Si (side M (h + 1)) → Circle) (cH CH ν₀ ρ CE K₂ c : ℝ)
     (a : Si (side M (h + 1)) → (Lb (side M h) → ℕ) → s.Om → ℂ) (H0 : Matrix (Lb (side M h)) (Lb (side M h)) ℝ) : Prop where
   bd : ∀ x α, s.NB x (a (prj N (h + 1) x) α) (CE / p.ek h ^ 2 * (54 * (p.ek h / ρ)) ^ SeP.dg α * Real.exp (-(gM / 2) * (netL (n := side M h) (prj N (h + 1) x) (SeP.sp α) : ℝ)))
   sum : ∀ v : Lb (side M h) → ℂ, (∀ u, ‖v u‖ < ρ / p.ek h) → ∀ q ω, HasSum (fun α : Lb (side M h) → ℕ => a q α ω * ∏ u, v u ^ α u) (ff p h (F ω) 1 (rT N h (fun x => (θ x : ℂ)) (fun x => (starRingEnd ℂ) (θ x : ℂ)) (F ω).α 1 v) q)
@@ -807,7 +810,7 @@ theorem prod_dg {L : Type} [Fintype L] (α : L → ℕ) {r : ℝ} (hr : 0 ≤ r)
   exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) (SeP.sp_le α)) (pow_nonneg hr _)
 
 set_option maxHeartbeats 1600000 in
-theorem formR {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hgM : 0 < gM) (hgM1 : gM ≤ 1) (f1 : MinF1 δ Mc gM k) (f3 : MinF3 δ Mc gM k) (ho : MinHol δ Mc k) :
+theorem formR [LamR] {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hgM : 0 < gM) (hgM1 : gM ≤ 1) (f1 : MinF1 δ Mc gM k) (f3 : MinF3 δ Mc gM k) (ho : MinHol δ Mc k) :
     ∃ cH CH ν₀ ρ CE K₂ cs : ℝ, 0 < cH ∧ cH ≤ 1 ∧ 1 ≤ CH ∧ 0 < ν₀ ∧ 0 < ρ ∧ 1 ≤ CE ∧ 0 ≤ K₂ ∧ 0 < cs ∧ cs ≤ k.c₂ ∧ 6000 * (2100 * cs) ≤ 1 ∧ ∀ c : ℝ, 0 < c → c ≤ cs →
       ∀ (M N h : ℕ) [NeZero M], h < N → ∀ (p : Par M N) (P₀ : ℝ), p.StepOK δ Mc k c h P₀ → ∀ g : ℝ, 0 ≤ g → g ≤ gM / 8 → ∀ s : Sys (Si (side M N)), SysH N h g s → ∀ F : s.Om → FF M N, (∀ ω, p.CritF h (F ω)) → FBd N h s F c →
         ∀ θ : Si (side M (h + 1)) → Circle, ∃ a H0, FrmR p h gM s F θ cH CH ν₀ ρ CE K₂ c a H0 := by
@@ -890,8 +893,9 @@ theorem formR {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hgM :
   have hI : ‖(-Complex.I : ℂ)‖ ≤ 1 := by simp
   have hI' : ‖(Complex.I : ℂ)‖ ≤ 1 := by simp
   have hcc1 : 6000 * (2100 * c) ≤ 1 := by linarith
-  have w1 := fun ω y => pm1_le (gM := gM) p hh hs hg hg1 hx0 hc.le hcc1 hp.x_le hF hFb hI hmu ω y
-  have w2 := fun ω y => pm1_le (gM := gM) p hh hs hg hg1 hx0 hc.le hcc1 hp.x_le hF hFb hI' hmu' ω y
+  have hccL : 70000 * (lamHi * c) ≤ 1 := by have a1 := k.lam_le₂ hcD2; have a2 := mul_nonneg lamHi_pos.le hc.le; linarith
+  have w1 := fun ω y => pm1_le (gM := gM) p hh hs hg hg1 hx0 hc.le hcc1 hccL hp.x_le hF hFb hI hmu ω y
+  have w2 := fun ω y => pm1_le (gM := gM) p hh hs hg hg1 hx0 hc.le hcc1 hccL hp.x_le hF hFb hI' hmu' ω y
   have hcr := fun ω => fun (v : Lb (side M h) → ℂ) (hv : ∀ u, ‖v u‖ < b / 6 / p.ek h) =>
     (dspW hgM.le p hp.hc₀ f1' f3' hp.div hh hp.e_pos hx0 hc.le hcD2 hp.x_le (hF ω) (TaP.fbd_pt hFb ω) hb0.le hb2 hb3 _ (hsm (w1 ω) (w2 ω) v hv)).1
   have hcr0 := fun (v : Lb (side M h) → ℂ) (hv : ∀ u, ‖v u‖ < b / 6 / p.ek h) =>
@@ -1109,7 +1113,7 @@ open OnS
 
 /-! ## Part 8: a local function of the displaced configuration, in rotated labels -/
 
-theorem dsp_rT {M N h : ℕ} [NeZero M] (p : Par M N) (F : FF M N) (mu mu' : Si (side M (h + 1)) → ℂ) (v : Lb (side M h) → ℂ) :
+theorem dsp_rT [LamR] {M N h : ℕ} [NeZero M] (p : Par M N) (F : FF M N) (mu mu' : Si (side M (h + 1)) → ℂ) (v : Lb (side M h) → ℂ) :
     solv p.K (h + 1) p.x₀ p.c₀ (F.dat (h + 1) p.x₀ + (TyR.dgL (pm N h (-Complex.I) mu F.α 1) ∘ₗ TaP.dsZL (n := side M h) (p.ep h)) v) (F.dat' (h + 1) p.x₀ + (TyR.dgL (pm N h Complex.I mu' F.α 1) ∘ₗ TaP.dsZL' (n := side M h) (p.ep h)) v)
       (Qb N (h + 1) F.α + (show Bf M (h + 1) from TaP.dsBL (n := side M h) (p.ep h) v)) = p.dsp h F (rT N h mu mu' F.α 1 v) := by
   unfold Par.dsp
@@ -1119,7 +1123,7 @@ theorem dsp_rT {M N h : ℕ} [NeZero M] (p : Par M N) (F : FF M N) (mu mu' : Si 
     unfold rT; rw [rM_Z']; rfl
   rw [e1, e2]; rfl
 
-theorem serW {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hgM : 0 < gM) (hgM1 : gM ≤ 1) (f1 : MinF1 δ Mc gM k) (f3 : MinF3 δ Mc gM k) (ho : MinHol δ Mc k) :
+theorem serW [LamR] {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hgM : 0 < gM) (hgM1 : gM ≤ 1) (f1 : MinF1 δ Mc gM k) (f3 : MinF3 δ Mc gM k) (ho : MinHol δ Mc k) :
     ∃ C₁ : ℝ, 1 ≤ C₁ ∧ ∀ (M N h : ℕ) [NeZero M], h < N → ∀ p : Par M N, p.δ = δ → p.Mc = Mc → p.c₀ = k.c₀ → 0 < p.e₀ → 2 * k.M₁ ∣ M → 0 ≤ p.x₀ →
       ∀ (gf cf B ρ g gL c : ℝ) (f : Si (side M (h + 1)) → FF M N → ℂ), 0 < gf → gf ≤ gM → 0 < cf → cf ≤ k.c₂ → Loc p gf cf (h + 1) f B → 0 ≤ B → 0 ≤ g → g ≤ 1 → 0 ≤ gL → gL ≤ 1 → g / 5 + gL ≤ gf → 0 < ρ → 3 * (12 * 3 ^ 9 * ρ) ≤ cf / C₁ →
         0 ≤ c → c ≤ cf / 2 → 6000 * (2100 * c) ≤ 1 → p.x₀ * 5 ^ (N - h) ≤ c → ∀ s : Sys (Si (side M N)), SysH N h g s → ∀ F : s.Om → FF M N, (∀ ω, p.CritF h (F ω)) → FBd N h s F c →
@@ -1148,8 +1152,9 @@ theorem serW {δ Mc gM : ℝ} {k : MinC} (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hgM : 
   have h5 : (0 : ℝ) < (1 / 5 : ℝ) ^ (N - (h + 1)) := by positivity
   have hfin : 3 * (12 * 3 ^ 9 * ρ * (1 / 5 : ℝ) ^ (N - (h + 1))) ≤ cf / C₁ * (1 / 5 : ℝ) ^ (N - (h + 1)) := by
     rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hρ1 h5.le
-  have m1 := pm1 (gM := gM) p hh hs hg hg1 hx0 hc hc1 hx hF hFb (a := -Complex.I) (by simp) hmu
-  have m2 := pm1 (gM := gM) p hh hs hg hg1 hx0 hc hc1 hx hF hFb (a := Complex.I) (by simp) hmu'
+  have hcL : 70000 * (lamHi * c) ≤ 1 := by have a1 := k.lam_le₂ (show c ≤ k.c₂ by linarith); have a2 := mul_nonneg lamHi_pos.le hc; linarith
+  have m1 := pm1 (gM := gM) p hh hs hg hg1 hx0 hc hc1 hcL hx hF hFb (a := -Complex.I) (by simp) hmu
+  have m2 := pm1 (gM := gM) p hh hs hg hg1 hx0 hc hc1 hcL hx hF hFb (a := Complex.I) (by simp) hmu'
   have hDB : DBd N (h + 1) (s.prod w.discs) (fun v => (TyR.dgL (pm N h (-Complex.I) mu (F (fstO v)).α 1) ∘ₗ TaP.dsZL (n := side M h) (p.ep h)) (discV w (2 * ρ / p.ek h) v))
       (fun v => (TyR.dgL (pm N h Complex.I mu' (F (fstO v)).α 1) ∘ₗ TaP.dsZL' (n := side M h) (p.ep h)) (discV w (2 * ρ / p.ek h) v)) (fun v => TaP.dsBL (n := side M h) (p.ep h) (discV w (2 * ρ / p.ek h) v)) (cf / C₁) := by
     refine ⟨fun x => ?_, fun x => ?_, fun x μ => ?_⟩
@@ -1211,14 +1216,14 @@ variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ} {s : Sys
 /-- the constant part of the phases. -/
 def th0 (M : ℕ) [NeZero M] (h : ℕ) (lam : Si (side M h) → ℝ) (x : Si (side M (h + 1))) : Circle := Circle.exp (-(lam (bl (n := side M h) x)))
 
-theorem phs_im (hh : h < g.N) {F : FF M g.N} (hF : F.Real) (x : Si (side M (h + 1))) : (phs g.N h F.α x).im = 0 := by
+theorem phs_im [LamR] (hh : h < g.N) {F : FF M g.N} (hF : F.Real) (x : Si (side M (h + 1))) : (phs g.N h F.α x).im = 0 := by
   have hα : MiP.cj F.α = F.α := funext fun b => Complex.conj_eq_iff_im.2 (hF.2 b)
   have h1 := phs_cj hh F.α x
   rw [hα] at h1
   exact Complex.conj_eq_iff_im.1 h1.symm
 
 /-- the rotated labels of the step, for real labels at a real configuration. -/
-theorem rT_real (hh : h < g.N) {F : FF M g.N} (hF : F.Real) (lam : Si (side M h) → ℝ) (η : Lb (side M h) → ℝ) :
+theorem rT_real [LamR] (hh : h < g.N) {F : FF M g.N} (hF : F.Real) (lam : Si (side M h) → ℝ) (η : Lb (side M h) → ℝ) :
     rT g.N h (fun x => (th0 M h lam x : ℂ)) (fun x => (starRingEnd ℂ) (th0 M h lam x : ℂ)) F.α 1 (fun u => ((η u : ℝ) : ℂ)) = fun u => ((LaP.Ro (n := side M h) (P.phR h lam F) η u : ℝ) : ℂ) := by
   have hp : ∀ x, phs g.N h F.α x = (((phs g.N h F.α x).re : ℝ) : ℂ) := fun x => Complex.ext (by simp) (by simp [phs_im hh hF x])
   have e1 : pm g.N h (-Complex.I) (fun x => (th0 M h lam x : ℂ)) F.α 1 = fun x => ((P.phR h lam F x : Circle) : ℂ) := funext fun x => by
@@ -1251,7 +1256,7 @@ theorem win_lt {ek PP ρ : ℝ} (hρ : 0 < ρ) (hek : 0 < ek) (hs : 8 * (54 * (e
   nlinarith
 
 /-- the energies as real power series in the labels of the step. -/
-theorem eH_ser (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
+theorem eH_ser [LamR] (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
     (q : Si (side M (h + 1))) (η : Lb (side M h) → ℝ) (hη : ∀ u, |η u| ≤ P.PP h) (ω : s.Om) : HasSum (fun α => (((a q α ω).re : ℝ) : ℂ) * ((SeP.mo η α : ℝ) : ℂ)) ((P.eH h lam (F ω) q η : ℝ) : ℂ) := by
   have h1 := H.sum (fun u => ((η u : ℝ) : ℂ)) (win_lt hρ hek hs hη) q ω
   rw [rT_real (P := P) hh (hre ω)] at h1
@@ -1262,7 +1267,7 @@ theorem eH_ser (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F
   refine (Complex.hasSum_ofReal.2 h3).congr_fun fun α => ?_
   push_cast; rfl
 
-theorem eH_C2 (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hgM : 0 ≤ gM) (hCE : 0 ≤ CE) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hPP : 0 < P.PP h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
+theorem eH_C2 [LamR] (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hgM : 0 ≤ gM) (hCE : 0 ≤ CE) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hPP : 0 < P.PP h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
     (q : Si (side M (h + 1))) (ω : s.Om) : VeP.C2 (P.eH h lam (F ω) q) ∧ (∀ u, dv1 (P.eH h lam (F ω) q) u = (a q (ex1 u) ω).re) ∧ ∀ u u', dv2 (P.eH h lam (F ω) q) u u' = (@ite ℝ (u = u') (Classical.propDecidable _) 2 1) * (a q (ex2 u u') ω).re := by
   obtain ⟨x, hx⟩ := MiP.fib_ne (M := M) (Nat.succ_le_of_lt hh) q
   refine VeP.ser_C2 (f := P.eH h lam (F ω) q) (A := fun α => (a q α ω).re) (D := CE / P.p.ek h ^ 2) (θ := 54 * (P.p.ek h / ρ)) (r := P.PP h) (by positivity) (by positivity) hPP (by linarith) (fun α => ?_) fun η hη => ?_
@@ -1277,7 +1282,7 @@ theorem eH_C2 (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F 
     rw [← Complex.ofReal_mul, Complex.ofReal_re]
 
 /-- the form is the real part of the coefficients of order 2. -/
-theorem MH_eq (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hgM : 0 ≤ gM) (hCE : 0 ≤ CE) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hPP : 0 < P.PP h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
+theorem MH_eq [LamR] (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hgM : 0 ≤ gM) (hCE : 0 ≤ CE) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hPP : 0 < P.PP h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
     (ω : s.Om) (u u' : Lb (side M h)) : P.MH h lam (F ω) u u' = ((@ite ℂ (u = u') (Classical.propDecidable _) 2 1) * ∑ q, a q (ex2 u u') ω).re := by
   have h1 : P.MH h lam (F ω) u u' = ∑ q, (@ite ℝ (u = u') (Classical.propDecidable _) 2 1) * (a q (ex2 u u') ω).re :=
     Finset.sum_congr rfl fun q _ => (eH_C2 hh hre H hgM hCE hρ hek hPP hs q ω).2.2 u u'
@@ -1287,13 +1292,13 @@ theorem MH_eq (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F 
   · simp
 
 /-- the terms of order 1 cancel. -/
-theorem dv1_sum (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hgM : 0 ≤ gM) (hCE : 0 ≤ CE) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hPP : 0 < P.PP h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
+theorem dv1_sum [LamR] (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hgM : 0 ≤ gM) (hCE : 0 ≤ CE) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hPP : 0 < P.PP h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
     (ω : s.Om) (u : Lb (side M h)) : ∑ q, dv1 (P.eH h lam (F ω) q) u = 0 := by
   have h1 : ∑ q, dv1 (P.eH h lam (F ω) q) u = ∑ q, (a q (ex1 u) ω).re := Finset.sum_congr rfl fun q _ => (eH_C2 hh hre H hgM hCE hρ hek hPP hs q ω).2.1 u
   rw [h1, ← Complex.re_sum, H.one, Complex.zero_re]
 
 /-- the Taylor polynomials of order 2 add up to the form. -/
-theorem T2_sumH (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hgM : 0 ≤ gM) (hCE : 0 ≤ CE) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hPP : 0 < P.PP h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
+theorem T2_sumH [LamR] (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hgM : 0 ≤ gM) (hCE : 0 ≤ CE) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hPP : 0 < P.PP h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
     (ω : s.Om) (η : Lb (side M h) → ℝ) : ∑ q, VeP.T2 (P.eH h lam (F ω) q) η = 1 / 2 * (η ⬝ᵥ (P.MH h lam (F ω) *ᵥ η)) := by
   have hd := dv1_sum hh hre H hgM hCE hρ hek hPP hs ω
   have h1 : ∑ q, ∑ u, dv1 (P.eH h lam (F ω) q) u * η u = 0 := by
@@ -1344,7 +1349,7 @@ section
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ} {s : Sys (Si (side M g.N))}
 
 /-- sums over the labels of a function of the cube. -/
-theorem lab_sum (f : Si (side M (h + 1)) → ℝ) (hf : ∀ q, 0 ≤ f q) : ∑ u : Lb (side M h), f (cbL (n := side M h) u) ≤ 5 * ∑ q, f q := by
+theorem lab_sum [LamR] (f : Si (side M (h + 1)) → ℝ) (hf : ∀ q, 0 ≤ f q) : ∑ u : Lb (side M h), f (cbL (n := side M h) u) ≤ 5 * ∑ q, f q := by
   rw [← Finset.sum_fiberwise (univ : Finset (Lb (side M h))) (fun u => (cbL (n := side M h) u : Si (side M (h + 1)))) (fun u => f (cbL (n := side M h) u)), Finset.mul_sum]
   refine Finset.sum_le_sum fun q _ => ?_
   have h1 : ∑ u ∈ univ.filter (fun u : Lb (side M h) => (cbL (n := side M h) u : Si (side M (h + 1))) = q), f (cbL (n := side M h) u) = ∑ u ∈ univ.filter (fun u : Lb (side M h) => (cbL (n := side M h) u : Si (side M (h + 1))) = q), f q :=
@@ -1355,18 +1360,18 @@ theorem lab_sum (f : Si (side M (h + 1)) → ℝ) (hf : ∀ q, 0 ≤ f q) : ∑ 
     exact_mod_cast h3
   exact mul_le_mul_of_nonneg_right h2 (hf q)
 
-theorem row_sum {t : ℝ} (ht : 0 < t) (u : Lb (side M h)) : ∑ u' : Lb (side M h), Real.exp (-t * (dT (cbL (n := side M h) u) (cbL (n := side M h) u') : ℝ)) ≤ 5 * ToP.Ssh t :=
+theorem row_sum [LamR] {t : ℝ} (ht : 0 < t) (u : Lb (side M h)) : ∑ u' : Lb (side M h), Real.exp (-t * (dT (cbL (n := side M h) u) (cbL (n := side M h) u') : ℝ)) ≤ 5 * ToP.Ssh t :=
   (lab_sum (M := M) (h := h) (fun q => Real.exp (-t * (dT (cbL (n := side M h) u) q : ℝ))) fun q => (Real.exp_pos _).le).trans (mul_le_mul_of_nonneg_left (ToP.shell (MiP.cubesT (n := side M (h + 1))) ht _) (by norm_num))
 
 variable {gM cH CH ν₀ ρ CE K₂ c : ℝ} {lam : Si (side M h) → ℝ} {F : s.Om → FF M g.N} {a : Si (side M (h + 1)) → (Lb (side M h) → ℕ) → s.Om → ℂ} {H0 : Matrix (Lb (side M h)) (Lb (side M h)) ℝ}
 
 /-- the distance of the form to the rotated vacuum form, in the norms. -/
-theorem MH_two (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hgM : 0 ≤ gM) (hCE : 0 ≤ CE) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hPP : 0 < P.PP h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
+theorem MH_two [LamR] (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hgM : 0 ≤ gM) (hCE : 0 ≤ CE) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hPP : 0 < P.PP h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
     (u u' : Lb (side M h)) (x : Si (side M g.N)) (hx : prj g.N (h + 1) x = cbL u) : s.NB x (fun ω => ((P.MH h lam (F ω) u u' - H0 u u' : ℝ) : ℂ)) (K₂ * c * Real.exp (-(gM / 8) * (dT (cbL u) (cbL u') : ℝ))) := by
   refine (TyR.NB_re (H.two u u' x hx)).congr fun ω => ?_
   rw [MH_eq hh hre H hgM hCE hρ hek hPP hs ω u u', Complex.sub_re, Complex.ofReal_re]
 
-theorem MH_symm (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hgM : 0 ≤ gM) (hCE : 0 ≤ CE) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hPP : 0 < P.PP h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
+theorem MH_symm [LamR] (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hgM : 0 ≤ gM) (hCE : 0 ≤ CE) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hPP : 0 < P.PP h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
     (ω : s.Om) : (P.MH h lam (F ω)).IsSymm := by
   refine Matrix.IsSymm.ext fun u u' => ?_
   rw [MH_eq hh hre H hgM hCE hρ hek hPP hs ω u' u, MH_eq hh hre H hgM hCE hρ hek hPP hs ω u u', SeP.ex2_comm]
@@ -1375,7 +1380,7 @@ theorem MH_symm (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s 
   · rw [ite_eq_right e, ite_eq_right (Ne.symm e)]
 
 /-- **the class of the form.** -/
-theorem MH_cls (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hgM : 0 < gM) (hCE : 0 ≤ CE) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hPP : 0 < P.PP h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
+theorem MH_cls [LamR] (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hgM : 0 < gM) (hCE : 0 ≤ CE) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hPP : 0 < P.PP h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
     (hK : 0 ≤ K₂ * c) (hCH : 0 ≤ CH) (ω : s.Om) :
     (∀ y : Lb (side M h) → ℝ, (cH - K₂ * c * (5 * ToP.Ssh (gM / 8))) * (y ⬝ᵥ y) ≤ y ⬝ᵥ (P.MH h lam (F ω) *ᵥ y)) ∧ (∀ y : Lb (side M h) → ℝ, y ⬝ᵥ (P.MH h lam (F ω) *ᵥ y) ≤ (CH + K₂ * c * (5 * ToP.Ssh (gM / 8))) * (y ⬝ᵥ y)) ∧
       ∀ u u', |P.MH h lam (F ω) u u'| ≤ (CH + K₂ * c) * Real.exp (-(min ν₀ (gM / 8)) * (dT (cbL u) (cbL u') : ℝ)) := by
@@ -1412,7 +1417,7 @@ theorem MH_cls (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F
       _ = _ := by ring
 
 /-- **the dependence of the form on the parameters.** -/
-theorem MH_dif (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hgM : 0 < gM) (hCE : 0 ≤ CE) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hPP : 0 < P.PP h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
+theorem MH_dif [LamR] (hh : h < g.N) (hre : ∀ ω, (F ω).Real) (H : FrmR P.p h gM s F (th0 M h lam) cH CH ν₀ ρ CE K₂ c a H0) (hgM : 0 < gM) (hCE : 0 ≤ CE) (hρ : 0 < ρ) (hek : 0 < P.p.ek h) (hPP : 0 < P.PP h) (hs : 8 * (54 * (P.p.ek h / ρ) * P.PP h) ≤ 1)
     (hK : 0 ≤ K₂ * c) (ω₀ : s.Om) (u u' : Lb (side M h)) (x : Si (side M g.N)) (hx : prj g.N (h + 1) x = cbL u) :
     s.NB x (fun ω => ((P.MH h lam (F ω) u u' - P.MH h lam (F ω₀) u u' : ℝ) : ℂ)) (2 * (K₂ * c) * Real.exp (-(gM / 8) * (dT (cbL u) (cbL u') : ℝ))) := by
   have h1 := MH_two hh hre H hgM.le hCE hρ hek hPP hs u u' x hx
@@ -1449,6 +1454,7 @@ open OnS
 /-! ## Part 11: the rest of the step and the identity of the exponent -/
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {h : ℕ} {s : Sys (Si (side M g.N))}
 variable {gM cH CH ν₀ ρ CE K₂ c : ℝ} {lam : Si (side M h) → ℝ} {F : s.Om → FF M g.N} {a : Si (side M (h + 1)) → (Lb (side M h) → ℕ) → s.Om → ℂ} {H0 : Matrix (Lb (side M h)) (Lb (side M h)) ℝ}
 
@@ -1566,6 +1572,7 @@ open OnS
 /-! ## Part 12: the integrand of the step in rotated labels -/
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {h : ℕ} {s : Sys (Si (side M g.N))}
 variable {gM cH CH ν₀ ρ CE K₂ c : ℝ} {lam : Si (side M h) → ℝ} {F : s.Om → FF M g.N} {a : Si (side M (h + 1)) → (Lb (side M h) → ℕ) → s.Om → ℂ} {H0 : Matrix (Lb (side M h)) (Lb (side M h)) ℝ}
 
@@ -1663,7 +1670,7 @@ attribute [local implicit_reducible] side
 set_option maxHeartbeats 1600000 in
 open HsP NewLeanP5 in
 /-- **the hole-free side of a step**: around any family of references, in the labels of the step, the hole-free integrand has data of the class. -/
-theorem holSide : HolSide := by
+theorem holSide [LamR] : HolSide := by
   intro δ Mc gM k hδ hMc hgM hgM1 f1 f3 ho
   obtain ⟨cH, CH, ν₀, ρ, CE, K₂, cs, hcH, hcH1, hCH, hν₀, hρ, hCE, hK₂, hcs, hcs2, hcs3, hFr⟩ := formR hδ hMc hgM hgM1 f1 f3 ho
   obtain ⟨C₁, hC₁, hSW⟩ := serW hδ hMc hgM hgM1 f1 f3 ho

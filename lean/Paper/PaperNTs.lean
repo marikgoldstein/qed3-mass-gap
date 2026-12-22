@@ -105,13 +105,13 @@ def mdl (n : ℕ) [NeZero n] (e lam ρ0 dm : ℝ) : Measure (Yy n × Cl n) :=
   ((volY n).prod Measure.count).withDensity fun q => ENNReal.ofReal (wgt0 lam ρ0 dm q.1 (curvC e q.1.2 q.2.1))
 
 /-- **B1.** For a bounded measurable gauge invariant function `U` of the links of the unit lattice, the integral of `U` of the averaged links over the model is the sum over the families without marks, `U` at the links of the configuration of the family. -/
-def IntSumU : Prop := TPre fun A K _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ (sR : ℕ) (hB : GeomB g sR) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ), ObsX (g := g) n X → ∀ (κ' : ℝ) (L : Local (P.cmp n sR hB)) (E : Expo (P.cmp n sR hB)), IsExp P n A.γ K P.Pw κ' Ct X L E →
+def IntSumU [LamR] : Prop := TPre fun A K _ Ct _ _ => fun {M _} _ {g} P => ∀ n, g.N = n + 1 → ∀ (sR : ℕ) (hB : GeomB g sR) (X : Fin 2 → (Pl (5 * side M n) → ℝ) → ℂ), ObsX (g := g) n X → ∀ (κ' : ℝ) (L : Local (P.cmp n sR hB)) (E : Expo (P.cmp n sR hB)), IsExp P n A.γ K P.Pw κ' Ct X L E →
   ∀ U : (Bo (side M 0) → Circle) → ℝ, Measurable U → (∃ C, ∀ v, |U v| ≤ C) → (∀ (lam : Si (side M 0) → Circle) v, U (guC lam v) = U v) →
-    ((∫ q, U (avN (n + 1) q.1.2) ∂(mdl (side M (n + 1)) P.p.e₀ (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2)) : ℝ) : ℂ) =
+    ((∫ q, U (avN (n + 1) q.1.2) ∂(mdl (side M (n + 1)) P.p.e₀ (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2)) : ℝ) : ℂ) =
       ∑ σ ∈ (P.cmp n sR hB).fam ∅, ∫ p, E.dnn σ p * (U (cfgF P n σ (PRF1P.ext (univ \ (P.cmp n sR hB).HH σ) p.1) ((P.cmp n sR hB).extw σ p.2)).2 : ℂ)
 
 /-- **B2.** The sums of the rows of the form of the unit lattice. -/
-def RowH : Prop := TPre fun _ _ _ Ct _ _ => fun {M _} _ {_} P => ∀ u : A0Var M, ∑ v, |P.HsF u v| ≤ Ct
+def RowH [LamR] : Prop := TPre fun _ _ _ Ct _ _ => fun {M _} _ {_} P => ∀ u : A0Var M, ∑ v, |P.HsF u v| ≤ Ct
 
 /-! ## C. the plaquette of the averaged links and the average of the curvature -/
 
@@ -146,7 +146,7 @@ def AvgShift : Prop := ∀ (N M : ℕ) [NeZero M], Even M → ∀ (c : HiggsIF.C
 
 open Higgs3dCurv in
 /-- the second moment of the averaged curvature of a unit plaquette is at least `c₁`, for the level `N`, the counterterm `dm` (a function of the side) and all admissible sides `n ≥ n₀`. -/
-def FlucAt (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j N : ℕ) (dm : ℕ → ℝ) (n₀ : ℕ) (c₁ : ℝ) : Prop := ∀ (n : ℕ) [NeZero n], Admissible j N n → n₀ ≤ n →
+def FlucAt [LamR] (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j N : ℕ) (dm : ℕ → ℝ) (n₀ : ℕ) (c₁ : ℝ) : Prop := ∀ (n : ℕ) [NeZero n], Admissible j N n → n₀ ≤ n →
   c₁ ≤ HiggsIF.torusExp (ZMod n) (NewLeanP5.cf δ₀ ℓ hδ N (dm n)) fun ω => (∑ p, wXP N p * ω.1 p) ^ 2
 
 /-! ## E. from the lattice to the limit -/
@@ -164,13 +164,13 @@ def Smo (φ : ℝ → ℝ) : Prop := ContDiff ℝ (⊤ : ℕ∞) φ ∧ HasCompa
 
 open Higgs3dCurv in
 /-- **E1.** Continuity in the mean square norm of the time profile. -/
-def SrcCont : Prop := ∀ (δ₀ ℓ : ℝ), 0 < δ₀ → ∀ (j : ℕ), 0 < j → Even j → ∀ δm : ℕ → ℕ → ℝ, ∀ ψ : ℝ → ℝ, Smo ψ → ∃ C : ℝ, 0 ≤ C ∧
+def SrcCont [LamR] : Prop := ∀ (δ₀ ℓ : ℝ), 0 < δ₀ → ∀ (j : ℕ), 0 < j → Even j → ∀ δm : ℕ → ℕ → ℝ, ∀ ψ : ℝ → ℝ, Smo ψ → ∃ C : ℝ, 0 ≤ C ∧
   ∀ φ₁ φ₂ : ℝ → ℝ, Smo φ₁ → Smo φ₂ → ∀ B : ℝ, 0 < B → ∫ t, (φ₁ t - φ₂ t) ^ 2 < B ^ 2 →
     Evl j fun N n => ‖Zbox δ₀ ℓ (δm N n) N n (tsrc φ₁ ψ) - Zbox δ₀ ℓ (δm N n) N n (tsrc φ₂ ψ)‖ ≤ C * B
 
 open Higgs3dCurv in
 /-- **E2.** A source whose time profile is the derivative of a small function has almost no effect: the curvature is closed, so the time derivative can be moved to the space directions. -/
-def SrcDeriv : Prop := ∀ (δ₀ ℓ : ℝ), 0 < δ₀ → ∀ (j : ℕ), 0 < j → Even j → ∀ δm : ℕ → ℕ → ℝ, ∀ (L : ℝ) (ψ : ℝ → ℝ), Smo ψ → ∃ C : ℝ, 0 ≤ C ∧
+def SrcDeriv [LamR] : Prop := ∀ (δ₀ ℓ : ℝ), 0 < δ₀ → ∀ (j : ℕ), 0 < j → Even j → ∀ δm : ℕ → ℕ → ℝ, ∀ (L : ℝ) (ψ : ℝ → ℝ), Smo ψ → ∃ C : ℝ, 0 ≤ C ∧
   ∀ φ : ℝ → ℝ, Smo φ → (∀ t, φ t ≠ 0 → 0 ≤ t ∧ t ≤ L) → ∀ B : ℝ, 0 < B → (∀ t, |φ t| ≤ B) →
     Evl j fun N n => ‖Zbox δ₀ ℓ (δm N n) N n (tsrc (deriv φ) ψ) - 1‖ ≤ C * B
 
@@ -183,7 +183,7 @@ structure IsPlat (L ε : ℝ) (χ : ℝ → ℝ) : Prop where
 
 open Higgs3dCurv in
 /-- **E3.** From the fluctuation of the average: there is a profile `ψ` such that for every plateau `χ` the box functional at the source `tsrc χ ψ` stays away from the modulus 1. -/
-def SrcLow : Prop := ∀ (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ), 0 < j → Even j → ∀ (δm : ℕ → ℕ → ℝ) (N₀ : ℕ) (n₀ : ℕ → ℕ) (c₁ : ℝ), 0 < c₁ → (∀ N, N₀ ≤ N → FlucAt δ₀ hδ ℓ j N (δm N) (n₀ N) c₁) →
+def SrcLow [LamR] : Prop := ∀ (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ), 0 < j → Even j → ∀ (δm : ℕ → ℕ → ℝ) (N₀ : ℕ) (n₀ : ℕ → ℕ) (c₁ : ℝ), 0 < c₁ → (∀ N, N₀ ≤ N → FlucAt δ₀ hδ ℓ j N (δm N) (n₀ N) c₁) →
   ∃ (ψ : ℝ → ℝ) (ε₀ c₃ : ℝ), Smo ψ ∧ 0 < ε₀ ∧ 0 < c₃ ∧ ∀ χ : ℝ → ℝ, IsPlat δ₀ ε₀ χ → Evl j fun N n => ‖Zbox δ₀ ℓ (δm N n) N n (tsrc χ ψ)‖ ≤ 1 - c₃
 
 open Higgs3dCurv in
@@ -192,7 +192,7 @@ def NonTriv (Z : Source → ℂ) : Prop := ∃ a : Elt, a.IsPos ∧ Sform Z a a 
 
 open Higgs3dCurv in
 /-- **E4.** The limit argument. If all truncated functions vanished, sources in disjoint time slabs would be independent; the plateau, cut into `n` thin plateaus, would have the same modulus with alternating signs, and with alternating signs it is a derivative of a small function. -/
-def LimNT : Prop := SrcCont → SrcDeriv → ∀ (δ₀ : ℝ) (_hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ), 0 < j → Even j → ∀ (δm : ℕ → ℕ → ℝ) (N₀ : ℕ) (Zlev : ℕ → Source → ℂ), (∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N)) →
+def LimNT [LamR] : Prop := SrcCont → SrcDeriv → ∀ (δ₀ : ℝ) (_hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ), 0 < j → Even j → ∀ (δm : ℕ → ℕ → ℝ) (N₀ : ℕ) (Zlev : ℕ → Source → ℂ), (∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N)) →
   ∀ (ψ : ℝ → ℝ) (ε₀ c₃ : ℝ), Smo ψ → 0 < ε₀ → 0 < c₃ → (∀ χ : ℝ → ℝ, IsPlat δ₀ ε₀ χ → Evl j fun N n => ‖Zbox δ₀ ℓ (δm N n) N n (tsrc χ ψ)‖ ≤ 1 - c₃) →
     ∀ Z : Source → ℂ, IsContinuumLimit Zlev Z → NonTriv Z
 
@@ -200,7 +200,7 @@ def LimNT : Prop := SrcCont → SrcDeriv → ∀ (δ₀ : ℝ) (_hδ : 0 < δ₀
 
 open Higgs3dCurv in
 /-- **the goal, with a limit that is not empty**: `GoalStatement` with the clause `NonTriv Z` for every continuum limit. -/
-def GoalNT : Prop :=
+def GoalNT [LamR] : Prop :=
     ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar →
     ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ →
     ∃ (N₀ j : ℕ) (C m : ℝ) (δm : ℕ → ℕ → ℝ),
@@ -212,7 +212,7 @@ def GoalNT : Prop :=
             ReflectionPositive Z ∧ Gap (m / δ₀) Z ∧ NonTriv Z)
 
 /-- the new statement contains the old one. -/
-theorem goal_of_goalNT (h : GoalNT) : Higgs3dCurv.GoalStatement := by
+theorem goal_of_goalNT [LamR] (h : GoalNT) : Higgs3dCurv.GoalStatement := by
   obtain ⟨δbar, h0, h1, H⟩ := h
   refine ⟨δbar, h0, h1, fun δ₀ hδ hle => ?_⟩
   obtain ⟨ℓmin, H⟩ := H δ₀ hδ hle

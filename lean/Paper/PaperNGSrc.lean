@@ -265,7 +265,7 @@ end Tor
 
 /-! ## the source -/
 
-theorem Zbox_smul (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (χ τ : ℝ → ℝ) (N n : ℕ) [NeZero n] (s : ℝ) : Zbox δ₀ ℓ δm N n (s • tsrc χ (psi δ₀ 1 τ)) =
+theorem Zbox_smul [LamR] (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (χ τ : ℝ → ℝ) (N n : ℕ) [NeZero n] (s : ℝ) : Zbox δ₀ ℓ δm N n (s • tsrc χ (psi δ₀ 1 τ)) =
     HiggsIF.torusExp (ZMod n) (goalCoeffs δ₀ ℓ N δm hδ) fun ω => Complex.exp (Complex.I * ((s * lin n (bb δ₀ N χ τ) ω : ℝ) : ℂ)) := by
   rw [R2.Zbox_eq δ₀ ℓ δm hδ]
   congr 1
@@ -285,7 +285,7 @@ end NgS
 
 open NgS NtL LowP Higgs3dCurv HiggsBridge Filter Topology in
 /-- **G7, the smooth source.** -/
-theorem srcNG : SrcNG := by
+theorem srcNG [LamR] : SrcNG := by
   intro δ₀ hδ ℓ j hj hje δm N₀ n₀ k hk hF
   -- the numbers: `M` bounds the squares of the coefficients, `B` the 2nd and 6th moments, `r` the distance
   obtain ⟨M, hM⟩ : ∃ M : ℝ, M = 1602 := ⟨_, rfl⟩
@@ -357,6 +357,6 @@ end
 
 end PaperLean
 
-example : PaperLean.SrcNG := PaperLean.srcNG
+example [LamR] : PaperLean.SrcNG := PaperLean.srcNG
 
 #print axioms PaperLean.srcNG

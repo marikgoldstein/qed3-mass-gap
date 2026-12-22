@@ -44,7 +44,7 @@ open NewLeanP5 (cd dT)
 variable {M N i : ℕ} [NeZero M]
 
 /-- the base facts at the height `i`. -/
-structure Ba (p : Par M N) (k : MinC) (gM : ℝ) (i : ℕ) : Prop where
+structure Ba [LamR] (p : Par M N) (k : MinC) (gM : ℝ) (i : ℕ) : Prop where
   hδ : 0 < p.δ
   hMc : 1 ≤ p.Mc
   hg : 0 < gM
@@ -57,6 +57,7 @@ structure Ba (p : Par M N) (k : MinC) (gM : ℝ) (i : ℕ) : Prop where
   hx : 0 ≤ p.x₀
   hx' : p.x₀ * 5 ^ (N - i) ≤ k.c₂
 
+variable [LamR]
 variable {p : Par M N} {k : MinC} {gM : ℝ}
 
 /-- the solution for given data. -/
@@ -171,6 +172,7 @@ noncomputable section
 open NewLeanP5 (cd dT)
 open TyR (foSL foBL)
 
+variable [LamR]
 variable {M N i : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM : ℝ}
 
 /-- folding does nothing on the ball. -/
@@ -968,42 +970,42 @@ open AdS (foF dZ dZ' dA dph dT0 Cm8 Rf rhoC pw_step)
 variable {M N h : ℕ} [NeZero M]
 
 /-- the phase between the reference and the labels, and its partner. -/
-def mu (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (x : Si (side M (h + 1))) : ℂ :=
+def mu [LamR] (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (x : Si (side M (h + 1))) : ℂ :=
   Complex.exp (-Complex.I * lam (bl (n := side M h) x)) * Complex.exp (-Complex.I * phs N h (foF p h t F (bl (n := side M h) x)).α x)
-def mu' (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (x : Si (side M (h + 1))) : ℂ :=
+def mu' [LamR] (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (x : Si (side M (h + 1))) : ℂ :=
   Complex.exp (Complex.I * lam (bl (n := side M h) x)) * Complex.exp (Complex.I * phs N h (foF p h t F (bl (n := side M h) x)).α x)
 
 /-- the displacements in the ball. -/
-def Dza (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (z : Si (side M (h + 1))) (r : ℕ) : (Lb (side M h) → ℂ) →ₗ[ℂ] Sc M (h + 1) :=
+def Dza [LamR] (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (z : Si (side M (h + 1))) (r : ℕ) : (Lb (side M h) → ℂ) →ₗ[ℂ] Sc M (h + 1) :=
   dgL (fun x => if dT x z ≤ r then mu p h t F lam x else 0) ∘ₗ TaP.dsZL (n := side M h) (p.ep h)
-def Dza' (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (z : Si (side M (h + 1))) (r : ℕ) : (Lb (side M h) → ℂ) →ₗ[ℂ] Sc M (h + 1) :=
+def Dza' [LamR] (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (z : Si (side M (h + 1))) (r : ℕ) : (Lb (side M h) → ℂ) →ₗ[ℂ] Sc M (h + 1) :=
   dgL (fun x => if dT x z ≤ r then mu' p h t F lam x else 0) ∘ₗ TaP.dsZL' (n := side M h) (p.ep h)
 def Dba (p : Par M N) (h : ℕ) (z : Si (side M (h + 1))) (r : ℕ) : (Lb (side M h) → ℂ) →ₗ[ℂ] Bf M (h + 1) :=
   dgL (fun b : Bo (side M (h + 1)) => if dT b.1 z ≤ r ∧ dT (b.1 + ev _ b.2) z ≤ r then (1 : ℂ) else 0) ∘ₗ TaP.dsBL (n := side M h) (p.ep h)
 /-- the displacements everywhere. -/
-def Dzf (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) : (Lb (side M h) → ℂ) →ₗ[ℂ] Sc M (h + 1) := dgL (mu p h t F lam) ∘ₗ TaP.dsZL (n := side M h) (p.ep h)
-def Dzf' (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) : (Lb (side M h) → ℂ) →ₗ[ℂ] Sc M (h + 1) := dgL (mu' p h t F lam) ∘ₗ TaP.dsZL' (n := side M h) (p.ep h)
+def Dzf [LamR] (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) : (Lb (side M h) → ℂ) →ₗ[ℂ] Sc M (h + 1) := dgL (mu p h t F lam) ∘ₗ TaP.dsZL (n := side M h) (p.ep h)
+def Dzf' [LamR] (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) : (Lb (side M h) → ℂ) →ₗ[ℂ] Sc M (h + 1) := dgL (mu' p h t F lam) ∘ₗ TaP.dsZL' (n := side M h) (p.ep h)
 def Dbf (p : Par M N) (h : ℕ) : (Lb (side M h) → ℂ) →ₗ[ℂ] Bf M (h + 1) := TaP.dsBL (n := side M h) (p.ep h)
 
 /-- the data of the centre in the ball, those of the reference outside. -/
-def ba (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (z : Si (side M (h + 1))) (r : ℕ) : Sc M (h + 1) := F.dat (h + 1) p.x₀ + dZ p h t F lam z r fun _ => 0
-def ba' (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (z : Si (side M (h + 1))) (r : ℕ) : Sc M (h + 1) := F.dat' (h + 1) p.x₀ + dZ' p h t F lam z r fun _ => 0
-def bA (p : Par M N) (h t : ℕ) (F : FF M N) (z : Si (side M (h + 1))) (r : ℕ) : Bf M (h + 1) := Qb N (h + 1) F.α + dA p h t F z r fun _ => 0
+def ba [LamR] (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (z : Si (side M (h + 1))) (r : ℕ) : Sc M (h + 1) := F.dat (h + 1) p.x₀ + dZ p h t F lam z r fun _ => 0
+def ba' [LamR] (p : Par M N) (h t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (z : Si (side M (h + 1))) (r : ℕ) : Sc M (h + 1) := F.dat' (h + 1) p.x₀ + dZ' p h t F lam z r fun _ => 0
+def bA [LamR] (p : Par M N) (h t : ℕ) (F : FF M N) (z : Si (side M (h + 1))) (r : ℕ) : Bf M (h + 1) := Qb N (h + 1) F.α + dA p h t F z r fun _ => 0
 
 theorem dsZ0 {n : ℕ} (ε : ℝ) (x : Si (5 * n)) : dsZ (n := n) ε (fun _ => ((0 : ℝ) : ℂ)) x = 0 := by simp [dsZ]
 theorem dsZ0' {n : ℕ} (ε : ℝ) (x : Si (5 * n)) : dsZ' (n := n) ε (fun _ => ((0 : ℝ) : ℂ)) x = 0 := by simp [dsZ']
 
 variable {p : Par M N}
 
-theorem Dza_ap (t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (z : Si (side M (h + 1))) (r : ℕ) (v : Lb (side M h) → ℂ) (x : Si (side M (h + 1))) :
+theorem Dza_ap [LamR] (t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (z : Si (side M (h + 1))) (r : ℕ) (v : Lb (side M h) → ℂ) (x : Si (side M (h + 1))) :
     (Dza p h t F lam z r v) x = (if dT x z ≤ r then mu p h t F lam x else 0) * TaP.dsZL (n := side M h) (p.ep h) v x := rfl
-theorem Dza'_ap (t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (z : Si (side M (h + 1))) (r : ℕ) (v : Lb (side M h) → ℂ) (x : Si (side M (h + 1))) :
+theorem Dza'_ap [LamR] (t : ℕ) (F : FF M N) (lam : Si (side M h) → ℝ) (z : Si (side M (h + 1))) (r : ℕ) (v : Lb (side M h) → ℂ) (x : Si (side M (h + 1))) :
     (Dza' p h t F lam z r v) x = (if dT x z ≤ r then mu' p h t F lam x else 0) * TaP.dsZL' (n := side M h) (p.ep h) v x := rfl
 theorem Dba_ap (z : Si (side M (h + 1))) (r : ℕ) (v : Lb (side M h) → ℂ) (b : Bo (side M (h + 1))) :
     (Dba p h z r v) b = (if dT b.1 z ≤ r ∧ dT (b.1 + ev _ b.2) z ≤ r then (1 : ℂ) else 0) * TaP.dsBL (n := side M h) (p.ep h) v b := rfl
 
 /-- the data are the sum of a base and a linear part. -/
-theorem ba_add {t : ℕ} (F : FF M N) (lam : Si (side M h) → ℝ) (z : Si (side M (h + 1))) (r : ℕ) (L : Lb (side M h) → ℝ) :
+theorem ba_add [LamR] {t : ℕ} (F : FF M N) (lam : Si (side M h) → ℝ) (z : Si (side M (h + 1))) (r : ℕ) (L : Lb (side M h) → ℝ) :
     (ba p h t F lam z r + Dza p h t F lam z r fun u => (L u : ℂ)) = F.dat (h + 1) p.x₀ + dZ p h t F lam z r L ∧
     (ba' p h t F lam z r + Dza' p h t F lam z r fun u => (L u : ℂ)) = F.dat' (h + 1) p.x₀ + dZ' p h t F lam z r L ∧
     (bA p h t F z r + Dba p h z r fun u => (L u : ℂ)) = Qb N (h + 1) F.α + dA p h t F z r L := by
@@ -1027,6 +1029,7 @@ theorem ba_add {t : ℕ} (F : FF M N) (lam : Si (side M h) → ℝ) (z : Si (sid
     · simp only [if_pos hx, h0]; ring
     · simp only [if_neg hx]; ring
 
+variable [LamR]
 variable {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c : ℝ} {s : Sys (Si (side M N))}
 
 /-- the phases in the norms. -/
@@ -1156,6 +1159,7 @@ open AdS (foF dZ dZ' dA dph dT0 Cm8 Rf rhoC pw_step C7 Nr ang cx cuR pB)
 attribute [local implicit_reducible] side
 
 section
+variable [LamR]
 variable {M N h : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c : ℝ} {s : Sys (Si (side M N))}
 
 /-- the function at the folded data, and at the data of the displaced reference. -/
@@ -1233,6 +1237,7 @@ theorem PhPs (C : Cm8 p k gM cs Cd Cc c₁ g' h t Rc c) (Q : N7 p k gM Cd Cc c �
 end
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c c₇ Ω : ℝ} {ρ gL cf cb Cp c₂' BB : ℝ} {s₁ : ℕ}
 
 /-- **the real points**: the value at the configuration of a step with the labels `L` relative to the centre. -/
@@ -1398,6 +1403,7 @@ theorem prod_diff {R R' R₂ R₂' : S.Om → ℂ} {A D : ℝ} (h1 : S.NB x R A)
 end
 
 section
+variable [LamR]
 variable {M N h : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c : ℝ} {s : Sys (Si (side M N))}
 
 /-- the exponent of the kernel for the folded solution of the block, and for the reference. -/
@@ -1591,6 +1597,7 @@ theorem trans_fib {n : ℕ} [NeZero n] (v : Bo n → Circle) (θ : frB n → ℝ
     rw [if_pos hb]; rfl
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c₇ Ω cR : ℝ}
 
 /-- **the kernel at the real points.** -/
@@ -1718,6 +1725,7 @@ theorem d_sub {f g : (L → ℂ) → ℂ} {U : Set (L → ℂ)} (hU : IsOpen U) 
   · unfold d2; rw [h1.fderiv_eq, fderiv_fun_sub ((hol2 hU hf).differentiableAt (hU.mem_nhds ha)) ((hol2 hU hg).differentiableAt (hU.mem_nhds ha))]; rfl
 end
 
+variable [LamR]
 variable {M N h : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c : ℝ} {s : Sys (Si (side M N))}
 
 /-- the energy as a local function. -/
@@ -1901,6 +1909,7 @@ open AdS (foF Cm8 Rf rhoC pw_step C7 Nr ang cuR pB)
 attribute [local implicit_reducible] side
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c c₇ Ω : ℝ} {ρ gL cf cb Cp c₂' CE : ℝ}
 
 /-- **energy and kernel at the real points.** -/
@@ -1943,6 +1952,7 @@ theorem TA_real (hrh : 100 ≤ P.rh (h + 1)) (hL : EffLin) (hC : EffCen) (C : Cm
 end
 
 section
+variable [LamR]
 variable {M N h : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c : ℝ}
 
 /-- the rotation of the labels by the phases. -/
@@ -2120,6 +2130,7 @@ theorem conv2 {n : ℕ} [NeZero n] {gL : ℝ} (hg : 0 < gL) (u u' : Lb n) : ∑ 
   have h5 : (0 : ℝ) ≤ dT q (cbL u') := Nat.cast_nonneg _
   nlinarith
 
+variable [LamR]
 variable {M N h : ℕ} [NeZero M] {p : Par M N} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c : ℝ}
 
 /-- the displacements without phases. -/
@@ -2201,7 +2212,7 @@ theorem vac_cmp (B : Ba p k gM (h + 1)) (hh : h < N) (he : 0 < p.e₀) (F3 : Min
   have hfo0 := firstOrd p.δ p.Mc gM k B.hδ B.hMc hgM B.hg1 B.F1 F3 B.hol M N h hh p P₀ hOK _ (VaP.crit0 p hh.le) (VaP.fbd_zero h (by positivity))
   have hH2 := OnS.ord2 (c := fun q α => c₀ q α ω₀) p hh (ρ := a / p.ek h) (by positivity) hcr0 (fun v hv q => by have := (b3 v (fun u => (hv u).trans_le hae) q ω₀).2; rwa [OnS.ff_zero p hh] at this) hfo0 hH hl
   -- the data of `F`
-  have hdt := OnS.dbd_of (TaP.lip_mono hs1 (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega : N - (h + 1) ≤ N - h)) hgM.le) : SysH N (h + 1) gM (SysPt _)) hgM.le B.hg1 B.hi p.K hc.le n1 B.hx
+  have hdt := OnS.dbd_of (TaP.lip_mono hs1 (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega : N - (h + 1) ≤ N - h)) hgM.le) : SysH N (h + 1) gM (SysPt _)) hgM.le B.hg1 B.hi p.K hc.le (by have h70 := k.lam_le₂ n2; have h71 := mul_nonneg lamHi_pos.le hc.le; linarith) B.hx
     ((mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 5) (by omega)) B.hx).trans hx) (F := fun _ => F) (fun _ => (datEq _ _ M N h hh.le p.K p.x₀ _ _ _ _ hFc).2.2 (h + 1) (Nat.le_succ h) hh) (MiP.FBd.mono' (TaP.fbd_up hc.le hh hFb) (by linarith))
   have hd1 : ∀ x, ‖F.dat (h + 1) p.x₀ x‖ ≤ 2100 * c * (1 / 5 : ℝ) ^ (N - (h + 1)) := fun x => by
     obtain ⟨x', rfl⟩ := MiP.fib_ne (M := M) B.hi x; exact (hdt.ζ_le x').norm_le ω₀
@@ -2339,6 +2350,7 @@ theorem der_cut {f : (L → ℂ) → ℂ} {U : Set (L → ℂ)} (hU : IsOpen U) 
 end
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {Rc : ℕ} {c Ω : ℝ} {ρ gL cf cb Cp c₂' CE : ℝ}
 
 /-- the exponent at the cube `q`: energy, and the kernel of the block at its corner. -/
@@ -2450,7 +2462,7 @@ open AdS (foF Cm8 Rf rhoC pw_step C7 Nr ang cuR pB Lcs Ltt heldL liv Gd)
 attribute [local implicit_reducible] side
 
 /-- the constants of the class. -/
-structure Cs where
+structure Cs [LamR] where
   k : MinC
   gM : ℝ
   cs : ℝ
@@ -2474,7 +2486,7 @@ def TT0 (P : RPar g) (K : ℝ) (h : ℕ) : ℝ := 3 * (K ^ 2 * P.pk (h + 1))
 def Rcc (P : RPar g) (h : ℕ) : ℕ := (P.s h - 1) / 2
 
 /-- all that is used of the parameters in one step. -/
-structure Al (P : RPar g) (B : Cs) (g' K cR : ℝ) (h : ℕ) : Prop where
+structure Al [LamR] (P : RPar g) (B : Cs) (g' K cR : ℝ) (h : ℕ) : Prop where
   G : Gd P B.k B.gM B.cs
   hh : h < g.N
   K1 : 1 ≤ K
@@ -2496,6 +2508,7 @@ structure Al (P : RPar g) (B : Cs) (g' K cR : ℝ) (h : ℕ) : Prop where
   O1 : (P.rh (h + 1) : ℝ) * (P.Omg K h + 4 * (100 * rhoC B.k B.gM B.Cd B.Cc cR (Rcc P h) + 11 / 10 * (6 * (P.p.ek h * TT0 P K h)))) ≤ 1
   O2 : (P.rh (h + 1) : ℝ) * (P.Omg K h + 4 * (100 * rhoC B.k B.gM B.Cd B.Cc cR (Rcc P h) + 11 / 10 * (6 * (P.p.ek h * TT0 P K h)))) ≤ tau6 B.k B.gM B.Cd B.Cc B.cN B.ρ (Rcc P h)
 
+variable [LamR]
 variable {P : RPar g} {B : Cs} {g' K cR : ℝ} {h : ℕ}
 
 /-- admissible families without regions as parameters. -/
@@ -2671,6 +2684,7 @@ theorem C2.sub {φ ψ : (L → ℝ) → ℝ} (H : C2 φ) (H' : C2 ψ) : C2 (fun 
 theorem C2.const (r : ℝ) : C2 (fun _ : L → ℝ => r) := C2.of_contDiff contDiff_const
 end
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {B : Cs} {g' K cR : ℝ} {h : ℕ}
 
 /-- the local energy reads the ball of radius `rh/4`. -/
@@ -2877,6 +2891,7 @@ open AdS (foF Cm8 Rf rhoC pw_step C7 Nr ang cuR pB Lcs Ltt heldL liv Gd)
 
 attribute [local implicit_reducible] side
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {B : Cs} {g' K cR : ℝ} {h : ℕ}
 
 /-- a family of references in the amplified system. -/
@@ -3062,7 +3077,7 @@ section
 variable {M N h : ℕ} [NeZero M] {p : Par M N}
 
 /-- the rotation keeps the real points and their length. -/
-theorem Rt_real {t : ℕ} {F : FF M N} {lam : Si (side M h) → ℝ} (hmu : ∀ x, mu' p h t F lam x = (starRingEnd ℂ) (mu p h t F lam x) ∧ ‖mu p h t F lam x‖ = 1) (y : Lb (side M h) → ℝ) :
+theorem Rt_real [LamR] {t : ℕ} {F : FF M N} {lam : Si (side M h) → ℝ} (hmu : ∀ x, mu' p h t F lam x = (starRingEnd ℂ) (mu p h t F lam x) ∧ ‖mu p h t F lam x‖ = 1) (y : Lb (side M h) → ℝ) :
     ∃ y' : Lb (side M h) → ℝ, Rt p h t F lam (fun u => (y u : ℂ)) = (fun u => (y' u : ℂ)) ∧ y' ⬝ᵥ y' = y ⬝ᵥ y := by
   set R : Lb (side M h) → ℂ := Rt p h t F lam (fun u => (y u : ℂ)) with hR
   have hx : ∀ x : Si (side M (h + 1)), R (Sum.inl (x, 0)) = (((mu p h t F lam x * ((y (Sum.inl (x, 0)) : ℂ) + Complex.I * y (Sum.inl (x, 1)))).re : ℝ) : ℂ) ∧ R (Sum.inl (x, 1)) = (((mu p h t F lam x * ((y (Sum.inl (x, 0)) : ℂ) + Complex.I * y (Sum.inl (x, 1)))).im : ℝ) : ℂ) := fun x => by
@@ -3100,7 +3115,7 @@ theorem Rt_real {t : ℕ} {F : FF M N} {lam : Si (side M h) → ℝ} (hmu : ∀ 
     rw [h1, h2, h3]
 
 /-- **the floor of the form of the displaced reference.** -/
-theorem TB_floor {t : ℕ} {F : FF M N} {lam : Si (side M h) → ℝ} (hmu : ∀ x, mu' p h t F lam x = (starRingEnd ℂ) (mu p h t F lam x) ∧ ‖mu p h t F lam x‖ = 1) {a b : ℝ} (ha : 0 < a) (hff : ∀ q, DifferentiableOn ℂ (fun v => OnS.ff p h F 1 v q) (Metric.ball 0 a)) (hb : 0 < b)
+theorem TB_floor [LamR] {t : ℕ} {F : FF M N} {lam : Si (side M h) → ℝ} (hmu : ∀ x, mu' p h t F lam x = (starRingEnd ℂ) (mu p h t F lam x) ∧ ‖mu p h t F lam x‖ = 1) {a b : ℝ} (ha : 0 < a) (hff : ∀ q, DifferentiableOn ℂ (fun v => OnS.ff p h F 1 v q) (Metric.ball 0 a)) (hb : 0 < b)
     (hTB : ∀ q, DifferentiableOn ℂ (TB p h t F lam q) (Metric.ball 0 b)) {H : Matrix (Lb (side M h)) (Lb (side M h)) ℝ} {cH e ν : ℝ} (he : 0 ≤ e) (hν : 0 < ν) (hH : ∀ y : Lb (side M h) → ℝ, cH * ∑ u, y u * y u ≤ ∑ u, y u * ∑ u', H u u' * y u')
     (hc : ∀ u u', ‖∑ q, d2 (fun v => OnS.ff p h F 1 v q) 0 u u' - (H u u' : ℂ)‖ ≤ e * Real.exp (-ν * (dT (cbL u) (cbL u') : ℝ))) (y : Lb (side M h) → ℝ) :
     (cH - e * (5 * ToP.Ssh ν)) * (y ⬝ᵥ y) ≤ ∑ u, ∑ u', y u * y u' * (∑ q, d2 (TB p h t F lam q) 0 u u').re := by
@@ -3179,6 +3194,7 @@ open AdS (foF Cm8 Rf rhoC pw_step C7 Nr ang cuR pB Lcs Ltt heldL liv Gd)
 
 attribute [local implicit_reducible] side
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {B : Cs} {g' K cR : ℝ} {h : ℕ}
 
 /-- the vacuum form at one height, and the forms of all references. -/
@@ -3529,6 +3545,7 @@ theorem sw_NB2 (w : Wts Q J) {x : Q} {Φ : (J → Bool) → ℂ} {B : ℝ} (hB :
   ((Sys.NB.const (s := w.swi) x (Φ fun _ => false)).mono (hB _)).congr fun κ => hd _ _
 end
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {B : Cs} {g' K cR : ℝ} {h : ℕ}
 
 theorem netp_one {Q I : Type} {d : Q → Q → ℕ} {pl : I → Finset Q} {q z : Q} {i : I} (hz : z ∈ pl i) : netp d pl q {i} ≤ d q z := by
@@ -3656,6 +3673,7 @@ open AdS (foF Cm8 Rf rhoC pw_step C7 Nr ang cuR pB Lcs Ltt heldL liv Gd)
 
 attribute [local implicit_reducible] side
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {B : Cs} {g' K cR : ℝ} {h : ℕ}
 
 /-- a held label is not read. -/
@@ -3874,6 +3892,7 @@ open AdS (foF dZ dZ' dA dph dT0 Cm8 Rf rhoC pw_step C7 Nr ang cx cuR pB)
 
 attribute [local implicit_reducible] side
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {h : ℕ} {k : MinC} {gM cs Cd Cc c₁ g' : ℝ} {t Rc : ℕ} {c c₇ Ω : ℝ} {ρ gL cf cb Cp c₂' BB : ℝ} {s₁ : ℕ}
 
 /-- **the folded data of the configuration of a step** (the regularity condition). -/
@@ -4036,6 +4055,7 @@ theorem d1_seg {Φ : (L → ℂ) → ℂ} {U : Set (L → ℂ)} (hU : IsOpen U) 
   simpa using h
 end
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {B : Cs} {g' K cR : ℝ} {h : ℕ}
 
 /-- a small number: the first order that is left. -/
@@ -4205,6 +4225,7 @@ open AdS (foF Cm8 Rf rhoC pw_step C7 Nr ang cuR pB Lcs Ltt heldL liv Gd)
 
 attribute [local implicit_reducible] side
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {B : Cs} {g' K cR : ℝ} {h : ℕ}
 
 /-- a held site that is not in the outermost layer is far from the live sites. -/
@@ -4412,7 +4433,7 @@ structure Cv where
   CD : ℝ
 
 /-- all facts that are used at one step. -/
-structure Fl (P : RPar g) (B : Cs) (V : Cv) (A : RBase) (K cR η : ℝ) (h : ℕ) : Prop where
+structure Fl [LamR] (P : RPar g) (B : Cs) (V : Cv) (A : RBase) (K cR η : ℝ) (h : ℕ) : Prop where
   ok : A.OK
   hgM : A.gM = B.gM
   al : Al P B (9 / 10 * A.γ) K cR h
@@ -4456,7 +4477,7 @@ theorem exp_inv {a t : ℝ} (ha : 0 < a) (ht : 0 < t) : Real.exp (-a * t) ≤ 1 
     _ = _ := by field_simp
 
 /-- the size of the exponentially small numbers. -/
-theorem rho_le {P : RPar g} {h : ℕ} {k : MinC} {gM Cd Cc c : ℝ} (hgM : 0 < gM) (hgM1 : gM ≤ 1) (hC : 0 ≤ Cc * (k.Cm * (9 * Cd * c))) (hs : P.rh (h + 1) ≤ 10 * P.s h + 70) :
+theorem rho_le [LamR] {P : RPar g} {h : ℕ} {k : MinC} {gM Cd Cc c : ℝ} (hgM : 0 < gM) (hgM1 : gM ≤ 1) (hC : 0 ≤ Cc * (k.Cm * (9 * Cd * c))) (hs : P.rh (h + 1) ≤ 10 * P.s h + 70) :
     rhoC k gM Cd Cc c (Rcc P h) ≤ 10 * (Cc * (k.Cm * (9 * Cd * c))) * Real.exp (-(gM / 40) * P.rh (h + 1)) := by
   unfold rhoC
   have h1 : (P.rh (h + 1) : ℝ) / 20 - 9 / 2 ≤ Rcc P h := by
@@ -4480,7 +4501,7 @@ theorem rho_le {P : RPar g} {h : ℕ} {k : MinC} {gM Cd Cc c : ℝ} (hgM : 0 < g
     _ = _ := by ring
 
 /-- the class constants: everything that is chosen before the rate of the flow. -/
-structure Cls (δ Mc : ℝ) (B : Cs) (V : Cv) (m τ₁ ρv : ℝ) : Prop where
+structure Cls [LamR] (δ Mc : ℝ) (B : Cs) (V : Cv) (m τ₁ ρv : ℝ) : Prop where
   hgM : 0 < B.gM
   hgM1 : B.gM ≤ 1
   hd : DatP δ Mc B.gM B.k B.Cd
@@ -4532,7 +4553,7 @@ structure Cls (δ Mc : ℝ) (B : Cs) (V : Cv) (m τ₁ ρv : ℝ) : Prop where
   CDe : V.CD = 2 * B.Cp + (B.Cp * 100 / B.cb + 10) * (10 * (B.Cc * (B.k.Cm * (9 * B.Cd * B.cN))))
 
 /-- **the class constants exist.** -/
-theorem cls (δ Mc gM : ℝ) (k : MinC) (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0 < gM) (hg1 : gM ≤ 1) (F1 : MinF1 δ Mc gM k) (F3 : MinF3 δ Mc gM k) (hol : MinHol δ Mc k) :
+theorem cls [LamR] (δ Mc gM : ℝ) (k : MinC) (hδ : 0 < δ) (hMc : 1 ≤ Mc) (hg : 0 < gM) (hg1 : gM ≤ 1) (F1 : MinF1 δ Mc gM k) (F3 : MinF3 δ Mc gM k) (hol : MinHol δ Mc k) :
     ∃ (B : Cs) (V : Cv) (m τ₁ ρv : ℝ), B.k = k ∧ B.gM = gM ∧ Cls δ Mc B V m τ₁ ρv := by
   obtain ⟨Cd, hCd, hd⟩ := CoP.dat_bd hδ hMc hg hg1 k
   obtain ⟨Cc, c₁, hCc, hc₁, -, hcm⟩ := AdS.cmpP hδ hMc hg hg1 F1
@@ -4624,11 +4645,11 @@ open AdS (foF Cm8 Rf rhoC pw_step C7 Nr ang cuR pB Lcs Ltt heldL liv Gd Kst Kch 
 
 attribute [local implicit_reducible] side
 
-theorem G1_good {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} (hK : 1 ≤ K) (hP : P.Good A K cR 1) {h : ℕ} (hh : h < g.N) : G1P P h := fun c q hq x hx z hz => TyR.geo1d hK hP hh hq hx hz
+theorem G1_good [LamR] {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {A : RBase} {K cR : ℝ} (hK : 1 ≤ K) (hP : P.Good A K cR 1) {h : ℕ} (hh : h < g.N) : G1P P h := fun c q hq x hx z hz => TyR.geo1d hK hP hh hq hx hz
 
 set_option maxHeartbeats 3200000 in
 /-- **good parameters give all facts of a step.** -/
-theorem fls {δ Mc : ℝ} {B : Cs} {V : Cv} {m τ₁ ρv : ℝ} (C : Cls δ Mc B V m τ₁ ρv) (A : RBase) (hA : A.OK) (e1 : A.δ = δ) (e2 : A.Mc = Mc) (e3 : A.gM = B.gM) (e4 : A.k = B.k) :
+theorem fls [LamR] {δ Mc : ℝ} {B : Cs} {V : Cv} {m τ₁ ρv : ℝ} (C : Cls δ Mc B V m τ₁ ρv) (A : RBase) (hA : A.OK) (e1 : A.δ = δ) (e2 : A.Mc = Mc) (e3 : A.gM = B.gM) (e4 : A.k = B.k) :
     ∃ K₀ : ℝ, 1 ≤ K₀ ∧ ∀ K : ℝ, K₀ ≤ K → ∃ cR₀ : ℝ, 0 < cR₀ ∧ ∀ cR : ℝ, 0 < cR → cR ≤ cR₀ → ∀ ηm : ℝ, 0 < ηm → ∃ η₀ : ℝ, 0 < η₀ ∧ η₀ ≤ ηm ∧
       ∀ (M κ : ℕ) [NeZero M] (g : Geom M κ) (P : RPar g), P.Good A K cR η₀ → ∀ h, h < g.N → Fl P B V A K cR η₀ h := by
   subst e1 e2
@@ -4962,7 +4983,7 @@ theorem ShQ.sys_adm {M κ : ℕ} [NeZero M] {g : Geom M κ} {γ : ℝ} (hγ : 0 
   TaP.lip_mono (TyR.sys_fst hs.2) (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)) (by positivity))
 
 /-- **L6.** The quadratic form of the step. -/
-theorem formFl : FormFl := by
+theorem formFl [LamR] : FormFl := by
   intro δ Mc gM k hδ hMc hg hg1 F1 F3 hol
   obtain ⟨B, V, m, τ₁, ρv, hBk, hBg, C⟩ := cls δ Mc gM k hδ hMc hg hg1 F1 F3 hol
   subst hBk hBg
@@ -5021,6 +5042,7 @@ open AdS (foF Cm8 Rf rhoC pw_step C7 Nr ang cuR pB Lcs Ltt heldL liv Gd)
 
 attribute [local implicit_reducible] side
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {B : Cs} {V : Cv} {A : RBase} {K cR η : ℝ} {h : ℕ}
 
 theorem hS00 : ∀ u : Lb (side M h), |(0 : Lb (side M h) → ℝ) u| ≤ K ^ 2 * P.pk (h + 1) := fun u => by rw [Pi.zero_apply, abs_zero]; exact Kp_nn
@@ -5304,6 +5326,7 @@ theorem solve {Q L : Type} [Fintype Q] [Fintype L] {d : Q → Q → ℕ} {cb : L
     rw [abs_mul, hg]
     exact mul_le_mul_of_nonneg_right (hinv a b) (abs_nonneg _)
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {B : Cs} {V : Cv} {A : RBase} {K cR η : ℝ} {h : ℕ}
 
 /-- the nearness to the held labels. -/
@@ -5436,6 +5459,7 @@ open AdS (foF Cm8 Rf rhoC pw_step C7 Nr ang cuR pB Lcs Ltt heldL liv Gd)
 
 attribute [local implicit_reducible] side
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {B : Cs} {V : Cv} {A : RBase} {K cR η : ℝ} {h : ℕ}
 
 /-- a held label has no gradient. -/
@@ -5559,6 +5583,7 @@ open AdS (foF Cm8 Rf rhoC pw_step C7 Nr ang cuR pB Lcs Ltt heldL liv Gd)
 
 attribute [local implicit_reducible] side
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {B : Cs} {V : Cv} {A : RBase} {K cR η : ℝ} {h : ℕ} {ν₁ K₁ a₀ : ℝ}
 
 /-- two components are not both near one site. -/
@@ -5851,6 +5876,7 @@ theorem d1_line {Φ : (L → ℂ) → ℂ} {U : Set (L → ℂ)} (hU : IsOpen U)
   exact h5
 end
 
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {B : Cs} {V : Cv} {A : RBase} {K cR η : ℝ} {h : ℕ} {ν₁ K₁ a₀ : ℝ}
 
 /-- **the terms of higher order in the shift.** -/
@@ -5992,6 +6018,7 @@ attribute [local implicit_reducible] side
 namespace ShQ
 
 section
+variable [LamR]
 variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {B : Cs} {V : Cv} {A : RBase} {K cR η : ℝ} {h : ℕ} {ν₁ K₁ a₀ : ℝ}
 
 /-- the constants of the linear response exist. -/
@@ -6170,7 +6197,7 @@ end
 end ShQ
 
 /-- the common choice of the constants for the shift. -/
-theorem ShQ.rlem_sh (C : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop)
+theorem ShQ.rlem_sh [LamR] (C : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M] {g : Geom M κ} (_P : RPar g), Prop)
     (H : ∀ (A : RBase) (K cR η : ℝ) (B : Cs) (V : Cv) (ν₁ K₁ a₀ : ℝ) (M κ : ℕ) [NeZero M] (g : Geom M κ) (P : RPar g), 0 < A.γ → Lr B V ν₁ K₁ a₀ → g.ρw = 4 * g.r → (∀ h, h < g.N → Fl P B V A K cR η h ∧ Cfin B V K₁ a₀ * Wt P K a₀ h ≤ Real.exp (-(A.γ / 5) * P.rh (h + 1))) →
       16 * (K₁ * (5 * ToP.Ssh a₀) * (G0 B * (5 * ToP.Ssh a₀))) ≤ K → C1k B * ToP.Ssh (B.gM / 8) / (2 * B.ρ ^ 2) ≤ K → C A K cR P) : RLem C := by
   intro δ Mc gM k hδ hMc hg hg1 F1 F3 hol
@@ -6197,14 +6224,14 @@ theorem ShQ.rlem_sh (C : ∀ (_A : RBase) (_K _cR : ℝ) {M κ : ℕ} [NeZero M]
   linarith
 
 /-- **L5.** The shift. -/
-theorem shiftBd : ShiftBd := by
+theorem shiftBd [LamR] : ShiftBd := by
   refine rlem_sh _ fun A K cR η B V ν₁ K₁ a₀ M κ _ g P hγ Q hρw HF hKs hKr => ?_
   intro h hh K₁' J w s r hr Y hF hdis hs hY ω₀
   obtain ⟨F, hW⟩ := HF h hh
   exact shift_core F Q hW hKs hρw (sys_adm hγ hs) hF hdis hY ω₀
 
 /-- **L4 (ii).** The first order that is left at the shift. -/
-theorem gradBd : GradBd := by
+theorem gradBd [LamR] : GradBd := by
   refine rlem_sh _ fun A K cR η B V ν₁ K₁ a₀ M κ _ g P hγ Q hρw HF hKs hKr => ?_
   intro h hh K₁' J w s r hr Y hF hdis hs hY ω₀ S
   obtain ⟨F, hW⟩ := HF h hh

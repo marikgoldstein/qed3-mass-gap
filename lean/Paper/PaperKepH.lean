@@ -24,7 +24,7 @@ variable {M κ : ℕ} [NeZero M] {g : Geom M κ} {P : RPar g} {n sR : ℕ} {hB :
 variable (z : ∀ c : (P.cmp n sR hB).C, RLb (g := g) c.1) (x : A0Var M → ℝ)
 
 /-- the integrand. -/
-def Ph (P : RPar g) (n : ℕ) {sR : ℕ} {hB : GeomB g sR} (σ : Finset (P.cmp n sR hB).C) (z : ∀ c : (P.cmp n sR hB).C, RLb (g := g) c.1) (x : A0Var M → ℝ) (K : ℝ) (v : ∀ c : ↥σ, HV n c.1.1) (q : ∀ c : ↥σ, Dl σ c.1 → ℝ) : ℝ≥0∞ :=
+def Ph [LamR] (P : RPar g) (n : ℕ) {sR : ℕ} {hB : GeomB g sR} (σ : Finset (P.cmp n sR hB).C) (z : ∀ c : (P.cmp n sR hB).C, RLb (g := g) c.1) (x : A0Var M → ℝ) (K : ℝ) (v : ∀ c : ↥σ, HV n c.1.1) (q : ∀ c : ↥σ, Dl σ c.1 → ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal (if Rg P σ q then kepF P n σ x (wd z v q) K else 0)
 
 theorem wd_ms : Measurable fun p : (∀ c : ↥σ, HV n c.1.1) × (∀ c : ↥σ, Dl σ c.1 → ℝ) => wd z p.1 p.2 := by
@@ -48,7 +48,7 @@ theorem Rg_ms : MeasurableSet {q : (∀ c : ↥σ, Dl σ c.1 → ℝ) | Rg P σ 
   rw [h]
   exact MeasurableSet.iInter fun c => MeasurableSet.iInter fun u => TcP.ms_okR u.1.1 ((measurable_pi_apply u).comp (measurable_pi_apply c))
 
-theorem Ph_ms {K : ℝ} (hK : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => kepF P n σ p.1 p.2 K) : Measurable fun p : (∀ c : ↥σ, HV n c.1.1) × (∀ c : ↥σ, Dl σ c.1 → ℝ) => Ph P n σ z x K p.1 p.2 := by
+theorem Ph_ms [LamR] {K : ℝ} (hK : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => kepF P n σ p.1 p.2 K) : Measurable fun p : (∀ c : ↥σ, HV n c.1.1) × (∀ c : ↥σ, Dl σ c.1 → ℝ) => Ph P n σ z x K p.1 p.2 := by
   unfold Ph
   refine (Measurable.ite (measurable_snd Rg_ms) ?_ measurable_const).ennreal_ofReal
   exact LaP.ms_comp hK (measurable_const.prodMk (wd_ms z)) fun p => rfl
@@ -92,7 +92,7 @@ theorem cfg_zp (a : ∀ c : ↥σ, HA n c.1.1) (l l' : ∀ c : ↥σ, {r : Pl (5
     rw [wd_in z (zp a l) q hc, wd_in z (zp a l') q hc]
   exact congrArg (conf (n := M) (P.p.eh 0) P.rho) h
 
-theorem ftr_zp (a : ∀ c : ↥σ, HA n c.1.1) (l : ∀ c : ↥σ, {r : Pl (5 * side M n) // r ∈ Pfc n c.1.1} → ℤ) (q : ∀ c : ↥σ, Dl σ c.1 → ℝ) (c : ↥σ) (r : {r : Pl (5 * side M n) // r ∈ Pfc n c.1.1}) :
+theorem ftr_zp [LamR] (a : ∀ c : ↥σ, HA n c.1.1) (l : ∀ c : ↥σ, {r : Pl (5 * side M n) // r ∈ Pfc n c.1.1} → ℤ) (q : ∀ c : ↥σ, Dl σ c.1 → ℝ) (c : ↥σ) (r : {r : Pl (5 * side M n) // r ∈ Pfc n c.1.1}) :
     P.ftr n c.1.1 (cfgF P n σ x (wd z (zp a l) q)) (zp a l c) r.1 = P.fpr n c.1.1 (cfgF P n σ x (wd z (zp a 0) q)) (zp a 0 c) r.1 + 2 * Real.pi / P.p.e₀ * ((l c r : ℤ) : ℝ) := by
   unfold RPar.ftr
   rw [dif_pos r.2, cfg_zp z x a l 0 q]
@@ -115,14 +115,14 @@ theorem int_all (he : 0 < P.p.e₀) (he1 : P.p.e₀ ≤ 1) (f : ∀ c : ↥σ, {
 /-! ### all integrations -/
 
 /-- the constant of a component. -/
-def Kc (P : RPar g) (n : ℕ) (K : ℝ) (D0 : Finset (Si M)) (c : Str g.p) : ℝ≥0∞ :=
+def Kc [LamR] (P : RPar g) (n : ℕ) (K : ℝ) (D0 : Finset (Si M)) (c : Str g.p) : ℝ≥0∞ :=
   ((∏ h : Fin (n + 1), ∏ _x : {x : Si (side M (h + 1)) // x ∈ HO (g := g) {c} h}, cs n (Bd P K) K P.p.e₀ h) * ∏ _y ∈ (c.RN g.N g.bx g.ρf).filter (fun y => y ∈ D0), ENNReal.ofReal (1 / (Real.pi * P.rho))) *
     (ENNReal.ofReal (2 ^ (c.RN g.N g.bx g.ρf).card) * ∏ _b ∈ univ.filter (fun b : Bo M => b.1 ∈ c.RN g.N g.bx g.ρf ∧ b.1 ∈ D0), ENNReal.ofReal (2 * Real.pi / P.p.eh 0)) * ENNReal.ofReal Ci ^ (Pfc n c).card
 
 variable (hN : g.N = n + 1) (hσ : (P.cmp n sR hB).Sep σ)
 include hN hσ
 
-theorem tot {K : ℝ} (hK0 : 0 ≤ K) (hms : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => kepF P n σ p.1 p.2 K) (hpav : ∀ h, h < g.N → ∃ ρ, PavM (g.p h) ρ) (he : ∀ i, 0 < P.p.eh i) (he1 : ∀ i, i ≤ g.N → P.p.eh i ≤ 1)
+theorem tot [LamR] {K : ℝ} (hK0 : 0 ≤ K) (hms : Measurable fun p : (A0Var M → ℝ) × (∀ c, (P.cmp n sR hB).Om c) => kepF P n σ p.1 p.2 K) (hpav : ∀ h, h < g.N → ∃ ρ, PavM (g.p h) ρ) (he : ∀ i, 0 < P.p.eh i) (he1 : ∀ i, i ≤ g.N → P.p.eh i ≤ 1)
     (hx : ∀ i, 0 < P.p.xh i) (hx1 : ∀ i, P.p.xh i ≤ 1) (hρ : 0 < P.rho) (hz2 : ∀ y₀ : Yy (side M 0), ∀ y, P.p.cndX 0 (2 * K * P.pk 1) y₀ y → ‖y₀.1 y‖ ≤ 2 * P.rho) (e0 : 0 < P.p.e₀) (e1 : P.p.e₀ ≤ 1) (x0 : 0 ≤ P.p.x₀) (x1 : P.p.x₀ ≤ 1) :
     ∫⁻ v : (∀ c : ↥σ, HV n c.1.1), (∫⁻ q : (∀ c : ↥σ, Dl σ c.1 → ℝ), Ph P n σ z x K v q) ∂(Measure.pi fun c : ↥σ => mHV n c.1.1) ≤ ∏ c : ↥σ, Kc P n K (dpS (famS P n σ) 0) c.1.1 := by
   have hPh := Ph_ms z x hms

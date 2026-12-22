@@ -79,7 +79,7 @@ theorem cRR {h : ℕ} (hh : h ≤ g.N) : ((RR (famS P n σ) h).card : ℝ) ≤ S
   exact_mod_cast h1
 
 include hσ in
-theorem cHO {h : ℕ} (hh : h < g.N) : ((HO (famS P n σ) h).card : ℝ) ≤ 125 * SD σ fun d => cN d h := by
+theorem cHO [LamR] {h : ℕ} (hh : h < g.N) : ((HO (famS P n σ) h).card : ℝ) ≤ 125 * SD σ fun d => cN d h := by
   have h0 := card_blk (n := side M h) (RR (famS P n σ) h)
   have h2 : (HO (famS P n σ) h).card ≤ 125 * (RR (famS P n σ) h).card := by
     refine (card_le_card ?_).trans (le_of_eq h0)
@@ -90,7 +90,7 @@ theorem cHO {h : ℕ} (hh : h < g.N) : ((HO (famS P n σ) h).card : ℝ) ≤ 125
 
 include hσ in
 /-- **the costs of a family are at most the sum of the costs of its data.** -/
-theorem cost_le (hL : ∀ h, h ≤ g.N → 0 ≤ P.LL h) : costF P n σ ≤ SD σ (cst P) := by
+theorem cost_le [LamR] (hL : ∀ h, h ≤ g.N → 0 ≤ P.LL h) : costF P n σ ≤ SD σ (cst P) := by
   have h1 := cWW (P := P) (n := n) (hB := hB) (σ := σ)
   have h2 := cHH (P := P) (n := n) (hB := hB) (σ := σ)
   have h3 := cRR (P := P) (n := n) (hB := hB) hσ (Nat.zero_le g.N)
@@ -115,9 +115,9 @@ def isO (h : ℕ) (d : Dat g) : ℝ := if ∃ b t, d = dS (g := g) b t ∧ (b : 
 def isL (d : Dat g) : ℝ := if ∃ u, d = dL g u then 1 else 0
 
 /-- the gain of a datum. -/
-def gain (P : RPar g) (d : Dat g) : ℝ := ∑ h ∈ range g.N, 15 / 56000 * P.pk (h + 1) ^ 2 * isO h d + P.p.xh 0 ^ 2 / 600 * P.Pw ^ 2 * isL d
+def gain [LamR] (P : RPar g) (d : Dat g) : ℝ := ∑ h ∈ range g.N, lamLo * (15 / 56000) * P.pk (h + 1) ^ 2 * isO h d + lamLo * P.p.xh 0 ^ 2 / 600 * P.Pw ^ 2 * isL d
 
-theorem gain_S (b : Fin g.N) (t : StD g b) : gain P (dS b t) = 15 / 56000 * P.pk ((b : ℕ) + 1) ^ 2 := by
+theorem gain_S [LamR] (b : Fin g.N) (t : StD g b) : gain P (dS b t) = lamLo * (15 / 56000) * P.pk ((b : ℕ) + 1) ^ 2 := by
   unfold gain
   have h1 : isL (dS (g := g) b t) = 0 := if_neg fun h => by obtain ⟨u, hu⟩ := h; cases hu
   rw [h1, mul_zero, add_zero, sum_eq_single (b : ℕ)]
@@ -130,13 +130,13 @@ theorem gain_S (b : Fin g.N) (t : StD g b) : gain P (dS b t) = 15 / 56000 * P.pk
     rw [h2, mul_zero]
   · intro h; exact absurd (mem_range.2 b.2) h
 
-theorem gain_L (u : A0Var M) : gain P (dL g u) = P.p.xh 0 ^ 2 / 600 * P.Pw ^ 2 := by
+theorem gain_L [LamR] (u : A0Var M) : gain P (dL g u) = lamLo * P.p.xh 0 ^ 2 / 600 * P.Pw ^ 2 := by
   unfold gain
   have h1 : isL (dL g u) = 1 := if_pos ⟨u, rfl⟩
   have h2 : ∀ h, isO h (dL g u) = 0 := fun h => if_neg fun h' => by obtain ⟨b, t, e, _⟩ := h'; cases e
   simp only [h1, h2, mul_zero, sum_const_zero, zero_add, mul_one]
 
-theorem gain_B (i : Fin 2) : gain P (dB g i) = 0 := by
+theorem gain_B [LamR] (i : Fin 2) : gain P (dB g i) = 0 := by
   unfold gain
   have h1 : isL (dB g i) = 0 := if_neg fun h => by obtain ⟨u, hu⟩ := h; cases hu
   have h2 : ∀ h, isO h (dB g i) = 0 := fun h => if_neg fun h' => by obtain ⟨b, t, e, _⟩ := h'; cases e
@@ -173,8 +173,8 @@ theorem sum_isL (s : Str g.p) : ∑ d ∈ datS g s, isL d ≤ (s.fl.card : ℝ) 
 
 include hσ in
 /-- **the gain of a family is at least the sum of the gains of its data.** -/
-theorem gain_le : SD σ (gain P) ≤ ∑ h ∈ range g.N, 15 / 56000 * P.pk (h + 1) ^ 2 * nor P n σ h + P.p.xh 0 ^ 2 / 600 * P.Pw ^ 2 * (flF P n σ).card := by
-  have h1 : SD σ (gain P) = ∑ h ∈ range g.N, 15 / 56000 * P.pk (h + 1) ^ 2 * SD σ (isO h) + P.p.xh 0 ^ 2 / 600 * P.Pw ^ 2 * SD σ isL := by
+theorem gain_le [LamR] : SD σ (gain P) ≤ ∑ h ∈ range g.N, lamLo * (15 / 56000) * P.pk (h + 1) ^ 2 * nor P n σ h + lamLo * P.p.xh 0 ^ 2 / 600 * P.Pw ^ 2 * (flF P n σ).card := by
+  have h1 : SD σ (gain P) = ∑ h ∈ range g.N, lamLo * (15 / 56000) * P.pk (h + 1) ^ 2 * SD σ (isO h) + lamLo * P.p.xh 0 ^ 2 / 600 * P.Pw ^ 2 * SD σ isL := by
     unfold gain
     rw [SD_add, SD_mul, SD_sum]
     congr 1

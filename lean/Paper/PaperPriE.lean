@@ -46,13 +46,13 @@ def Rs (P : RPar g) : ℕ := 104 * P.rh 1
 theorem bal_card (z : Si M) (R : ℕ) : (univ.filter fun x : Si M => dT z x ≤ R).card ≤ (2 * R + 1) ^ 3 := (cubesD M).ball z R
 
 include H in
-theorem Rs_vol : (((2 * Rs P + 1) ^ 3 : ℕ) : ℝ) ≤ (418 * K * P.LL 1) ^ 3 := by
+theorem Rs_vol [LamR] : (((2 * Rs P + 1) ^ 3 : ℕ) : ℝ) ≤ (418 * K * P.LL 1) ^ 3 := by
   have h4 := vol_1 H 209 (Rs P) (by have h := H.rn.big 1; unfold Rs; omega)
   refine h4.trans (le_of_eq ?_)
   norm_num
 
 include H in
-theorem near_S (z : Si M) (b : Fin g.N) : ((univ.filter fun t : StD g b => z ∈ sp (dS b t)).card : ℝ) ≤ 17 * 125 ^ ((b : ℕ) + 1) * (418 * K * P.LL 1) ^ 3 := by
+theorem near_S [LamR] (z : Si M) (b : Fin g.N) : ((univ.filter fun t : StD g b => z ∈ sp (dS b t)).card : ℝ) ≤ 17 * 125 ^ ((b : ℕ) + 1) * (418 * K * P.LL 1) ^ 3 := by
   have h1 : (univ.filter fun t : StD g b => z ∈ sp (dS b t)) ⊆ univ.filter fun t : StD g b => up M ((b : ℕ) + 1) (tSit g b t) ∈ univ.filter fun x : Si M => dT z x ≤ Rs P := fun t ht => by
     refine mem_flt.2 ⟨mem_univ _, mem_flt.2 ⟨mem_univ _, ?_⟩⟩
     obtain ⟨y, hy, h2⟩ := S_foot H b t (40 * g.r) z (mem_flt.1 ht).2
@@ -70,7 +70,7 @@ theorem near_S (z : Si M) (b : Fin g.N) : ((univ.filter fun t : StD g b => z ∈
     _ = _ := by ring
 
 include H in
-theorem near_L (z : Si M) : ((univ.filter fun u : A0Var M => z ∈ sp (dL g u)).card : ℝ) ≤ 4 * (418 * K * P.LL 1) ^ 3 := by
+theorem near_L [LamR] (z : Si M) : ((univ.filter fun u : A0Var M => z ∈ sp (dL g u)).card : ℝ) ≤ 4 * (418 * K * P.LL 1) ^ 3 := by
   have h1 : (univ.filter fun u : A0Var M => z ∈ sp (dL g u)) ⊆ lab (univ.filter fun x : Si M => dT z x ≤ Rs P) := fun u hu => by
     refine (IsP.mem_lab _ _).2 (mem_flt.2 ⟨mem_univ _, ?_⟩)
     obtain ⟨y, hy, h2⟩ := L_nr H u (40 * g.r) z (mem_flt.1 hu).2
@@ -93,7 +93,7 @@ def CL (K ε : ℝ) : ℝ := 4 * (836 * K) ^ 3 * (4 * (12 * K) ^ 3) / ε
 
 include H hε hK1 in
 /-- **the data near a cube.** -/
-theorem near_sum {δ₀ : ℝ} (hd : 0 < δ₀) (hx : P.p.xh 0 = δ₀) (l1 : (12 + CP K ε + CW K K₁) / (15 / 112000) ≤ P.LL 0) (l2 : (CL K ε + 16 * CW K K₁) / (δ₀ ^ 2 / 1200) ≤ P.LL 0) (z : Si M) :
+theorem near_sum [LamR] {δ₀ : ℝ} (hd : 0 < δ₀) (hx : P.p.xh 0 = δ₀) (l1 : (12 + CP K ε + CW K K₁) / (lamLo * (15 / 112000)) ≤ P.LL 0) (l2 : (CL K ε + 16 * CW K K₁) / (lamLo * δ₀ ^ 2 / 1200) ≤ P.LL 0) (z : Si M) :
     ∑ d ∈ univ.filter (fun d : Dat g => z ∈ sp d), aP P K₁ ε d * Real.exp ((K₁ + 1) * ((sp d).card : ℝ) * ((g.r : ℝ) + 1)) ≤ ε / (2 * (g.r : ℝ) + 3) ^ 3 := by
   have hK := H.Kb
   have h01 := H.L1 0 (Nat.zero_le _)
@@ -118,17 +118,17 @@ theorem near_sum {δ₀ : ℝ} (hd : 0 < δ₀) (hx : P.p.xh 0 = δ₀) (l1 : (1
     have hL1' : 1 ≤ L := h01.trans hL0
     have hbL : ((b : ℕ) : ℝ) + 1 ≤ 2 * L := by have := H.Lh ((b : ℕ) + 1) b.2; push_cast at this; linarith
     rw [← sum_filter]
-    have t1 : ∀ t ∈ univ.filter (fun t : StD g b => z ∈ sp (dS b t)), aP P K₁ ε (dS b t) * Real.exp ((K₁ + 1) * ((sp (dS b t)).card : ℝ) * ((g.r : ℝ) + 1)) ≤ Real.exp (-(15 / 112000 * L ^ 16) + CW K K₁ * L ^ 4) := fun t _ => by
+    have t1 : ∀ t ∈ univ.filter (fun t : StD g b => z ∈ sp (dS b t)), aP P K₁ ε (dS b t) * Real.exp ((K₁ + 1) * ((sp (dS b t)).card : ℝ) * ((g.r : ℝ) + 1)) ≤ Real.exp (-(lamLo * (15 / 112000) * L ^ 16) + CW K K₁ * L ^ 4) := fun t _ => by
       rw [aP_S, ← Real.exp_add]
       refine Real.exp_le_exp.2 ?_
-      have h3 : gain P (dS b t) = 15 / 56000 * L ^ 16 := by rw [gain_S]; unfold RPar.pk; ring
+      have h3 : gain P (dS b t) = lamLo * (15 / 56000) * L ^ 16 := by rw [gain_S]; unfold RPar.pk; ring
       have h4 := hW _ (sp_S H b t) (Nat.cast_nonneg _)
       have h5 : CW K K₁ * P.LL 1 ^ 4 ≤ CW K K₁ * L ^ 4 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith) hL1 4) hCW
       rw [h3]; linarith
     refine (sum_le_card_nsmul _ _ _ t1).trans ?_
     rw [nsmul_eq_mul]
     have t2 := near_S H z b
-    have t3 : 17 * 125 ^ ((b : ℕ) + 1) * (418 * K * P.LL 1) ^ 3 * 2 ^ ((b : ℕ) + 1) * (4 * R3 / ε) ≤ Real.exp (15 / 112000 * L ^ 16 - CW K K₁ * L ^ 4) := by
+    have t3 : 17 * 125 ^ ((b : ℕ) + 1) * (418 * K * P.LL 1) ^ 3 * 2 ^ ((b : ℕ) + 1) * (4 * R3 / ε) ≤ Real.exp (lamLo * (15 / 112000) * L ^ 16 - CW K K₁ * L ^ 4) := by
       have a1 : (125 : ℝ) ^ ((b : ℕ) + 1) * 2 ^ ((b : ℕ) + 1) ≤ Real.exp (12 * L) := by
         rw [← mul_pow]
         have a2 : (125 * 2 : ℝ) ≤ Real.exp 6 := by
@@ -146,15 +146,15 @@ theorem near_sum {δ₀ : ℝ} (hd : 0 < δ₀) (hx : P.p.xh 0 = δ₀) (l1 : (1
         calc 17 * (418 * K * P.LL 1) ^ 3 * (4 * R3 / ε) ≤ 17 * (418 * K * L) ^ 3 * (4 * (6 * K * L) ^ 3 / ε) := mul_le_mul (mul_le_mul_of_nonneg_left a6 (by norm_num)) (div_le_div_of_nonneg_right (by linarith) hε.le) (by positivity) (by positivity)
           _ = _ := by unfold CP; ring
       have a8 : CP K ε * L ^ 6 ≤ Real.exp (CP K ε * L ^ 6) := by have := Real.add_one_le_exp (CP K ε * L ^ 6); linarith
-      have a9 : (12 + CP K ε + CW K K₁) * L ^ 6 ≤ 15 / 112000 * L ^ 16 := beat (by norm_num) hL1' (l1.trans hL0) (by norm_num) (by linarith)
+      have a9 : (12 + CP K ε + CW K K₁) * L ^ 6 ≤ lamLo * (15 / 112000) * L ^ 16 := beat (by positivity) hL1' (l1.trans hL0) (by norm_num) (by linarith)
       have b1 : L ≤ L ^ 6 := le_self_pow₀ hL1' (by norm_num)
       have b2 : L ^ 4 ≤ L ^ 6 := pow_le_pow_right₀ hL1' (by norm_num)
       calc 17 * 125 ^ ((b : ℕ) + 1) * (418 * K * P.LL 1) ^ 3 * 2 ^ ((b : ℕ) + 1) * (4 * R3 / ε) = (125 ^ ((b : ℕ) + 1) * 2 ^ ((b : ℕ) + 1)) * (17 * (418 * K * P.LL 1) ^ 3 * (4 * R3 / ε)) := by ring
         _ ≤ Real.exp (12 * L) * Real.exp (CP K ε * L ^ 6) := mul_le_mul a1 (a5.trans a8) (by positivity) (Real.exp_pos _).le
         _ = Real.exp (12 * L + CP K ε * L ^ 6) := (Real.exp_add _ _).symm
         _ ≤ _ := Real.exp_le_exp.2 (by nlinarith)
-    have t4 : Real.exp (-(15 / 112000 * L ^ 16) + CW K K₁ * L ^ 4) = (Real.exp (15 / 112000 * L ^ 16 - CW K K₁ * L ^ 4))⁻¹ := by rw [← Real.exp_neg]; congr 1; ring
-    have t5 : 0 < Real.exp (15 / 112000 * L ^ 16 - CW K K₁ * L ^ 4) := Real.exp_pos _
+    have t4 : Real.exp (-(lamLo * (15 / 112000) * L ^ 16) + CW K K₁ * L ^ 4) = (Real.exp (lamLo * (15 / 112000) * L ^ 16 - CW K K₁ * L ^ 4))⁻¹ := by rw [← Real.exp_neg]; congr 1; ring
+    have t5 : 0 < Real.exp (lamLo * (15 / 112000) * L ^ 16 - CW K K₁ * L ^ 4) := Real.exp_pos _
     rw [t4]
     refine (mul_le_mul_of_nonneg_right t2 (inv_pos.2 t5).le).trans ?_
     rw [← div_eq_mul_inv, div_le_iff₀ t5]
@@ -168,10 +168,10 @@ theorem near_sum {δ₀ : ℝ} (hd : 0 < δ₀) (hx : P.p.xh 0 = δ₀) (l1 : (1
   -- labels
   have s2 : ∑ u : A0Var M, (if z ∈ sp (dL g u) then aP P K₁ ε (dL g u) * Real.exp ((K₁ + 1) * ((sp (dL g u)).card : ℝ) * ((g.r : ℝ) + 1)) else 0) ≤ ε / (4 * R3) := by
     rw [← sum_filter]
-    have t1 : ∀ u ∈ univ.filter (fun u : A0Var M => z ∈ sp (dL g u)), aP P K₁ ε (dL g u) * Real.exp ((K₁ + 1) * ((sp (dL g u)).card : ℝ) * ((g.r : ℝ) + 1)) ≤ Real.exp (-(δ₀ ^ 2 / 1200 * P.LL 0 ^ 8) + 16 * CW K K₁ * P.LL 0 ^ 4) := fun u _ => by
+    have t1 : ∀ u ∈ univ.filter (fun u : A0Var M => z ∈ sp (dL g u)), aP P K₁ ε (dL g u) * Real.exp ((K₁ + 1) * ((sp (dL g u)).card : ℝ) * ((g.r : ℝ) + 1)) ≤ Real.exp (-(lamLo * δ₀ ^ 2 / 1200 * P.LL 0 ^ 8) + 16 * CW K K₁ * P.LL 0 ^ 4) := fun u _ => by
       rw [aP_L, ← Real.exp_add]
       refine Real.exp_le_exp.2 ?_
-      have h3 : gain P (dL g u) = δ₀ ^ 2 / 600 * P.LL 0 ^ 8 := by rw [gain_L, hx]; unfold RPar.Pw; ring
+      have h3 : gain P (dL g u) = lamLo * δ₀ ^ 2 / 600 * P.LL 0 ^ 8 := by rw [gain_L, hx]; unfold RPar.Pw; ring
       have h4 := hW _ (sp_L H u) (Nat.cast_nonneg _)
       have h5 : CW K K₁ * P.LL 1 ^ 4 ≤ CW K K₁ * (2 * P.LL 0) ^ 4 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith) r3 4) hCW
       have h6 : CW K K₁ * (2 * P.LL 0) ^ 4 = 16 * CW K K₁ * P.LL 0 ^ 4 := by ring
@@ -179,16 +179,16 @@ theorem near_sum {δ₀ : ℝ} (hd : 0 < δ₀) (hx : P.p.xh 0 = δ₀) (l1 : (1
     refine (sum_le_card_nsmul _ _ _ t1).trans ?_
     rw [nsmul_eq_mul]
     have t2 := near_L H z
-    have t5 : 0 < Real.exp (δ₀ ^ 2 / 1200 * P.LL 0 ^ 8 - 16 * CW K K₁ * P.LL 0 ^ 4) := Real.exp_pos _
-    have t4 : Real.exp (-(δ₀ ^ 2 / 1200 * P.LL 0 ^ 8) + 16 * CW K K₁ * P.LL 0 ^ 4) = (Real.exp (δ₀ ^ 2 / 1200 * P.LL 0 ^ 8 - 16 * CW K K₁ * P.LL 0 ^ 4))⁻¹ := by rw [← Real.exp_neg]; congr 1; ring
-    have t3 : 4 * (418 * K * P.LL 1) ^ 3 * (4 * R3 / ε) ≤ Real.exp (δ₀ ^ 2 / 1200 * P.LL 0 ^ 8 - 16 * CW K K₁ * P.LL 0 ^ 4) := by
+    have t5 : 0 < Real.exp (lamLo * δ₀ ^ 2 / 1200 * P.LL 0 ^ 8 - 16 * CW K K₁ * P.LL 0 ^ 4) := Real.exp_pos _
+    have t4 : Real.exp (-(lamLo * δ₀ ^ 2 / 1200 * P.LL 0 ^ 8) + 16 * CW K K₁ * P.LL 0 ^ 4) = (Real.exp (lamLo * δ₀ ^ 2 / 1200 * P.LL 0 ^ 8 - 16 * CW K K₁ * P.LL 0 ^ 4))⁻¹ := by rw [← Real.exp_neg]; congr 1; ring
+    have t3 : 4 * (418 * K * P.LL 1) ^ 3 * (4 * R3 / ε) ≤ Real.exp (lamLo * δ₀ ^ 2 / 1200 * P.LL 0 ^ 8 - 16 * CW K K₁ * P.LL 0 ^ 4) := by
       have a5 : 4 * (418 * K * P.LL 1) ^ 3 * (4 * R3 / ε) ≤ CL K ε * P.LL 0 ^ 6 := by
         have a6 : (418 * K * P.LL 1) ^ 3 ≤ (836 * K * P.LL 0) ^ 3 := pow_le_pow_left₀ (by positivity) (by nlinarith) 3
         have a7 : R3 ≤ (12 * K * P.LL 0) ^ 3 := pow_le_pow_left₀ (by positivity) r2 3
         calc 4 * (418 * K * P.LL 1) ^ 3 * (4 * R3 / ε) ≤ 4 * (836 * K * P.LL 0) ^ 3 * (4 * (12 * K * P.LL 0) ^ 3 / ε) := mul_le_mul (mul_le_mul_of_nonneg_left a6 (by norm_num)) (div_le_div_of_nonneg_right (by linarith) hε.le) (by positivity) (by positivity)
           _ = _ := by unfold CL; ring
       have a8 : CL K ε * P.LL 0 ^ 6 ≤ Real.exp (CL K ε * P.LL 0 ^ 6) := by have := Real.add_one_le_exp (CL K ε * P.LL 0 ^ 6); linarith
-      have a9 : (CL K ε + 16 * CW K K₁) * P.LL 0 ^ 6 ≤ δ₀ ^ 2 / 1200 * P.LL 0 ^ 8 := beat (by positivity) h01 l2 (by norm_num) (by linarith)
+      have a9 : (CL K ε + 16 * CW K K₁) * P.LL 0 ^ 6 ≤ lamLo * δ₀ ^ 2 / 1200 * P.LL 0 ^ 8 := beat (by positivity) h01 l2 (by norm_num) (by linarith)
       have b2 : P.LL 0 ^ 4 ≤ P.LL 0 ^ 6 := pow_le_pow_right₀ h01 (by norm_num)
       exact (a5.trans a8).trans (Real.exp_le_exp.2 (by nlinarith))
     rw [t4]

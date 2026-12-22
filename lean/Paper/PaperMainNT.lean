@@ -12,10 +12,10 @@ import PaperNtThmA
 namespace PaperLean
 
 /-- **the main theorem with a limit that is not empty.** -/
-theorem mainThmNT (hS : LitScalar) (hG : LitGauge) : GoalNT := mainNT_of srcLow hS hG
+theorem mainThmNT [LamR] (hS : LitScalar) (hG : LitGauge) : GoalNT := mainNT_of srcLow hS hG
 
 /-- the statement of the first main theorem is a part of it. -/
-theorem mainThm_again (hS : LitScalar) (hG : LitGauge) : Higgs3dCurv.GoalStatement := goal_of_goalNT (mainThmNT hS hG)
+theorem mainThm_again [LamR] (hS : LitScalar) (hG : LitGauge) : Higgs3dCurv.GoalStatement := goal_of_goalNT (mainThmNT hS hG)
 
 end PaperLean
 

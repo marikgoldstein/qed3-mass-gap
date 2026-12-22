@@ -95,7 +95,7 @@ variable (n : ℕ) (c : Str g.p) (D : ∀ h, Finset (Si (side M h))) (B : ℕ �
 def ph (a : HA n c) (h : ℕ) (x : Si (side M (h + 1))) : ℝ := if x ∈ D (h + 1) then gk (mn a (h + 1) x) (zc a h x) else if ‖zc a h x‖ ≤ B (h + 1) then 1 else 0
 
 /-- the factor of the sites of one height. -/
-def fh (h : Fin (n + 1)) (a : HA n c) : ℝ≥0∞ := ∏ x : {x : Si (side M (h + 1)) // x ∈ HO (g := g) {c} h}, ENNReal.ofReal (if (h : ℕ) < n then ph n c D B a h x.1 else qk K e R (zc a h x.1))
+def fh [LamR] (h : Fin (n + 1)) (a : HA n c) : ℝ≥0∞ := ∏ x : {x : Si (side M (h + 1)) // x ∈ HO (g := g) {c} h}, ENNReal.ofReal (if (h : ℕ) < n then ph n c D B a h x.1 else qk K e R (zc a h x.1))
 
 theorem ph_ms (h : ℕ) (x : Si (side M (h + 1))) : Measurable fun a : HA n c => ph n c D B a h x := by
   unfold ph
@@ -103,7 +103,7 @@ theorem ph_ms (h : ℕ) (x : Si (side M (h + 1))) : Measurable fun a : HA n c =>
   · exact LaP.ms_comp gk_ms ((mn_ms (h + 1) x).prodMk (zc_ms h x)) fun a => rfl
   · exact Measurable.ite (measurableSet_le (zc_ms h x).norm measurable_const) measurable_const measurable_const
 
-theorem fh_ms (h : Fin (n + 1)) : Measurable (fh n c D B K e R h) := by
+theorem fh_ms [LamR] (h : Fin (n + 1)) : Measurable (fh n c D B K e R h) := by
   unfold fh
   refine Finset.measurable_prod _ fun x _ => Measurable.ennreal_ofReal ?_
   split_ifs
@@ -111,12 +111,12 @@ theorem fh_ms (h : Fin (n + 1)) : Measurable (fh n c D B K e R h) := by
   · exact (qk_ms K e R).comp (zc_ms h x.1)
 
 /-- the constant of a site of one height. -/
-def cs (h : ℕ) : ℝ≥0∞ := if h < n then ENNReal.ofReal (2 + Real.pi * B (h + 1) ^ 2) else ENNReal.ofReal (Cq K / e ^ 2)
+def cs [LamR] (h : ℕ) : ℝ≥0∞ := if h < n then ENNReal.ofReal (2 + Real.pi * B (h + 1) ^ 2) else ENNReal.ofReal (Cq K / e ^ 2)
 
 variable {n c D B K e R}
 
 /-- the integral over the scalars of one height. -/
-theorem fh_int (hK : 0 ≤ K) (he : 0 < e) (he1 : e ≤ 1) (hR : 0 ≤ R) (hR1 : e * R ≤ 1) (hB : ∀ h, 0 ≤ B h) (i : Fin (n + 1)) (a : HA n c) :
+theorem fh_int [LamR] (hK : 0 ≤ K) (he : 0 < e) (he1 : e ≤ 1) (hR : 0 ≤ R) (hR1 : e * R ≤ 1) (hB : ∀ h, 0 ≤ B h) (i : Fin (n + 1)) (a : HA n c) :
     ∫⁻ t : HAh c i, fh n c D B K e R i (Function.update a i t) ∂mAh c i ≤ ∏ _x : {x : Si (side M (i + 1)) // x ∈ HO (g := g) {c} i}, cs n B K e i := by
   let F : {x : Si (side M (i + 1)) // x ∈ HO (g := g) {c} i} → ℂ → ℝ≥0∞ := fun x z => ENNReal.ofReal (if (i : ℕ) < n then (if x.1 ∈ D (i + 1) then gk (mn a (i + 1) x.1) z else if ‖z‖ ≤ B (i + 1) then 1 else 0) else qk K e R z)
   have hF : ∀ x, Measurable (F x) := fun x => by
@@ -153,7 +153,7 @@ theorem fh_int (hK : 0 ≤ K) (he : 0 < e) (he1 : e ≤ 1) (hR : 0 ≤ R) (hR1 :
     exact qk_mass hK he he1 hR hR1
 
 /-- the integral over all held scalars of a component. -/
-theorem F2_int (hK : 0 ≤ K) (he : 0 < e) (he1 : e ≤ 1) (hR : 0 ≤ R) (hR1 : e * R ≤ 1) (hB : ∀ h, 0 ≤ B h) :
+theorem F2_int [LamR] (hK : 0 ≤ K) (he : 0 < e) (he1 : e ≤ 1) (hR : 0 ≤ R) (hR1 : e * R ≤ 1) (hB : ∀ h, 0 ≤ B h) :
     ∫⁻ a : HA n c, ∏ h, fh n c D B K e R h a ∂mHA n c ≤ ∏ h : Fin (n + 1), ∏ _x : {x : Si (side M (h + 1)) // x ∈ HO (g := g) {c} h}, cs n B K e h := by
   have hd : ∀ i j : Fin (n + 1), (j : ℕ) < i → ∀ (a : HA n c) (t : HAh c j), fh n c D B K e R i (Function.update a j t) = fh n c D B K e R i a := fun i j hij a t => by
     unfold fh ph
@@ -186,7 +186,7 @@ theorem mn_rot (θ : Si M → Circle) (a : HA n c) (h : ℕ) (y : Si (side M h))
   refine Finset.sum_congr rfl fun t _ => ?_
   rw [zc_rot, up_pt]
 
-theorem fh_rot (θ : Si M → Circle) (h : Fin (n + 1)) (a : HA n c) : fh n c D B K e R h (rot θ a) = fh n c D B K e R h a := by
+theorem fh_rot [LamR] (θ : Si M → Circle) (h : Fin (n + 1)) (a : HA n c) : fh n c D B K e R h (rot θ a) = fh n c D B K e R h a := by
   unfold fh ph
   refine prod_congr rfl fun x _ => ?_
   rw [zc_rot, mn_rot]
@@ -204,7 +204,7 @@ theorem rot_mp (θ : Si M → Circle) : MeasurePreserving (rot (n := n) (c := c)
   exact h1.prod (MeasurePreserving.id _)
 
 /-- **the integral over the held scalars of a component with the removed site labels of the deep sites.** -/
-theorem F3_int (hK : 0 ≤ K) (he : 0 < e) (he1 : e ≤ 1) (hR : 0 ≤ R) (hR1 : e * R ≤ 1) (hB : ∀ h, 0 ≤ B h) {ρ : ℝ} (hρ : 0 < ρ) (Y : Finset (Si M)) :
+theorem F3_int [LamR] (hK : 0 ≤ K) (he : 0 < e) (he1 : e ≤ 1) (hR : 0 ≤ R) (hR1 : e * R ≤ 1) (hB : ∀ h, 0 ≤ B h) {ρ : ℝ} (hρ : 0 < ρ) (Y : Finset (Si M)) :
     ∫⁻ a : HA n c, (∏ h, fh n c D B K e R h a) * ∏ y ∈ Y, G0 ρ (mn a 0 y) ∂mHA n c ≤ (∏ h : Fin (n + 1), ∏ _x : {x : Si (side M (h + 1)) // x ∈ HO (g := g) {c} h}, cs n B K e h) * ∏ _y ∈ Y, ENNReal.ofReal (1 / (Real.pi * ρ)) := by
   let π₀ : Measure (Si M → Circle) := Measure.pi fun _ => haarC
   have hf : Measurable fun a : HA n c => ∏ h, fh n c D B K e R h a := Finset.measurable_prod _ fun h _ => fh_ms n c D B K e R h

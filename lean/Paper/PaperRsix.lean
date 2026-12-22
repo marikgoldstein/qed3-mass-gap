@@ -46,7 +46,7 @@ theorem nonGauss_of_kur {Z : Source → ℂ} (h : Kur Z) : NonGauss Z := by
   exact NGG1.not_gauss m b (cum4 μ) C h2 μ le_rfl fun s => by rw [← hmb s]; exact h1 s
 
 /-- the goal `GoalNT` with one more clause `Q` for every continuum limit; `GoalNG` is `GoalWith NonGauss`. -/
-def GoalWith (Q : ℝ → (Source → ℂ) → Prop) : Prop :=
+def GoalWith [LamR] (Q : ℝ → (Source → ℂ) → Prop) : Prop :=
     ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar →
     ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ →
     ∃ (N₀ j : ℕ) (C m : ℝ) (δm : ℕ → ℕ → ℝ),
@@ -58,7 +58,7 @@ def GoalWith (Q : ℝ → (Source → ℂ) → Prop) : Prop :=
             ReflectionPositive Z ∧ Gap (m / δ₀) Z ∧ NonTriv Z ∧ Q δ₀ Z)
 
 /-- **the goal with a positive fourth cumulant**: `GoalNG` with `Kur Z` in place of `NonGauss Z`. -/
-def GoalKur : Prop :=
+def GoalKur [LamR] : Prop :=
     ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar →
     ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ →
     ∃ (N₀ j : ℕ) (C m : ℝ) (δm : ℕ → ℕ → ℝ),
@@ -69,10 +69,10 @@ def GoalKur : Prop :=
         (∀ Z : Source → ℂ, IsContinuumLimit Zlev Z →
             ReflectionPositive Z ∧ Gap (m / δ₀) Z ∧ NonTriv Z ∧ Kur Z)
 
-theorem goalKur_eq : GoalKur = GoalWith fun _ => Kur := rfl
-theorem goalNG_eq : GoalNG = GoalWith fun _ => NonGauss := rfl
+theorem goalKur_eq [LamR] : GoalKur = GoalWith fun _ => Kur := rfl
+theorem goalNG_eq [LamR] : GoalNG = GoalWith fun _ => NonGauss := rfl
 
-theorem goalWith_mono {Q Q' : ℝ → (Source → ℂ) → Prop} (h : ∀ d Z, Q d Z → Q' d Z) (H : GoalWith Q) : GoalWith Q' := by
+theorem goalWith_mono [LamR] {Q Q' : ℝ → (Source → ℂ) → Prop} (h : ∀ d Z, Q d Z → Q' d Z) (H : GoalWith Q) : GoalWith Q' := by
   obtain ⟨δbar, h0, h1, H⟩ := H
   refine ⟨δbar, h0, h1, fun δ₀ hδ hle => ?_⟩
   obtain ⟨ℓmin, H⟩ := H δ₀ hδ hle
@@ -80,15 +80,15 @@ theorem goalWith_mono {Q Q' : ℝ → (Source → ℂ) → Prop} (h : ∀ d Z, Q
   obtain ⟨N₀, j, C, m, δm, a1, a2, a3, a4, Zlev, a5, a6, a7⟩ := H ℓ hℓ
   exact ⟨N₀, j, C, m, δm, a1, a2, a3, a4, Zlev, a5, a6, fun Z hZ => ⟨(a7 Z hZ).1, (a7 Z hZ).2.1, (a7 Z hZ).2.2.1, h _ _ (a7 Z hZ).2.2.2⟩⟩
 
-theorem goalNG_of_goalKur (h : GoalKur) : GoalNG := goalWith_mono (Q := fun _ => Kur) (Q' := fun _ => NonGauss) (fun _ _ => nonGauss_of_kur) h
+theorem goalNG_of_goalKur [LamR] (h : GoalKur) : GoalNG := goalWith_mono (Q := fun _ => Kur) (Q' := fun _ => NonGauss) (fun _ _ => nonGauss_of_kur) h
 
 /-- the limit argument with a clause `Q`: what has to be proved from the bound `KapX0At` at all levels. -/
-def LimQ (Q : ℝ → (Source → ℂ) → Prop) : Prop := ∀ (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ), 0 < j → Even j → ∀ (δm : ℕ → ℕ → ℝ) (n₀ : ℕ → ℕ) (k : ℝ), 0 < k →
+def LimQ [LamR] (Q : ℝ → (Source → ℂ) → Prop) : Prop := ∀ (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ), 0 < j → Even j → ∀ (δm : ℕ → ℕ → ℝ) (n₀ : ℕ → ℕ) (k : ℝ), 0 < k →
   (∀ N, 1 ≤ N → KapX0At δ₀ hδ ℓ j N (δm N) (n₀ N) k) →
   ∀ Zlev : ℕ → Source → ℂ, (∀ N, 1 ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N)) → ∀ Z : Source → ℂ, IsContinuumLimit Zlev Z → Q δ₀ Z
 
 /-- the assembly `goalNGx_of` with the clause `Q` in place of `NonGauss`. -/
-theorem goalWith_of {Q : ℝ → (Source → ℂ) → Prop} (hQ : LimQ Q) (δbar : ℝ) (h0 : 0 < δbar)
+theorem goalWith_of [LamR] {Q : ℝ → (Source → ℂ) → Prop} (hQ : LimQ Q) (δbar : ℝ) (h0 : 0 < δbar)
     (h1 : δbar ≤ (10 : ℝ) ^ (-399 : ℤ)) (H : UniformNGx δbar) : GoalWith Q := by
   classical
   have g1 : ∀ δ₀ : ℝ, ∃ (j : ℕ) (m C₁ ℓmin : ℝ), ∀ hδ : 0 < δ₀, δ₀ ≤ δbar → 0 < j ∧ Even j ∧ 0 < m ∧ ∀ ℓ : ℝ, ℓmin ≤ ℓ →
@@ -152,11 +152,11 @@ theorem goalWith_of {Q : ℝ → (Source → ℂ) → Prop} (hQ : LimQ Q) (δbar
       hQ δ₀ hδ ℓ (j δ₀) hj0 hj2 (δm δ₀ ℓ) (n₀ δ₀ ℓ) (kk δ₀ ℓ) qK (fun N hN => (q3 N hN).2.2) (R2.Zl δ₀ ℓ (j δ₀) (δm δ₀ ℓ)) (fun N _ => fa N) Z hZ⟩⟩
 
 /-- the goal with the clause `Q` from the open bound and the two printed inputs. -/
-theorem goalWith_of_kapV {Q : ℝ → (Source → ℂ) → Prop} (hQ : LimQ Q) (hKap : KapX0V) (hS : LitScalar) (hG : LitGauge) : GoalWith Q := by
+theorem goalWith_of_kapV [LamR] {Q : ℝ → (Source → ℂ) → Prop} (hQ : LimQ Q) (hKap : KapX0V) (hS : LitScalar) (hG : LitGauge) : GoalWith Q := by
   obtain ⟨δbar, h0, h1, H⟩ := uniformNGv hKap hS hG
   exact goalWith_of hQ δbar h0 h1 H
 
-theorem limQ_kur : LimQ fun _ => Kur := by
+theorem limQ_kur [LamR] : LimQ fun _ => Kur := by
   intro δ₀ hδ ℓ j hj hje δm n₀ k hk hK Zlev hlev Z hZ
   obtain ⟨g, cK, CK, N₁, hg, hcK, hKA⟩ := srcNG δ₀ hδ ℓ j hj hje δm 1 n₀ k hk hK
   obtain ⟨μ, -, hμc, hμ⟩ := NGG1.cont_step Zlev Z (max 1 N₁) hZ g hg cK CK fun N hN => by
@@ -165,7 +165,7 @@ theorem limQ_kur : LimQ fun _ => Kur := by
   exact ⟨g, μ, CK, hg, hμ, hcK.trans_le hμc⟩
 
 /-- **(ii) the sharper goal from the same hypotheses.** -/
-theorem goalKur_of_kapV (hKap : KapX0V) (hS : LitScalar) (hG : LitGauge) : GoalKur := goalWith_of_kapV limQ_kur hKap hS hG
+theorem goalKur_of_kapV [LamR] (hKap : KapX0V) (hS : LitScalar) (hG : LitGauge) : GoalKur := goalWith_of_kapV limQ_kur hKap hS hG
 
 end
 
@@ -525,10 +525,10 @@ theorem vecB_meas (δ₀ : ℝ) (N n : ℕ) [NeZero n] (f : Fin k → Source) : 
   (MeasurableEquiv.toLp 2 (Fin k → ℝ)).measurable.comp (measurable_pi_iff.2 fun _ => lin_meas n _)
 
 /-- the law of the smeared fields on the box. -/
-def lawB (δ₀ ℓ dm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] (f : Fin k → Source) : Measure (Vec k) := (nuP n (goalCoeffs δ₀ ℓ N dm hδ)).map (vecB δ₀ N n f)
+def lawB [LamR] (δ₀ ℓ dm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] (f : Fin k → Source) : Measure (Vec k) := (nuP n (goalCoeffs δ₀ ℓ N dm hδ)).map (vecB δ₀ N n f)
 
 /-- **the box functional is the characteristic function of this law.** -/
-theorem lawB_char (δ₀ ℓ dm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] (f : Fin k → Source) (t : Vec k) :
+theorem lawB_char [LamR] (δ₀ ℓ dm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] (f : Fin k → Source) (t : Vec k) :
     charFun (lawB δ₀ ℓ dm hδ N n f) t = Zbox δ₀ ℓ dm N n (∑ i, t i • f i) := by
   rw [R2.Zbox_eq δ₀ ℓ dm hδ, tor_nu (TorusLibF.integrable_of_bdd n _ _ (R2.obs_meas δ₀ N n _) ⟨1, fun ω => (R2.obs_norm δ₀ N n _ ω).le⟩), charFun_apply, lawB,
     integral_map (vecB_meas δ₀ N n f).aemeasurable (Measurable.aestronglyMeasurable (by fun_prop))]
@@ -548,7 +548,7 @@ theorem lawB_char (δ₀ ℓ dm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] 
   simp only [cof, Pi.smul_apply, smul_eq_mul]
   ring
 
-theorem lawB_good (δ₀ ℓ dm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] (he : Even n) (f : Fin k → Source) {M : ℝ}
+theorem lawB_good [LamR] (δ₀ ℓ dm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] (he : Even n) (f : Fin k → Source) {M : ℝ}
     (hM : ∀ i, ∑ p, cof (n := n) (eps δ₀ N) (f i) p ^ 2 ≤ M) : Good (800 * M ^ 4) (lawB δ₀ ℓ dm hδ N n f) := by
   have hm := vecB_meas δ₀ N n f
   have m8 : ∀ i, AEStronglyMeasurable (fun x : Vec k => x i ^ 8) ((nuP n (goalCoeffs δ₀ ℓ N dm hδ)).map (vecB δ₀ N n f)) := fun i => (show Measurable fun x : Vec k => x i ^ 8 by fun_prop).aestronglyMeasurable
@@ -573,7 +573,7 @@ theorem sum_test (f : Fin k → Source) (hf : ∀ i, IsTest (f i)) (t : Fin k �
 
 /-- **the law of `k` smeared fields in the limit.** For every continuum limit `Z` of the model (any counterterm) and every finite family of test sources
 `f 0, …, f (k-1)` there is a probability measure on `ℝ^k` with the characteristic function `t ↦ Z (∑ t i • f i)`, mean 0 and finite eighth moments. -/
-theorem limit_law {δ₀ ℓ : ℝ} (hδ : 0 < δ₀) {j N₀ : ℕ} (hj : 0 < j) (hje : Even j) {δm : ℕ → ℕ → ℝ} {Zlev : ℕ → Source → ℂ}
+theorem limit_law [LamR] {δ₀ ℓ : ℝ} (hδ : 0 < δ₀) {j N₀ : ℕ} (hj : 0 < j) (hje : Even j) {δm : ℕ → ℕ → ℝ} {Zlev : ℕ → Source → ℂ}
     (H : ∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N)) {Z : Source → ℂ} (hZ : IsContinuumLimit Zlev Z) (f : Fin k → Source) (hf : ∀ i, IsTest (f i))
     {M : ℝ} (hM : ∀ i, ∀ (N n : ℕ) [NeZero n], ∑ p, cof (n := n) (eps δ₀ N) (f i) p ^ 2 ≤ M) :
     ∃ ν : Measure (Vec k), Good (800 * M ^ 4) ν ∧ ∀ t : Vec k, charFun ν t = Z (∑ i, t i • f i) := by
@@ -611,13 +611,13 @@ namespace R6
 noncomputable section
 
 /-- a continuum limit of the model, for any counterterm. -/
-structure Lim (Z : Source → ℂ) : Prop where
+structure Lim [LamR] (Z : Source → ℂ) : Prop where
   ex : ∃ (δ₀ ℓ : ℝ) (_ : 0 < δ₀) (j N₀ : ℕ) (_ : 0 < j) (_ : Even j) (δm : ℕ → ℕ → ℝ) (Zlev : ℕ → Source → ℂ),
     (∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N)) ∧ IsContinuumLimit Zlev Z
 
 /-! ## the law of finitely many smeared fields -/
 
-theorem lim_law {Z : Source → ℂ} (hZ : Lim Z) {k : ℕ} (f : Fin k → Source) (hf : ∀ i, IsTest (f i)) :
+theorem lim_law [LamR] {Z : Source → ℂ} (hZ : Lim Z) {k : ℕ} (f : Fin k → Source) (hf : ∀ i, IsTest (f i)) :
     ∃ (M : ℝ) (ν : Measure (Vec k)), Good M ν ∧ ∀ t : Vec k, charFun ν t = Z (∑ i, t i • f i) := by
   obtain ⟨δ₀, ℓ, hδ, j, N₀, hj, hje, δm, Zlev, H, hZ⟩ := hZ.ex
   choose M h0 hM using fun i => cof_bdd hδ (hf i)
@@ -625,7 +625,7 @@ theorem lim_law {Z : Source → ℂ} (hZ : Lim Z) {k : ℕ} (f : Fin k → Sourc
   exact ⟨_, ν, h1, h2⟩
 
 /-- **along every test source the limit is the characteristic function of a probability measure on `ℝ`** with mean 0 and finite eighth moment. -/
-theorem law_one {Z : Source → ℂ} (hZ : Lim Z) {g : Source} (hg : IsTest g) :
+theorem law_one [LamR] {Z : Source → ℂ} (hZ : Lim Z) {g : Source} (hg : IsTest g) :
     ∃ ν : Measure ℝ, IsProbabilityMeasure ν ∧ (∀ s : ℝ, charFun ν s = Z (s • g)) ∧ Integrable (fun x => x ^ 8) ν ∧ ∫ x, x ∂ν = 0 := by
   obtain ⟨M, ν, h1, h2⟩ := lim_law hZ (fun _ : Fin 1 => g) fun _ => hg
   have hm : Measurable fun x : Vec 1 => x 0 := by fun_prop
@@ -677,7 +677,7 @@ theorem law_tay {ν : Measure ℝ} [IsProbabilityMeasure ν] (h8 : Integrable (f
   congr 1; push_cast; ring
 
 /-- **(iii)** for a limit of the model the numbers `μ` of a Taylor form of order 4 are the moments of the smeared field: `μ 0 = 1`, `μ 1 = 0`, and the fourth cumulant is `μ 4 - 3 (μ 2)²`. -/
-theorem tay_moments {Z : Source → ℂ} (hZ : Lim Z) {g : Source} (hg : IsTest g) {μ : Fin 5 → ℝ} {C : ℝ} (h : ∀ s : ℝ, ‖Z (s • g) - tay4 μ s‖ ≤ C * |s| ^ 5) :
+theorem tay_moments [LamR] {Z : Source → ℂ} (hZ : Lim Z) {g : Source} (hg : IsTest g) {μ : Fin 5 → ℝ} {C : ℝ} (h : ∀ s : ℝ, ‖Z (s • g) - tay4 μ s‖ ≤ C * |s| ^ 5) :
     μ 0 = 1 ∧ μ 1 = 0 ∧ cum4 μ = μ 4 - 3 * μ 2 ^ 2 ∧ 0 ≤ μ 2 ∧ μ 2 ^ 2 ≤ μ 4 ∧
       ∃ ν : Measure ℝ, IsProbabilityMeasure ν ∧ (∀ s : ℝ, charFun ν s = Z (s • g)) ∧ Integrable (fun x => x ^ 8) ν ∧ ∀ k : Fin 5, μ k = ∫ x, x ^ (k : ℕ) ∂ν := by
   obtain ⟨ν, h1, h2, h3, h4⟩ := law_one hZ hg
@@ -710,7 +710,7 @@ theorem tay_moments {Z : Source → ℂ} (hZ : Lim Z) {g : Source} (hg : IsTest 
 
 /-- **`NonGauss` in plain words**: for some test source `g` the smeared field `Φ(g)` of the limit is a real random variable whose law is not a normal law
 (a point mass counts as a normal law with variance 0). -/
-theorem nonGauss_iff_law {Z : Source → ℂ} (hZ : Lim Z) : NonGauss Z ↔
+theorem nonGauss_iff_law [LamR] {Z : Source → ℂ} (hZ : Lim Z) : NonGauss Z ↔
     ∃ (g : Source) (ν : Measure ℝ), IsTest g ∧ IsProbabilityMeasure ν ∧ (∀ s : ℝ, charFun ν s = Z (s • g)) ∧ ∀ (m : ℝ) (v : NNReal), ν ≠ ProbabilityTheory.gaussianReal m v := by
   constructor
   · rintro ⟨g, hg, h⟩
@@ -738,7 +738,7 @@ theorem nonGauss_iff_law {Z : Source → ℂ} (hZ : Lim Z) : NonGauss Z ↔
 
 /-- **the complement of `NonGauss` is exactly the Gaussian fields**: `NonGauss` fails iff `Z f = exp (-V f / 2)` with a form `V` that is quadratic on every
 plane `a f + b g` of test sources, i.e. iff `Z` is the functional of a centred Gaussian field (any covariance, also a degenerate one). -/
-theorem gaussian_iff {Z : Source → ℂ} (hZ : Lim Z) : ¬ NonGauss Z ↔
+theorem gaussian_iff [LamR] {Z : Source → ℂ} (hZ : Lim Z) : ¬ NonGauss Z ↔
     ∃ V : Source → ℝ, (∀ f, IsTest f → Z f = Complex.exp (((-(V f / 2) : ℝ)) : ℂ)) ∧
       ∀ f g, IsTest f → IsTest g → ∃ c : ℝ, ∀ a b : ℝ, V (a • f + b • g) = a ^ 2 * V f + 2 * a * b * c + b ^ 2 * V g := by
   constructor
@@ -1564,7 +1564,7 @@ end
 
 open NgS NtL LowP Higgs3dCurv HiggsBridge Filter Topology in
 /-- `SrcNG` with the source kept: the same proof as `srcNG` (PaperNGSrc), for every plateau `χ` with short ends. -/
-theorem srcNG_plat (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ) (hj : 0 < j) (hje : Even j) (δm : ℕ → ℕ → ℝ) (N₀ : ℕ) (n₀ : ℕ → ℕ) (k : ℝ) (hk : 0 < k)
+theorem srcNG_plat [LamR] (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j : ℕ) (hj : 0 < j) (hje : Even j) (δm : ℕ → ℕ → ℝ) (N₀ : ℕ) (n₀ : ℕ → ℕ) (k : ℝ) (hk : 0 < k)
     (hF : ∀ N, N₀ ≤ N → KapX0At δ₀ hδ ℓ j N (δm N) (n₀ N) k) :
     ∃ (ψ : ℝ → ℝ) (ε₀ cK CK : ℝ), Smo ψ ∧ 0 < ε₀ ∧ 0 < cK ∧ ∀ χ, IsPlat δ₀ ε₀ χ → ∃ N₁ : ℕ, ∀ N, N₁ ≤ N → ∃ n₁ : ℕ, KapAt δ₀ ℓ j N (δm N) n₁ (tsrc χ ψ) cK CK := by
   -- the numbers: `M` bounds the squares of the coefficients, `B` the 2nd and 6th moments, `r` the distance
@@ -2010,6 +2010,7 @@ theorem tsrc_smul (s : ℝ) (φ ψ : ℝ → ℝ) : s • tsrc φ ψ = tsrc (fun
 
 section Model
 
+variable [LamR]
 variable {δ₀ ℓ : ℝ} (hδ : 0 < δ₀) {j N₀ : ℕ} (hj : 0 < j) (hje : Even j) {δm : ℕ → ℕ → ℝ} {Zlev : ℕ → Source → ℂ}
   (H : ∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N)) {Z : Source → ℂ} (hZ : IsContinuumLimit Zlev Z)
 include hδ hj hje H hZ
@@ -2167,7 +2168,7 @@ theorem sep_of_four {Z : Source → ℂ} {n : ℕ} {f : Fin n → Source} (hf : 
       iq (fun x => x 1 * x 3) (by fun_prop), iq (fun x => x 0 * x 3) (by fun_prop), iq (fun x => x 1 * x 2) (by fun_prop)]
     exact h
 
-theorem limQ_sep : LimQ fun _ => SepKur := by
+theorem limQ_sep [LamR] : LimQ fun _ => SepKur := by
   intro δ₀ hδ ℓ j hj hje δm n₀ kk hkk hK Zlev H Z hZ
   obtain ⟨ψ, ε₀, cK, CK, hψ, hε₀, hcK, hKA⟩ := srcNG_plat δ₀ hδ ℓ j hj hje δm 1 n₀ kk hkk hK
   obtain ⟨C₁, hC₁, nC⟩ := nearC hδ hj hje H hZ hψ
@@ -2379,10 +2380,10 @@ theorem limQ_sep : LimQ fun _ => SepKur := by
   exact Fin.ext h1.symm
 
 /-- **the goal with a truncated four-point function that is positive at different points.** -/
-def GoalSep : Prop := GoalWith fun _ => SepKur
+def GoalSep [LamR] : Prop := GoalWith fun _ => SepKur
 
 /-- **from the same three hypotheses.** -/
-theorem goalSep_of_kapV (hKap : KapX0V) (hS : LitScalar) (hG : LitGauge) : GoalSep := goalWith_of_kapV limQ_sep hKap hS hG
+theorem goalSep_of_kapV [LamR] (hKap : KapX0V) (hS : LitScalar) (hG : LitGauge) : GoalSep := goalWith_of_kapV limQ_sep hKap hS hG
 
 end
 
@@ -2722,12 +2723,12 @@ theorem gauss_not_sep (μ : ℝ) : ¬ SepKur (R3.Zg μ) := fun h => by
   congr 1; push_cast; ring
 
 /-- the goal with both clauses. -/
-def GoalInt : Prop := GoalWith fun _ Z => Kur Z ∧ SepKur Z
+def GoalInt [LamR] : Prop := GoalWith fun _ Z => Kur Z ∧ SepKur Z
 
-theorem goalInt_of_kapV (hKap : KapX0V) (hS : LitScalar) (hG : LitGauge) : GoalInt :=
+theorem goalInt_of_kapV [LamR] (hKap : KapX0V) (hS : LitScalar) (hG : LitGauge) : GoalInt :=
   goalWith_of_kapV (fun δ₀ hδ ℓ j hj hje δm n₀ k hk hK Zlev H Z hZ => ⟨limQ_kur δ₀ hδ ℓ j hj hje δm n₀ k hk hK Zlev H Z hZ, limQ_sep δ₀ hδ ℓ j hj hje δm n₀ k hk hK Zlev H Z hZ⟩) hKap hS hG
 
-theorem goalNG_of_goalSep (h : GoalSep) : GoalNG := goalWith_mono (Q := fun _ => SepKur) (Q' := fun _ => NonGauss) (fun _ _ => nonGauss_of_sep) h
+theorem goalNG_of_goalSep [LamR] (h : GoalSep) : GoalNG := goalWith_mono (Q := fun _ => SepKur) (Q' := fun _ => NonGauss) (fun _ _ => nonGauss_of_sep) h
 
 end
 
@@ -2746,7 +2747,7 @@ namespace R6
 noncomputable section
 
 /-- **`Kur` in plain words**: for some test source `g` the smeared field `Φ(g)` of the limit has `⟨Φ(g)⁴⟩ > 3 ⟨Φ(g)²⟩²`. -/
-theorem kur_iff {Z : Source → ℂ} (hZ : Lim Z) : Kur Z ↔ ∃ (g : Source) (ν : Measure ℝ), IsTest g ∧ IsProbabilityMeasure ν ∧ (∀ s : ℝ, charFun ν s = Z (s • g)) ∧
+theorem kur_iff [LamR] {Z : Source → ℂ} (hZ : Lim Z) : Kur Z ↔ ∃ (g : Source) (ν : Measure ℝ), IsTest g ∧ IsProbabilityMeasure ν ∧ (∀ s : ℝ, charFun ν s = Z (s • g)) ∧
     Integrable (fun x => x ^ 8) ν ∧ ∫ x, x ∂ν = 0 ∧ 3 * (∫ x, x ^ 2 ∂ν) ^ 2 < ∫ x, x ^ 4 ∂ν := by
   constructor
   · rintro ⟨g, μ, C, hg, h, hpos⟩

@@ -30,9 +30,9 @@ variable {M N h : ℕ} [NeZero M] {s : Sys (Si (side M N))} {g δ Mc x₀ : ℝ}
 /-! ## the closed form of the energy at a critical configuration -/
 
 /-- critical for its own data. -/
-def Cr (K : GKer M N δ Mc) (h : ℕ) (x₀ : ℝ) (F : FF M N) : Prop := Crit K h x₀ F (F.dat h x₀) (F.dat' h x₀) (Qb N h F.α)
+def Cr [LamR] (K : GKer M N δ Mc) (h : ℕ) (x₀ : ℝ) (F : FF M N) : Prop := Crit K h x₀ F (F.dat h x₀) (F.dat' h x₀) (Qb N h F.α)
 
-theorem mE_eq (hh : h ≤ N) {F : FF M N} (hF : Cr K h x₀ F) (q : Si (side M h)) : mE h x₀ F q = enC h x₀ F (F.dat h x₀) (F.dat' h x₀) q :=
+theorem mE_eq [LamR] (hh : h ≤ N) {F : FF M N} (hF : Cr K h x₀ F) (q : Si (side M h)) : mE h x₀ F q = enC h x₀ F (F.dat h x₀) (F.dat' h x₀) q :=
   engCube δ Mc M N h hh K x₀ F _ _ _ hF q
 
 /-! ## part 1: the bound -/
@@ -47,7 +47,7 @@ theorem sum_plaq {n : ℕ} [NeZero n] {E : Type} [AddCommMonoid E] (x : Si n) (f
   · intro b _ hb; simp [hb]
   · intro hx; exact absurd (mem_univ x) hx
 
-theorem enD_NB {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hc1 : c ≤ 1) (hF : FBd N h s F c) (hx0 : 0 ≤ x₀) (hx : x₀ ≤ c * lu N h) (x : Si (side M N)) :
+theorem enD_NB [LamR] {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hcL : lamHi * c ≤ 1) (hF : FBd N h s F c) (hx0 : 0 ≤ x₀) (hx : x₀ ≤ c * lu N h) (x : Si (side M N)) :
     s.NB x (fun ω => enD x₀ (F ω) x) (8 * c ^ 2 * lu N h ^ 4) := by
   have h0 := lu_pos (N := N) (h := h)
   have e1 : (1 / 5 : ℝ) ^ (N - h) = lu N h := rfl
@@ -58,13 +58,20 @@ theorem enD_NB {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hc1 : c ≤ 1) (h
     rw [Finset.sum_const, card_univ, Fintype.card_fin]
     have : ‖(1 / 2 : ℂ)‖ = 1 / 2 := by norm_num
     rw [this]; simp only [nsmul_eq_mul]; push_cast; ring
-  have k2 : s.NB x (fun ω => 1 / 8 * ((F ω).ψ' x * (F ω).ψ x - (x₀ : ℂ) ^ 2) ^ 2) (1 / 2 * (c * lu N h) ^ 4) := by
+  have k2 : s.NB x (fun ω => lamR * ((F ω).ψ' x * (F ω).ψ x - (x₀ : ℂ) ^ 2) ^ 2) (1 / 2 * (c ^ 2 * lu N h ^ 4)) := by
     have b1 : s.NB x (fun _ => (x₀ : ℂ) ^ 2) ((c * lu N h) ^ 2) := (Sys.NB.const x ((x₀ : ℂ) ^ 2)).mono (by
       rw [norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hx0]; gcongr)
-    have := ((((hF.ψ'_le x).mul (hF.ψ_le x)).sub b1).pow 2).const_mul (1 / 8)
-    refine this.mono (le_of_eq ?_)
-    have : ‖(1 / 8 : ℂ)‖ = 1 / 8 := by norm_num
-    rw [this, e1]; ring
+    have := ((((hF.ψ'_le x).mul (hF.ψ_le x)).sub b1).pow 2).const_mul (lamR : ℂ)
+    refine this.mono ?_
+    rw [Complex.norm_real, Real.norm_of_nonneg lamR_pos.le, e1]
+    have a1 : 8 * lamR ≤ lamHi ^ 2 := le_lamHi.trans (by nlinarith [one_le_lamHi])
+    have a2 : (lamHi * c) ^ 2 ≤ 1 := pow_le_one₀ (mul_nonneg lamHi_pos.le hc) hcL
+    have a3 : 0 ≤ c ^ 2 * lu N h ^ 4 := by positivity
+    have a4 : 8 * lamR * c ^ 2 ≤ 1 := by
+      have := mul_le_mul_of_nonneg_right a1 (sq_nonneg c)
+      rw [mul_pow] at a2; linarith
+    have a5 := mul_le_mul_of_nonneg_right a4 a3
+    linarith
   have k3 : s.NB x (fun ω => 1 / 2 * ∑ p ∈ univ.filter (fun p : Pl (side M N) => p.1 = x), cur (F ω).α p ^ 2) (6 * (c * lu N h ^ 2) ^ 2) := by
     have h1 : ∀ d : HiggsIF.Dir2, s.NB x (fun ω => cur (F ω).α (x, d)) (2 * (c * lu N h ^ 2)) := fun d => by
       have := (hF.dα_le (x, d.1.2) d.1.1).sub (hF.dα_le (x, d.1.1) d.1.2)
@@ -77,19 +84,19 @@ theorem enD_NB {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hc1 : c ≤ 1) (h
     have : ‖(1 / 2 : ℂ)‖ = 1 / 2 := by norm_num
     rw [this]; simp only [nsmul_eq_mul]; push_cast; ring
   refine ((k1.add k2).add k3).mono ?_
-  have h2 : c ^ 4 * lu N h ^ 4 ≤ c ^ 2 * lu N h ^ 4 := by
-    have : c ^ 4 ≤ c ^ 2 := pow_le_pow_of_le_one hc hc1 (by norm_num)
-    exact mul_le_mul_of_nonneg_right this (by positivity)
-  nlinarith
+  exact le_of_eq (by ring)
 
 theorem pin_half (κ : ℕ) : 0 ≤ pin κ / 2 ∧ pin κ / 2 ≤ 1 := by
   rcases Nat.eq_zero_or_pos κ with rfl | hκ
   · rw [EnG.pin_zero]; norm_num
   · have := pin_bd hκ; constructor <;> linarith
 
-theorem enC_NB (hs : SysH N h g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hh : h ≤ N) {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hc1 : 70000 * c ≤ 1) (hE : ∀ ω, Cr K h x₀ (F ω)) (hF : FBd N h s F c)
+theorem enC_NB [LamR] (hs : SysH N h g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hh : h ≤ N) {F : s.Om → FF M N} {c : ℝ} (hc : 0 ≤ c) (hcL : 70000 * (lamHi * c) ≤ 1) (hE : ∀ ω, Cr K h x₀ (F ω)) (hF : FBd N h s F c)
     (hx0 : 0 ≤ x₀) (hx : x₀ * 5 ^ (N - h) ≤ c) (x : Si (side M N)) :
     s.NB x (fun ω => enC h x₀ (F ω) ((F ω).dat h x₀) ((F ω).dat' h x₀) (prj N h x)) (5000000 * c ^ 2 * lu N h) := by
+  have hcl0 := mul_nonneg lamHi_pos.le hc
+  have hcl1 := le_mul_of_one_le_left hc one_le_lamHi
+  have hc1 : 70000 * c ≤ 1 := by linarith
   have h0 := lu_pos (N := N) (h := h)
   have hL := lu_mul (N := N) (h := h)
   have hx' : x₀ ≤ c * lu N h := by
@@ -124,12 +131,12 @@ theorem enC_NB (hs : SysH N h g s) (hg : 0 ≤ g) (hg1 : g ≤ 1) (hh : h ≤ N)
 
 /-! ## part 2: the energy is a holomorphic function of the fields -/
 
-theorem dat_diff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (x₀ : ℝ) {α : E → Bf M N} (hα : Differentiable ℂ α) {ψ ψ' : E → Sc M N} (hψ : Differentiable ℂ ψ) (hψ' : Differentiable ℂ ψ')
+theorem dat_diff [LamR] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (x₀ : ℝ) {α : E → Bf M N} (hα : Differentiable ℂ α) {ψ ψ' : E → Sc M N} (hψ : Differentiable ℂ ψ) (hψ' : Differentiable ℂ ψ')
     (y : Si (side M h)) : Differentiable ℂ fun p => PaperLean.dat N h x₀ (α p) (ψ p) (ψ' p) y := by
-  refine mea_diff hα (ψ := fun p x => ψ p x + ((25 : ℝ) ^ (N - h) / pin (N - h) : ℝ) * (lapA (α p) (ψ p) x + 1 / 2 * (ψ' p x * ψ p x - (x₀ : ℂ) ^ 2) * ψ p x)) (differentiable_pi.2 fun x => ?_) y
+  refine mea_diff hα (ψ := fun p x => ψ p x + ((25 : ℝ) ^ (N - h) / pin (N - h) : ℝ) * (lapA (α p) (ψ p) x + 4 * lamR * (ψ' p x * ψ p x - (x₀ : ℂ) ^ 2) * ψ p x)) (differentiable_pi.2 fun x => ?_) y
   unfold lapA; fun_prop
 
-theorem enD_diff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (x₀ : ℝ) {α : E → Bf M N} (hα : Differentiable ℂ α) {ψ ψ' : E → Sc M N} (hψ : Differentiable ℂ ψ) (hψ' : Differentiable ℂ ψ')
+theorem enD_diff [LamR] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (x₀ : ℝ) {α : E → Bf M N} (hα : Differentiable ℂ α) {ψ ψ' : E → Sc M N} (hψ : Differentiable ℂ ψ) (hψ' : Differentiable ℂ ψ')
     (x : Si (side M N)) : Differentiable ℂ fun p => enD x₀ ⟨ψ p, ψ' p, α p⟩ x := by
   have h1 : Differentiable ℂ fun p => ∑ μ : Fin 3, dif (α p) (ψ p) (x, μ) * dif (-(α p)) (ψ' p) (x, μ) := by
     simp only [dif, Pi.neg_apply]; fun_prop
@@ -138,7 +145,7 @@ theorem enD_diff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (x₀ : 
   have h3 : Differentiable ℂ fun p => (ψ' p x * ψ p x - (x₀ : ℂ) ^ 2) ^ 2 := by fun_prop
   exact ((h1.const_mul _).add (h3.const_mul _)).add (h2.const_mul _)
 
-theorem enC_diff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (x₀ : ℝ) {α : E → Bf M N} (hα : Differentiable ℂ α) {ψ ψ' : E → Sc M N} (hψ : Differentiable ℂ ψ) (hψ' : Differentiable ℂ ψ')
+theorem enC_diff [LamR] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (x₀ : ℝ) {α : E → Bf M N} (hα : Differentiable ℂ α) {ψ ψ' : E → Sc M N} (hψ : Differentiable ℂ ψ) (hψ' : Differentiable ℂ ψ')
     (q : Si (side M h)) : Differentiable ℂ fun p => enC h x₀ ⟨ψ p, ψ' p, α p⟩ (PaperLean.dat N h x₀ (α p) (ψ p) (ψ' p)) (PaperLean.dat N h x₀ (-(α p)) (ψ' p) (ψ p)) q := by
   have hα' : Differentiable ℂ fun p => -(α p) := by fun_prop
   have d1 := dat_diff (h := h) x₀ hα hψ hψ' q
@@ -147,7 +154,7 @@ theorem enC_diff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (x₀ : 
   have m2 := mea_diff (h := h) hα' hψ' q
   exact Differentiable.add (Differentiable.fun_sum fun x _ => enD_diff x₀ hα hψ hψ' x) (((d1.sub m1).mul (d2.sub m2)).const_mul _)
 
-theorem mE_hol (hh : h ≤ N) {n : ℕ} {U : Set (Fin n → ℂ)} {F : (Fin n → ℂ) → FF M N} (hE : ∀ z ∈ U, Cr K h x₀ (F z))
+theorem mE_hol [LamR] (hh : h ≤ N) {n : ℕ} {U : Set (Fin n → ℂ)} {F : (Fin n → ℂ) → FF M N} (hE : ∀ z ∈ U, Cr K h x₀ (F z))
     (h1 : ∀ x, DifferentiableOn ℂ (fun z => (F z).ψ x) U ∧ DifferentiableOn ℂ (fun z => (F z).ψ' x) U) (h2 : ∀ b, DifferentiableOn ℂ (fun z => (F z).α b) U) (q : Si (side M h)) :
     DifferentiableOn ℂ (fun z => mE h x₀ (F z) q) U := by
   have hv : DifferentiableOn ℂ (fun z => ofF (F z)) U :=
@@ -160,21 +167,21 @@ theorem mE_hol (hh : h ≤ N) {n : ℕ} {U : Set (Fin n → ℂ)} {F : (Fin n �
 
 /-! ## part 4: charge conjugation -/
 
-theorem dat_conj (F : FF M N) (i : ℕ) (x₀ : ℝ) : F.conj.dat i x₀ = F.dat' i x₀ := rfl
-theorem dat'_conj (F : FF M N) (i : ℕ) (x₀ : ℝ) : F.conj.dat' i x₀ = F.dat i x₀ := by
+theorem dat_conj [LamR] (F : FF M N) (i : ℕ) (x₀ : ℝ) : F.conj.dat i x₀ = F.dat' i x₀ := rfl
+theorem dat'_conj [LamR] (F : FF M N) (i : ℕ) (x₀ : ℝ) : F.conj.dat' i x₀ = F.dat i x₀ := by
   show PaperLean.dat N i x₀ (- -F.α) F.ψ F.ψ' = PaperLean.dat N i x₀ F.α F.ψ F.ψ'
   rw [neg_neg]
 
 theorem cur_neg {n : ℕ} (α : Bo n → ℂ) (p : Pl n) : cur (-α) p = -cur α p := by simp only [cur, Pi.neg_apply]; ring
 
-theorem enD_conj (x₀ : ℝ) (F : FF M N) (x : Si (side M N)) : enD x₀ F.conj x = enD x₀ F x := by
-  show 1 / 2 * ∑ μ : Fin 3, dif (-F.α) F.ψ' (x, μ) * dif (- -F.α) F.ψ (x, μ) + 1 / 8 * (F.ψ x * F.ψ' x - (x₀ : ℂ) ^ 2) ^ 2 + 1 / 2 * ∑ p ∈ univ.filter (fun p : Pl (side M N) => p.1 = x), cur (-F.α) p ^ 2 = _
+theorem enD_conj [LamR] (x₀ : ℝ) (F : FF M N) (x : Si (side M N)) : enD x₀ F.conj x = enD x₀ F x := by
+  show 1 / 2 * ∑ μ : Fin 3, dif (-F.α) F.ψ' (x, μ) * dif (- -F.α) F.ψ (x, μ) + lamR * (F.ψ x * F.ψ' x - (x₀ : ℂ) ^ 2) ^ 2 + 1 / 2 * ∑ p ∈ univ.filter (fun p : Pl (side M N) => p.1 = x), cur (-F.α) p ^ 2 = _
   simp only [neg_neg, cur_neg, neg_sq]
   unfold enD
   rw [mul_comm (F.ψ x)]
   simp only [mul_comm (dif (-F.α) F.ψ' _)]
 
-theorem mE_conj (x₀ : ℝ) (F : FF M N) (q : Si (side M h)) : mE h x₀ F.conj q = mE h x₀ F q := by
+theorem mE_conj [LamR] (x₀ : ℝ) (F : FF M N) (q : Si (side M h)) : mE h x₀ F.conj q = mE h x₀ F q := by
   unfold mE
   simp only [enD_conj, dat_conj, dat'_conj]
   refine congrArg (HAdd.hAdd _) ?_
@@ -184,7 +191,7 @@ theorem mE_conj (x₀ : ℝ) (F : FF M N) (q : Si (side M h)) : mE h x₀ F.conj
 
 /-! ## part 6: real configurations -/
 
-theorem dat_cj (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (y : Si (side M h)) : (starRingEnd ℂ) (PaperLean.dat N h x₀ α ψ ψ' y) = PaperLean.dat N h x₀ (-cj α) (cj ψ) (cj ψ') y := by
+theorem dat_cj [LamR] (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (y : Si (side M h)) : (starRingEnd ℂ) (PaperLean.dat N h x₀ α ψ ψ' y) = PaperLean.dat N h x₀ (-cj α) (cj ψ) (cj ψ') y := by
   unfold PaperLean.dat
   rw [mea_cj]
   congr 1
@@ -194,7 +201,7 @@ theorem dat_cj (x₀ : ℝ) (α : Bf M N) (ψ ψ' : Sc M N) (y : Si (side M h)) 
 theorem dif_cj {n : ℕ} (α : Bo n → ℂ) (ψ : Si n → ℂ) (b : Bo n) : (starRingEnd ℂ) (dif α ψ b) = dif (-cj α) (cj ψ) b := by
   simp only [dif, map_sub, map_mul, cj_exp, cj_apply, Pi.neg_apply, exn]
 
-theorem enC_real {F : FF M N} (hR : F.Real) (q : Si (side M h)) : (enC h x₀ F (F.dat h x₀) (F.dat' h x₀) q).im = 0 := by
+theorem enC_real [LamR] {F : FF M N} (hR : F.Real) (q : Si (side M h)) : (enC h x₀ F (F.dat h x₀) (F.dat' h x₀) q).im = 0 := by
   have hα : cj F.α = F.α := funext fun b => Complex.conj_eq_iff_im.2 (hR.2 b)
   have hψ : cj F.ψ = F.ψ' := funext fun x => (hR.1 x).symm
   have hψ' : cj F.ψ' = F.ψ := by rw [← hψ, cj_cj]
@@ -282,13 +289,13 @@ theorem mea_gt (hh : h ≤ N) (α : Bf M N) (ψ l : Sc M N) (y : Si (side M h)) 
 
 theorem e3 (a : ℂ) : Complex.exp (-Complex.I * a) * Complex.exp (Complex.I * a) = 1 := by rw [← Complex.exp_add]; simp
 
-theorem eqS_gt (hh : h ≤ N) (α : Bf M N) (ψ ψ' l : Sc M N) (ζ : Sc M h) (x : Si (side M N)) :
+theorem eqS_gt [LamR] (hh : h ≤ N) (α : Bf M N) (ψ ψ' l : Sc M N) (ζ : Sc M h) (x : Si (side M N)) :
     eqS h x₀ (α + AlP.gr l) (gsc l ψ) (gsc (-l) ψ') (gsc (AlP.Mn N h l) ζ) x = Complex.exp (-Complex.I * l x) * eqS h x₀ α ψ ψ' ζ x := by
   unfold eqS
   rw [lapA_gt, th_gt hh, mea_gt hh, gsc_neg]
   simp only [gsc]
   linear_combination ((pin (N - h) * (1 / 25 : ℝ) ^ (N - h) : ℝ) : ℂ) * (mea N h α ψ (prj N h x) - ζ (prj N h x)) * e2 (th N h α x) (l x) (AlP.Mn N h l (prj N h x)) +
-    1 / 2 * ψ' x * ψ x * Complex.exp (-Complex.I * l x) * ψ x * e3 (l x)
+    4 * (lamR : ℂ) * ψ' x * ψ x * Complex.exp (-Complex.I * l x) * ψ x * e3 (l x)
 
 theorem e4 (a b c : ℂ) : Complex.exp (Complex.I * b) * Complex.exp (Complex.I * (a + (c - b))) * Complex.exp (-Complex.I * c) = Complex.exp (Complex.I * a) := by
   rw [← Complex.exp_add, ← Complex.exp_add]; congr 1; ring
@@ -318,10 +325,10 @@ theorem curJ_gt (hh : h ≤ N) (F : FF M N) (l : Sc M N) (ζ ζ' : Sc M h) (e : 
 
 theorem e6 (a : ℂ) (u v : ℂ) : (Complex.exp (-Complex.I * a) * u) * (Complex.exp (Complex.I * a) * v) = u * v := by linear_combination u * v * e3 a
 
-theorem enC_gt (hh : h ≤ N) (F : FF M N) (l : Sc M N) (ζ ζ' : Sc M h) (q : Si (side M h)) :
+theorem enC_gt [LamR] (hh : h ≤ N) (F : FF M N) (l : Sc M N) (ζ ζ' : Sc M h) (q : Si (side M h)) :
     enC h x₀ (gtr F l) (gsc (AlP.Mn N h l) ζ) (gsc (-AlP.Mn N h l) ζ') q = enC h x₀ F ζ ζ' q := by
   have hD : ∀ x, enD x₀ (gtr F l) x = enD x₀ F x := fun x => by
-    show 1 / 2 * ∑ μ : Fin 3, dif (F.α + AlP.gr l) (gsc l F.ψ) (x, μ) * dif (-(F.α + AlP.gr l)) (gsc (-l) F.ψ') (x, μ) + 1 / 8 * (gsc (-l) F.ψ' x * gsc l F.ψ x - (x₀ : ℂ) ^ 2) ^ 2 +
+    show 1 / 2 * ∑ μ : Fin 3, dif (F.α + AlP.gr l) (gsc l F.ψ) (x, μ) * dif (-(F.α + AlP.gr l)) (gsc (-l) F.ψ') (x, μ) + lamR * (gsc (-l) F.ψ' x * gsc l F.ψ x - (x₀ : ℂ) ^ 2) ^ 2 +
       1 / 2 * ∑ p ∈ univ.filter (fun p : Pl (side M N) => p.1 = x), cur (F.α + AlP.gr l) p ^ 2 = _
     unfold enD
     simp only [cur_gt, neg_gr, dif_gt, gsc_neg, Pi.neg_apply, neg_mul_neg, e6]
@@ -335,7 +342,7 @@ theorem enC_gt (hh : h ≤ N) (F : FF M N) (l : Sc M N) (ζ ζ' : Sc M h) (q : S
   simp only [gsc]
   rw [← mul_sub, ← mul_sub, e6]
 
-theorem crit_gt (hh : h < N) {F : FF M N} {ζ ζ' : Sc M h} {a b : Bf M h} (hF : Crit K h x₀ F ζ ζ' a) (l : Sc M N) (hb : K.HH h b = AlP.gr l) :
+theorem crit_gt [LamR] (hh : h < N) {F : FF M N} {ζ ζ' : Sc M h} {a b : Bf M h} (hF : Crit K h x₀ F ζ ζ' a) (l : Sc M N) (hb : K.HH h b = AlP.gr l) :
     Crit K h x₀ (gtr F l) (gsc (AlP.Mn N h l) ζ) (gsc (-AlP.Mn N h l) ζ') (a + b) where
   avg := by
     show Qb N h (F.α + AlP.gr l) = a + b
@@ -420,10 +427,13 @@ theorem pt_norm {Q : Type} {q : Q} {c : ℂ} {B : ℝ} (h : (SysPt Q).NB q (fun 
 
 theorem exp1 (r : ℝ) : ‖Complex.exp (-Complex.I * (r : ℂ))‖ = 1 := by rw [Complex.norm_exp]; simp
 
-theorem gt_bd (hδ : 0 < δ) (hMc : 0 ≤ Mc) (hh : h < N) {c c₀ : ℝ} (hc : 0 ≤ c) (hc1 : 2100000 * c ≤ 1) (hcc : c ≤ c₀) (hcK : (9 * cK δ Mc + 4200000 * cK δ Mc ^ 3) * c ≤ c₀) (hx0 : 0 ≤ x₀)
+theorem gt_bd [LamR] (hδ : 0 < δ) (hMc : 0 ≤ Mc) (hh : h < N) {c c₀ : ℝ} (hc : 0 ≤ c) (hcL : 2100000 * (lamHi * c) ≤ 1) (hcc : c ≤ c₀) (hcK : (9 * cK δ Mc + 4200000 * cK δ Mc ^ 3) * c ≤ c₀) (hx0 : 0 ≤ x₀)
     (hx : x₀ * 5 ^ (N - h) ≤ c) {F F' : FF M N} (hF : Cr K h x₀ F) (hFb : FBd N h (SysPt _) (fun _ => F) c) (hFb' : FBd N h (SysPt _) (fun _ => F') c) (l : Si (side M N) → ℝ)
     (hα : ∀ b, F.α b + AlP.gr (fun x => (l x : ℂ)) b = K.HH h (Qb N h F'.α) b - K.DD h (curJ h F (F.dat h x₀) (F.dat' h x₀)) b) :
     FBd N h (SysPt _) (fun _ => gtr F (fun x => (l x : ℂ))) c₀ := by
+  have hcl0 := mul_nonneg lamHi_pos.le hc
+  have hcl1 := le_mul_of_one_le_left hc one_le_lamHi
+  have hc1 : 2100000 * c ≤ 1 := by linarith
   have h0 := lu_pos (N := N) (h := h)
   have hL := lu_mul (N := N) (h := h)
   have hs : SysH N h 0 (SysPt (Si (side M N))) := sysPt_H le_rfl
@@ -491,7 +501,7 @@ theorem gt_bd (hδ : 0 < δ) (hMc : 0 ≤ Mc) (hh : h < N) {c c₀ : ℝ} (hc : 
 
 /-- **gauge equivalent data have gauge equivalent solutions**: if the data of two critical configurations differ by the gauge function `lam` of the height `h`, the second configuration is the transform of the first by every real function `l` with
     `d l = HH h (5^(-κ) d lam)` and block means `lam`. -/
-theorem sol_gauge (hδ : 0 < δ) (hMc : 0 ≤ Mc) (hh : h ≤ N) {c c₀ : ℝ} (hc : 0 ≤ c) (hc1 : 2100000 * c ≤ 1) (hcc : c ≤ c₀) (hcK : (9 * cK δ Mc + 4200000 * cK δ Mc ^ 3) * c ≤ c₀) (hx0 : 0 ≤ x₀)
+theorem sol_gauge [LamR] (hδ : 0 < δ) (hMc : 0 ≤ Mc) (hh : h ≤ N) {c c₀ : ℝ} (hc : 0 ≤ c) (hcL : 2100000 * (lamHi * c) ≤ 1) (hcc : c ≤ c₀) (hcK : (9 * cK δ Mc + 4200000 * cK δ Mc ^ 3) * c ≤ c₀) (hx0 : 0 ≤ x₀)
     (hx : x₀ * 5 ^ (N - h) ≤ c)
     (hun : ∀ (F F' : FF M N) (ζ ζ' : Sc M h) (a : Bf M h), Crit K h x₀ F ζ ζ' a → Crit K h x₀ F' ζ ζ' a → FBd N h (SysPt _) (fun _ => F) c₀ → FBd N h (SysPt _) (fun _ => F') c₀ → F = F')
     {F F' : FF M N} (lam : Si (side M h) → ℝ) (hF : Cr K h x₀ F) (hF' : Cr K h x₀ F') (hFb : FBd N h (SysPt _) (fun _ => F) c) (hFb' : FBd N h (SysPt _) (fun _ => F') c)
@@ -521,18 +531,18 @@ theorem sol_gauge (hδ : 0 < δ) (hMc : 0 ≤ Mc) (hh : h ≤ N) {c c₀ : ℝ} 
     have hGl := hG.lnd
     rw [hJ, ← ha1] at hGl
     rw [hl, ← hd1, ← hd2, ← ha1] at hG
-    have hGb := gt_bd hδ hMc hlt hc hc1 hcc hcK hx0 hx hF hFb hFb' l fun b => hGl b
+    have hGb := gt_bd hδ hMc hlt hc hcL hcc hcK hx0 hx hF hFb hFb' l fun b => hGl b
     exact hun _ _ _ _ _ hF' hG (FBd.mono' hFb' hcc) hGb
 
 /-- **the energy is invariant**: two critical configurations with gauge equivalent data have the same local energies. -/
-theorem mE_gauge (hδ : 0 < δ) (hMc : 0 ≤ Mc) (hh : h ≤ N) {c c₀ : ℝ} (hc : 0 ≤ c) (hc1 : 2100000 * c ≤ 1) (hcc : c ≤ c₀) (hcK : (9 * cK δ Mc + 4200000 * cK δ Mc ^ 3) * c ≤ c₀) (hx0 : 0 ≤ x₀)
+theorem mE_gauge [LamR] (hδ : 0 < δ) (hMc : 0 ≤ Mc) (hh : h ≤ N) {c c₀ : ℝ} (hc : 0 ≤ c) (hcL : 2100000 * (lamHi * c) ≤ 1) (hcc : c ≤ c₀) (hcK : (9 * cK δ Mc + 4200000 * cK δ Mc ^ 3) * c ≤ c₀) (hx0 : 0 ≤ x₀)
     (hx : x₀ * 5 ^ (N - h) ≤ c)
     (hun : ∀ (F F' : FF M N) (ζ ζ' : Sc M h) (a : Bf M h), Crit K h x₀ F ζ ζ' a → Crit K h x₀ F' ζ ζ' a → FBd N h (SysPt _) (fun _ => F) c₀ → FBd N h (SysPt _) (fun _ => F') c₀ → F = F')
     {F F' : FF M N} (lam : Si (side M h) → ℝ) (hF : Cr K h x₀ F) (hF' : Cr K h x₀ F') (hFb : FBd N h (SysPt _) (fun _ => F) c) (hFb' : FBd N h (SysPt _) (fun _ => F') c)
     (hd : ∀ y, F'.dat h x₀ y = Complex.exp (-Complex.I * lam y) * F.dat h x₀ y ∧ F'.dat' h x₀ y = Complex.exp (Complex.I * lam y) * F.dat' h x₀ y)
     (ha : ∀ b, Qb N h F'.α b = Qb N h F.α b + ((1 / 5 : ℝ) ^ (N - h) * (lam (b.1 + ev _ b.2) - lam b.1) : ℝ)) (q : Si (side M h)) : mE h x₀ F' q = mE h x₀ F q := by
   obtain ⟨l, hl, hH⟩ := ex_lam K hh lam
-  have e := sol_gauge hδ hMc hh hc hc1 hcc hcK hx0 hx hun lam hF hF' hFb hFb' hd ha l hl hH
+  have e := sol_gauge hδ hMc hh hc hcL hcc hcK hx0 hx hun lam hF hF' hFb hFb' hd ha l hl hH
   have hd1 : F'.dat h x₀ = gsc (fun y => (lam y : ℂ)) (F.dat h x₀) := funext fun y => (hd y).1
   have hd2 : F'.dat' h x₀ = gsc (-(fun y => (lam y : ℂ))) (F.dat' h x₀) := funext fun y => by rw [gsc_neg]; exact (hd y).2
   have := enC_gt (x₀ := x₀) hh F (fun x => (l x : ℂ)) (F.dat h x₀) (F.dat' h x₀) q
@@ -633,14 +643,14 @@ theorem lapA_tr {n : ℕ} {w : Si n} {α β : Bo n → ℂ} {φ φ' : Si n → �
 theorem cur_tr {n : ℕ} {w : Si n} {α β : Bo n → ℂ} (hα : ∀ x μ, β (x + w, μ) = α (x, μ)) (x : Si n) (d : HiggsIF.Dir2) : cur β (x + w, d) = cur α (x, d) := by
   simp only [cur, add_right_comm x w, hα]
 
-theorem dat_tr {α β : Bf M N} {ν : Fin 3} (hα : ∀ x μ, β (x + 5 ^ (N - h) • ev _ ν, μ) = α (x, μ)) {ψ ψ' φ φ' : Sc M N} (h1 : ∀ x, φ (x + 5 ^ (N - h) • ev _ ν) = ψ x)
+theorem dat_tr [LamR] {α β : Bf M N} {ν : Fin 3} (hα : ∀ x μ, β (x + 5 ^ (N - h) • ev _ ν, μ) = α (x, μ)) {ψ ψ' φ φ' : Sc M N} (h1 : ∀ x, φ (x + 5 ^ (N - h) • ev _ ν) = ψ x)
     (h2 : ∀ x, φ' (x + 5 ^ (N - h) • ev _ ν) = ψ' x) (x₀ : ℝ) {k : ℕ} (hk : h ≤ k) (hkN : k ≤ N) (y : Si (side M k)) :
     PaperLean.dat N k x₀ β φ φ' (y + 5 ^ (k - h) • ev _ ν) = PaperLean.dat N k x₀ α ψ ψ' y := by
   refine mea_tr hα (fun x => ?_) hk hkN y
   rw [lapA_tr hα h1, h1, h2]
 
 /-- the translation by one coarse step in one direction. -/
-theorem mE_tr1 (hh : h ≤ N) (x₀ : ℝ) (F : FF M N) (ν : Fin 3) (q : Si (side M h)) : mE h x₀ (F.shift (5 ^ (N - h) • ev _ ν)) (q + ev _ ν) = mE h x₀ F q := by
+theorem mE_tr1 [LamR] (hh : h ≤ N) (x₀ : ℝ) (F : FF M N) (ν : Fin 3) (q : Si (side M h)) : mE h x₀ (F.shift (5 ^ (N - h) • ev _ ν)) (q + ev _ ν) = mE h x₀ F q := by
   set G := F.shift (5 ^ (N - h) • ev _ ν) with hG
   have g1 : ∀ x, G.ψ (x + 5 ^ (N - h) • ev _ ν) = F.ψ x := fun x => by show F.ψ (x + _ - _) = _; rw [add_sub_cancel_right]
   have g2 : ∀ x, G.ψ' (x + 5 ^ (N - h) • ev _ ν) = F.ψ' x := fun x => by show F.ψ' (x + _ - _) = _; rw [add_sub_cancel_right]
@@ -716,7 +726,7 @@ theorem vec_eq {n : ℕ} [NeZero n] (v : Si n) : v = (v 0).val • ev n 0 + (v 1
   fin_cases i <;> simp
 
 /-- **the energy is translation invariant**. -/
-theorem mE_tr (hh : h ≤ N) (x₀ : ℝ) (v : Si (side M h)) : ∀ (F : FF M N) (q : Si (side M h)), mE h x₀ (F.shift (upv N h v)) (q + v) = mE h x₀ F q := by
+theorem mE_tr [LamR] (hh : h ≤ N) (x₀ : ℝ) (v : Si (side M h)) : ∀ (F : FF M N) (q : Si (side M h)), mE h x₀ (F.shift (upv N h v)) (q + v) = mE h x₀ F q := by
   have hadd : ∀ v w : Si (side M h), (∀ (F : FF M N) q, mE h x₀ (F.shift (upv N h v)) (q + v) = mE h x₀ F q) → (∀ (F : FF M N) q, mE h x₀ (F.shift (upv N h w)) (q + w) = mE h x₀ F q) →
       ∀ (F : FF M N) q, mE h x₀ (F.shift (upv N h (v + w))) (q + (v + w)) = mE h x₀ F q := fun v w hv hw F q => by
     rw [upv_add hh, shift_add, ← add_assoc, hw, hv]
@@ -822,7 +832,7 @@ end ElP
 
 /-- **Gauge covariance of the critical configurations.** For every kernel family `K` and height `h` there is a linear map `Lam` from the gauge functions of the height `h` to those of the finest lattice (real functions) with `d (Lam lam) = HH h (5^(-κ) d lam)` and block means `lam`,
     such that two critical configurations with bounds `c ≤ cs` whose data differ by the gauge function `lam` (as in `Loc.gauge`) differ by the gauge function `Lam lam`. -/
-def GaugeSol : Prop := ∀ (δ Mc g : ℝ) (k : MinC), 0 < δ → 1 ≤ Mc → 0 < g → g ≤ 1 → MinF1 δ Mc g k → ∃ cs : ℝ, 0 < cs ∧ cs ≤ k.c₂ ∧ ∀ (M N h : ℕ) [NeZero M], h ≤ N → ∀ K : GKer M N δ Mc,
+def GaugeSol [LamR] : Prop := ∀ (δ Mc g : ℝ) (k : MinC), 0 < δ → 1 ≤ Mc → 0 < g → g ≤ 1 → MinF1 δ Mc g k → ∃ cs : ℝ, 0 < cs ∧ cs ≤ k.c₂ ∧ ∀ (M N h : ℕ) [NeZero M], h ≤ N → ∀ K : GKer M N δ Mc,
   ∃ Lam : (Si (side M h) → ℝ) →ₗ[ℝ] (Si (side M N) → ℝ),
     (∀ lam b, K.HH h (fun b => ((1 / 5 : ℝ) ^ (N - h) * (lam (b.1 + ev _ b.2) - lam b.1) : ℝ)) b = ((Lam lam (b.1 + ev _ b.2) - Lam lam b.1 : ℝ) : ℂ)) ∧
     (∀ lam y, ∑ x ∈ univ.filter (fun x : Si (side M N) => prj N h x = y), Lam lam x = 125 ^ (N - h) * lam y) ∧
@@ -834,7 +844,7 @@ def GaugeSol : Prop := ∀ (δ Mc g : ℝ) (k : MinC), 0 < δ → 1 ≤ Mc → 0
         ∀ b, F'.α b = F.α b + (Lam lam (b.1 + ev _ b.2) - Lam lam b.1 : ℝ))
 
 open MiP ElP in
-theorem gaugeSol : GaugeSol := by
+theorem gaugeSol [LamR] : GaugeSol := by
   intro δ Mc g k hδ hMc hg hg1 hF1
   have hck := cK_nonneg (δ := δ) (zero_le_one.trans hMc)
   have hDp : 0 < 1 + 9 * cK δ Mc + 4200000 * cK δ Mc ^ 3 := by positivity
@@ -846,7 +856,7 @@ theorem gaugeSol : GaugeSol := by
   have h3 : c ≤ 1 / 2100000 := hcs.trans ((min_le_right _ _).trans (min_le_left _ _))
   have h4 : c * (1 + 9 * cK δ Mc + 4200000 * cK δ Mc ^ 3) ≤ k.c₀ := (le_div_iff₀ hDp).1 (hcs.trans ((min_le_right _ _).trans (min_le_right _ _)))
   have h5 : (9 * cK δ Mc + 4200000 * cK δ Mc ^ 3) * c ≤ k.c₀ := by nlinarith
-  have e := sol_gauge hδ (zero_le_one.trans hMc) hh hc (by linarith) (h2.trans k.c₂_le) h5 hx0 hx (hF1 M N h hM hh K x₀ hx0 (hx.trans h2)).2 lam hF hF' hFb hFb' hd ha (lamF K hh lam) (lamF_mn K hh lam) (lamF_gr K hh lam)
+  have e := sol_gauge hδ (zero_le_one.trans hMc) hh hc (by have a1 := k.lam_le₂ h2; have a2 := mul_nonneg lamHi_pos.le hc; linarith) (h2.trans k.c₂_le) h5 hx0 hx (hF1 M N h hM hh K x₀ hx0 (hx.trans h2)).2 lam hF hF' hFb hFb' hd ha (lamF K hh lam) (lamF_mn K hh lam) (lamF_gr K hh lam)
   refine ⟨fun x => ?_, fun x => ?_, fun b => ?_⟩
   · rw [e]; rfl
   · rw [e]; exact gsc_neg _ _ x
@@ -854,7 +864,7 @@ theorem gaugeSol : GaugeSol := by
 
 open MiP ElP in
 /-- **the energy is a local function**: the bound (with the constant 1, for small `cD`), holomorphy, invariance under gauge transformations, charge conjugation and translations, reality. -/
-theorem engLoc : EngLoc := by
+theorem engLoc [LamR] : EngLoc := by
   intro δ Mc g k hδ hMc hg hg1 hF1
   have hck := cK_nonneg (δ := δ) (zero_le_one.trans hMc)
   have hDp : 0 < 1 + 9 * cK δ Mc + 4200000 * cK δ Mc ^ 3 := by positivity
@@ -870,13 +880,13 @@ theorem engLoc : EngLoc := by
   subst hpM
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro s hs F hE hF x
-    refine ((enC_NB hs hg.le hg1 hl hcD.le (by linarith) hE hF hx0 hx x).congr fun ω => mE_eq hl (hE ω) _).mono ?_
+    refine ((enC_NB hs hg.le hg1 hl hcD.le (by have a1 := k.lam_le₂ h2; have a2 := mul_nonneg lamHi_pos.le hcD.le; linarith) hE hF hx0 hx x).congr fun ω => mE_eq hl (hE ω) _).mono ?_
     refine mul_le_mul_of_nonneg_right ?_ (lu_pos (N := N) (h := l)).le
     nlinarith
   · intro n U F _ hE h1 h2 q
     exact mE_hol hl (fun z hz => (hE z hz).1) h1 h2 q
   · intro F F' lam hF hF' hFb hFb' hd ha q
-    exact mE_gauge hδ (zero_le_one.trans hMc) hl hcD.le (by linarith) (h2.trans k.c₂_le) h5 hx0 hx (hF1 M N l hM hl K x₀ hx0 (hx.trans h2)).2 lam hF hF' hFb hFb' hd ha q
+    exact mE_gauge hδ (zero_le_one.trans hMc) hl hcD.le (by have a1 := k.lam_le₂ h2; have a2 := mul_nonneg lamHi_pos.le hcD.le; linarith) (h2.trans k.c₂_le) h5 hx0 hx (hF1 M N l hM hl K x₀ hx0 (hx.trans h2)).2 lam hF hF' hFb hFb' hd ha q
   · intro F _ _ q
     exact mE_conj x₀ F q
   · intro F v _ _ q

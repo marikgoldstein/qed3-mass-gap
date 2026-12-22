@@ -19,27 +19,27 @@ theorem obs_meas (δ₀ : ℝ) (N n : ℕ) [NeZero n] (f : Source) : Measurable 
 theorem obs_norm (δ₀ : ℝ) (N n : ℕ) [NeZero n] (f : Source) (ω : HiggsIF.Cfg (ZMod n)) : ‖obs δ₀ N n f ω‖ = 1 := by
   unfold obs; rw [mul_comm, Complex.norm_exp_ofReal_mul_I]
 
-theorem Zbox_eq (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] (f : Source) :
+theorem Zbox_eq [LamR] (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] (f : Source) :
     Zbox δ₀ ℓ δm N n f = HiggsIF.torusExp (ZMod n) (goalCoeffs δ₀ ℓ N δm hδ) (obs δ₀ N n f) := by
   unfold Zbox
   rw [dite_eq_right (NeZero.ne n), ← boxExpect_eq_torusExp δ₀ ℓ δm hδ N n _ (obs_meas δ₀ N n f) ⟨1, fun ω => (obs_norm δ₀ N n f ω).le⟩]
   rfl
 
 /-- the box functional is a normalised integral over a finite measure with positive mass; the integrand is integrable. -/
-theorem Zbox_mean (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] (f : Source) :
+theorem Zbox_mean [LamR] (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] (f : Source) :
     0 < (TorusLibF.muT n (goalCoeffs δ₀ ℓ N δm hδ)).real Set.univ ∧
     Integrable (obs δ₀ N n f) (TorusLibF.muT n (goalCoeffs δ₀ ℓ N δm hδ)) ∧
     Zbox δ₀ ℓ δm N n f = ((TorusLibF.muT n (goalCoeffs δ₀ ℓ N δm hδ)).real Set.univ)⁻¹ • ∫ ω, obs δ₀ N n f ω ∂(TorusLibF.muT n (goalCoeffs δ₀ ℓ N δm hδ)) := by
   have hi := TorusLibF.integrable_of_bdd n (goalCoeffs δ₀ ℓ N δm hδ) _ (obs_meas δ₀ N n f) ⟨1, fun ω => (obs_norm δ₀ N n f ω).le⟩
   exact ⟨TorusLibF.muT_real_pos n _, hi, by rw [Zbox_eq δ₀ ℓ δm hδ, TorusLibF.torusExp_eq n _ _ hi]⟩
 
-theorem Zbox_zero (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) (hn : n ≠ 0) : Zbox δ₀ ℓ δm N n 0 = 1 := by
+theorem Zbox_zero [LamR] (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) (hn : n ≠ 0) : Zbox δ₀ ℓ δm N n 0 = 1 := by
   haveI : NeZero n := ⟨hn⟩
   rw [Zbox_eq δ₀ ℓ δm hδ]
   have h : obs δ₀ N n (0 : Source) = fun _ => 1 := by funext ω; simp [obs]
   rw [h, TorusLib.torusExp_const]
 
-theorem Zbox_norm_le (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) (f : Source) : ‖Zbox δ₀ ℓ δm N n f‖ ≤ 1 := by
+theorem Zbox_norm_le [LamR] (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) (f : Source) : ‖Zbox δ₀ ℓ δm N n f‖ ≤ 1 := by
   by_cases hn : n = 0
   · subst hn; simp [Zbox]
   · haveI : NeZero n := ⟨hn⟩
@@ -47,7 +47,7 @@ theorem Zbox_norm_le (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) (f : So
     exact TorusLib.torusExp_norm_le _ n _ 1 (obs_meas δ₀ N n f) fun ω => (obs_norm δ₀ N n f ω).le
 
 /-- the partition function (the denominator) is not 0. -/
-theorem partition_ne_zero (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] :
+theorem partition_ne_zero [LamR] (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [NeZero n] :
     boxIntegral n (ef ℓ N) (lamf ℓ N) (rhof2 δ₀ ℓ N) δm (fun _ _ _ => 1) ≠ 0 := by
   intro h
   have h1 := Zbox_zero δ₀ ℓ δm hδ N n (NeZero.ne n)
@@ -58,13 +58,13 @@ theorem partition_ne_zero (δ₀ ℓ δm : ℝ) (hδ : 0 < δ₀) (N n : ℕ) [N
 theorem isTest_zero : IsTest (0 : Source) := ⟨contDiff_const, HasCompactSupport.zero, fun x i j => by simp⟩
 
 /-- every level limit and every continuum limit has the value 1 at the source 0, so none of them is the junk functional 0. -/
-theorem level_zero {δ₀ ℓ : ℝ} (hδ : 0 < δ₀) {δm : ℕ → ℕ → ℝ} {j N : ℕ} (hj : 0 < j) {ZN : Source → ℂ} (h : IsLevelLimit δ₀ ℓ δm j N ZN) : ZN 0 = 1 := by
+theorem level_zero [LamR] {δ₀ ℓ : ℝ} (hδ : 0 < δ₀) {δm : ℕ → ℕ → ℝ} {j N : ℕ} (hj : 0 < j) {ZN : Source → ℂ} (h : IsLevelLimit δ₀ ℓ δm j N ZN) : ZN 0 = 1 := by
   obtain ⟨nk, -, hadm, hl⟩ := h
   refine tendsto_nhds_unique (hl 0 isTest_zero) ?_
   refine (tendsto_const_nhds (x := (1 : ℂ))).congr fun k => ?_
   exact (Zbox_zero δ₀ ℓ _ hδ N _ (admissible_ne_zero j N _ hj (hadm k))).symm
 
-theorem continuum_zero {δ₀ ℓ : ℝ} (hδ : 0 < δ₀) {δm : ℕ → ℕ → ℝ} {j N₀ : ℕ} (hj : 0 < j) {Zlev : ℕ → Source → ℂ}
+theorem continuum_zero [LamR] {δ₀ ℓ : ℝ} (hδ : 0 < δ₀) {δm : ℕ → ℕ → ℝ} {j N₀ : ℕ} (hj : 0 < j) {Zlev : ℕ → Source → ℂ}
     (h : ∀ N, N₀ ≤ N → IsLevelLimit δ₀ ℓ δm j N (Zlev N)) {Z : Source → ℂ} (hZ : IsContinuumLimit Zlev Z) : Z 0 = 1 := by
   obtain ⟨Nk, hm, hl, -, -⟩ := hZ
   refine tendsto_nhds_unique (hl 0 isTest_zero) ?_
@@ -135,11 +135,11 @@ theorem const_ok (μ : ℝ) (Z : Source → ℂ) (h : ∀ f, IsTest f → Z f = 
 
 /-! ## 3. everything except the gap holds for EVERY counterterm -/
 
-def Zl (δ₀ ℓ : ℝ) (j : ℕ) (δm : ℕ → ℕ → ℝ) : ℕ → Source → ℂ :=
+def Zl [LamR] (δ₀ ℓ : ℝ) (j : ℕ) (δm : ℕ → ℕ → ℝ) : ℕ → Source → ℂ :=
   fun N f => NewLeanTop.fsE δ₀ ℓ j N δm (HiggsIF.expPhi (HiggsIF.eps δ₀ N) (fun _ => 0) (toPairD f))
 
 /-- the library's existence proof (`hasLimitFunctional_of_paper`), for an arbitrary function `δm`; no bound on `δm`, no gap is used. -/
-theorem limitFunctional (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j : ℕ) (hj : 0 < j) (hje : Even j) (δm : ℕ → ℕ → ℝ) :
+theorem limitFunctional [LamR] (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j : ℕ) (hj : 0 < j) (hje : Even j) (δm : ℕ → ℕ → ℝ) :
     HiggsIF.HasLimitFunctional δ₀ 0 (fun _ => 0) (fun N => NewLeanTop.fsE δ₀ ℓ j N δm) := by
   classical
   have H := interface_proved
@@ -196,7 +196,7 @@ theorem limitFunctional (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j : ℕ) (hj : 0 < 
     linarith
 
 /-- for every `δ₀ > 0`, every `ℓ`, every even `j > 0` and EVERY function `δm`: level limits exist at all `N`, a continuum limit exists, and every continuum limit is reflection positive. -/
-theorem free_part (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j : ℕ) (hj : 0 < j) (hje : Even j) (δm : ℕ → ℕ → ℝ) :
+theorem free_part [LamR] (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j : ℕ) (hj : 0 < j) (hje : Even j) (δm : ℕ → ℕ → ℝ) :
     (∀ N, IsLevelLimit δ₀ ℓ δm j N (Zl δ₀ ℓ j δm N)) ∧ (∃ Z, IsContinuumLimit (Zl δ₀ ℓ j δm) Z) ∧
       ∀ Z, IsContinuumLimit (Zl δ₀ ℓ j δm) Z → ReflectionPositive Z := by
   have st := fun N => NewLeanTop.fsE_isState δ₀ ℓ hδ j N hj δm
@@ -208,7 +208,7 @@ theorem free_part (δ₀ ℓ : ℝ) (hδ : 0 < δ₀) (j : ℕ) (hj : 0 < j) (hj
 
 /-! ## 4. the counterterm is not tied to anything: a counterterm of the size `C 5⁻ᴺ` for which the smeared field strength tends to 0 proves the statement -/
 
-theorem goal_of_vanishing (δbar : ℝ) (h0 : 0 < δbar) (h1 : δbar ≤ (10 : ℝ) ^ (-399 : ℤ))
+theorem goal_of_vanishing [LamR] (δbar : ℝ) (h0 : 0 < δbar) (h1 : δbar ≤ (10 : ℝ) ^ (-399 : ℤ))
     (H : ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar → ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ → ∃ (C : ℝ) (δm : ℕ → ℕ → ℝ), (∀ N n, |δm N n| ≤ C / 5 ^ N) ∧
       ∀ f, IsTest f → ∀ η : ℝ, 0 < η → ∃ N₁ : ℕ, ∀ N, N₁ ≤ N → ∃ n₁ : ℕ, ∀ n, n₁ ≤ n → Admissible 2 N n → ‖Zbox δ₀ ℓ (δm N n) N n f - 1‖ ≤ η) :
     GoalStatement := by
@@ -253,10 +253,10 @@ theorem ef_lv (ℓ : ℝ) (N' k : ℕ) : ef (lv ℓ k) N' = ef ℓ (N' + k) := b
     rw [PaperLean.ef_sq, PaperLean.ef_sq, exp_lv, div_div, pow_add, mul_comm ((5 : ℝ) ^ k)]
   exact (pow_left_inj₀ h1.le h2.le two_ne_zero).1 h
 
-theorem lamf_lv (ℓ : ℝ) (N' k : ℕ) : lamf (lv ℓ k) N' = lamf ℓ (N' + k) := by rw [PaperLean.lamf_eq, PaperLean.lamf_eq, ef_lv]
+theorem lamf_lv [LamR] (ℓ : ℝ) (N' k : ℕ) : lamf (lv ℓ k) N' = lamf ℓ (N' + k) := by rw [PaperLean.lamf_eq, PaperLean.lamf_eq, ef_lv]
 
 /-- the mistuned counterterm. -/
-def bad (δ₀ ℓ : ℝ) (N' k : ℕ) (dm' : ℝ) : ℝ := dm' + 4 * lamf ℓ (N' + k) * (rhof2 δ₀ ℓ (N' + k) - rhof2 δ₀ (lv ℓ k) N')
+def bad [LamR] (δ₀ ℓ : ℝ) (N' k : ℕ) (dm' : ℝ) : ℝ := dm' + 4 * lamf ℓ (N' + k) * (rhof2 δ₀ ℓ (N' + k) - rhof2 δ₀ (lv ℓ k) N')
 
 theorem siteWeight_tune (lam a b dm' r : ℝ) :
     siteWeight lam a (dm' + 4 * lam * (a - b)) r = Real.exp (lam * (b ^ 2 - a ^ 2)) * siteWeight lam b dm' r := by
@@ -286,7 +286,7 @@ theorem boxIntegral_tune (n : ℕ) [NeZero n] (e lam a b dm' : ℝ) (F : (Site n
   · rw [Set.indicator_of_notMem hm, Set.indicator_of_notMem hm, mul_zero]
 
 /-- **the two lattice models are the same measure**: level `N' + k`, `ℓ`, mistuned counterterm, and level `N'`, `ℓ + k (log 5)/2`, counterterm `dm'`. -/
-theorem boxExpect_tune (δ₀ ℓ dm' : ℝ) (N' k n : ℕ) [NeZero n] (F : (Site n → ℝ) → (Bond n → ℝ) → (Plaq n → ℤ) → ℂ) :
+theorem boxExpect_tune [LamR] (δ₀ ℓ dm' : ℝ) (N' k n : ℕ) [NeZero n] (F : (Site n → ℝ) → (Bond n → ℝ) → (Plaq n → ℤ) → ℂ) :
     boxExpect n (ef ℓ (N' + k)) (lamf ℓ (N' + k)) (rhof2 δ₀ ℓ (N' + k)) (bad δ₀ ℓ N' k dm') F =
       boxExpect n (ef (lv ℓ k) N') (lamf (lv ℓ k) N') (rhof2 δ₀ (lv ℓ k) N') dm' F := by
   unfold boxExpect bad
@@ -294,21 +294,19 @@ theorem boxExpect_tune (δ₀ ℓ dm' : ℝ) (N' k n : ℕ) [NeZero n] (F : (Sit
   exact mul_div_mul_left _ _ (by exact_mod_cast (pow_pos (Real.exp_pos _) _).ne')
 
 /-- the mistuned counterterm has the size that `GoalStatement` allows, when `k ≤ N'`. -/
-theorem bad_le (δ₀ ℓ C₁ dm' : ℝ) (N' k : ℕ) (hk : k ≤ N') (h : |dm'| ≤ C₁ * Real.exp (-2 * lv ℓ k) / 5 ^ N') :
-    |bad δ₀ ℓ N' k dm'| ≤ (C₁ * Real.exp (-2 * ℓ) + δ₀ ^ 2) / 5 ^ (N' + k) := by
-  have e1 : 4 * lamf ℓ (N' + k) * rhof2 δ₀ ℓ (N' + k) = δ₀ ^ 2 / 2 * (1 / 5 ^ (N' + k)) * (1 / 5 ^ (N' + k)) := by
+theorem bad_le [LamR] (δ₀ ℓ C₁ dm' : ℝ) (N' k : ℕ) (hk : k ≤ N') (h : |dm'| ≤ C₁ * Real.exp (-2 * lv ℓ k) / 5 ^ N') :
+    |bad δ₀ ℓ N' k dm'| ≤ (C₁ * Real.exp (-2 * ℓ) + 8 * lamR * δ₀ ^ 2) / 5 ^ (N' + k) := by
+  have e1 : 4 * lamf ℓ (N' + k) * rhof2 δ₀ ℓ (N' + k) = 4 * lamR * δ₀ ^ 2 * (1 / 5 ^ (N' + k)) * (1 / 5 ^ (N' + k)) := by
     unfold lamf rhof2
     rw [show -2 * ℓ = -(2 * ℓ) by ring, Real.exp_neg]
     have := (Real.exp_pos (2 * ℓ)).ne'
     field_simp
-    ring
-  have e2 : 4 * lamf ℓ (N' + k) * rhof2 δ₀ (lv ℓ k) N' = δ₀ ^ 2 / 2 * (1 / 5 ^ N') * (1 / 5 ^ N') := by
+  have e2 : 4 * lamf ℓ (N' + k) * rhof2 δ₀ (lv ℓ k) N' = 4 * lamR * δ₀ ^ 2 * (1 / 5 ^ N') * (1 / 5 ^ N') := by
     rw [← lamf_lv]
     unfold lamf rhof2
     rw [show -2 * lv ℓ k = -(2 * lv ℓ k) by ring, Real.exp_neg]
     have := (Real.exp_pos (2 * lv ℓ k)).ne'
     field_simp
-    ring
   have p1 : (0 : ℝ) < 1 / 5 ^ (N' + k) := by positivity
   have p2 : (1 : ℝ) / 5 ^ (N' + k) ≤ 1 := by
     rw [div_le_one (by positivity)]; exact one_le_pow₀ (by norm_num)
@@ -320,21 +318,21 @@ theorem bad_le (δ₀ ℓ C₁ dm' : ℝ) (N' k : ℕ) (hk : k ≤ N') (h : |dm'
   rw [e3] at h
   unfold bad
   rw [mul_sub, e1, e2]
-  have h0 : 0 ≤ δ₀ ^ 2 / 2 := by positivity
-  have q1 : 0 ≤ δ₀ ^ 2 / 2 * (1 / 5 ^ (N' + k)) * (1 / 5 ^ (N' + k)) := by positivity
-  have q2 : δ₀ ^ 2 / 2 * (1 / 5 ^ (N' + k)) * (1 / 5 ^ (N' + k)) ≤ δ₀ ^ 2 / 2 * (1 / 5 ^ (N' + k)) :=
+  have h0 : 0 ≤ 4 * lamR * δ₀ ^ 2 := by positivity
+  have q1 : 0 ≤ 4 * lamR * δ₀ ^ 2 * (1 / 5 ^ (N' + k)) * (1 / 5 ^ (N' + k)) := by positivity
+  have q2 : 4 * lamR * δ₀ ^ 2 * (1 / 5 ^ (N' + k)) * (1 / 5 ^ (N' + k)) ≤ 4 * lamR * δ₀ ^ 2 * (1 / 5 ^ (N' + k)) :=
     mul_le_of_le_one_right (by positivity) p2
-  have q3 : 0 ≤ δ₀ ^ 2 / 2 * (1 / 5 ^ N') * (1 / 5 ^ N') := by positivity
-  have q4 : δ₀ ^ 2 / 2 * (1 / 5 ^ N') * (1 / 5 ^ N') ≤ δ₀ ^ 2 / 2 * (1 / 5 ^ (N' + k)) := by
+  have q3 : 0 ≤ 4 * lamR * δ₀ ^ 2 * (1 / 5 ^ N') * (1 / 5 ^ N') := by positivity
+  have q4 : 4 * lamR * δ₀ ^ 2 * (1 / 5 ^ N') * (1 / 5 ^ N') ≤ 4 * lamR * δ₀ ^ 2 * (1 / 5 ^ (N' + k)) := by
     rw [mul_assoc]; exact mul_le_mul_of_nonneg_left p3 h0
   have h5 := abs_le.1 h
-  rw [show (C₁ * Real.exp (-2 * ℓ) + δ₀ ^ 2) / 5 ^ (N' + k) = C₁ * Real.exp (-2 * ℓ) * (1 / 5 ^ (N' + k)) + 2 * (δ₀ ^ 2 / 2 * (1 / 5 ^ (N' + k))) by ring]
+  rw [show (C₁ * Real.exp (-2 * ℓ) + 8 * lamR * δ₀ ^ 2) / 5 ^ (N' + k) = C₁ * Real.exp (-2 * ℓ) * (1 / 5 ^ (N' + k)) + 2 * (4 * lamR * δ₀ ^ 2 * (1 / 5 ^ (N' + k))) by ring]
   exact abs_le.2 ⟨by linarith [h5.1], by linarith [h5.2]⟩
 
 /-! ### the gap of the lattice model at one level -/
 
 /-- the inner clause of `ShipMain.UniformLatticeGap` at one level `N`, for the counterterm `dm` (a function of the side) and the rate `m` per cube of `5^N` sites. -/
-def GapAt (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j N : ℕ) (dm : ℕ → ℝ) (m : ℝ) : Prop :=
+def GapAt [LamR] (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j N : ℕ) (dm : ℕ → ℝ) (m : ℝ) : Prop :=
   ∀ F : HiggsIF.Cfg ℤ → ℂ, HiggsIF.IsBBL F → PR31CC.CurvComb F → NewLeanP5.IsPosTime F →
     ∃ K : ℝ, 1 ≤ K ∧ ∀ q : ℕ, 0 < q → ∃ M₁ : ℕ, ∀ (M : ℕ) [NeZero M], j ∣ M → M₁ ≤ M →
       ‖NewLeanGen.torusCov (NewLeanP5.cf δ₀ ℓ hδ N (dm (M * 5 ^ N))) (M * 5 ^ N) (NewLeanGen.Theta0 F)
@@ -344,14 +342,14 @@ theorem curv_indep {F : HiggsIF.Cfg ℤ → ℂ} (hF : PR31CC.CurvComb F) {ω ω
   obtain ⟨k, z, P, c, rfl⟩ := hF
   simp [PR31CC.curvChar, h]
 
-theorem torusExp_tune (δ₀ ℓ dm' : ℝ) (hδ : 0 < δ₀) (N' k n : ℕ) [NeZero n] (G : HiggsIF.Cfg (ZMod n) → ℂ) (hG : Measurable G)
+theorem torusExp_tune [LamR] (δ₀ ℓ dm' : ℝ) (hδ : 0 < δ₀) (N' k n : ℕ) [NeZero n] (G : HiggsIF.Cfg (ZMod n) → ℂ) (hG : Measurable G)
     (hb : ∃ C : ℝ, ∀ ω, ‖G ω‖ ≤ C) (hi : ∀ a y y', G (a, y) = G (a, y')) :
     HiggsIF.torusExp (ZMod n) (goalCoeffs δ₀ ℓ (N' + k) (bad δ₀ ℓ N' k dm') hδ) G = HiggsIF.torusExp (ZMod n) (goalCoeffs δ₀ (lv ℓ k) N' dm' hδ) G := by
   rw [← boxExpect_eq_torusExp δ₀ ℓ _ hδ (N' + k) n G hG hb, ← boxExpect_eq_torusExp δ₀ (lv ℓ k) _ hδ N' n G hG hb, boxExpect_tune]
   congr 1; funext ρ B m
   rw [ef_lv]; exact hi _ _ _
 
-theorem torusCov_tune (δ₀ ℓ dm' : ℝ) (hδ : 0 < δ₀) (N' k n : ℕ) [NeZero n] (F : HiggsIF.Cfg ℤ → ℂ) (hF : HiggsIF.IsBBL F) (hC : PR31CC.CurvComb F) (s : ℤ) :
+theorem torusCov_tune [LamR] (δ₀ ℓ dm' : ℝ) (hδ : 0 < δ₀) (N' k n : ℕ) [NeZero n] (F : HiggsIF.Cfg ℤ → ℂ) (hF : HiggsIF.IsBBL F) (hC : PR31CC.CurvComb F) (s : ℤ) :
     NewLeanGen.torusCov (NewLeanP5.cf δ₀ ℓ hδ (N' + k) (bad δ₀ ℓ N' k dm')) n (NewLeanGen.Theta0 F) (NewLeanGen.tauF s F) =
       NewLeanGen.torusCov (NewLeanP5.cf δ₀ (lv ℓ k) hδ N' dm') n (NewLeanGen.Theta0 F) (NewLeanGen.tauF s F) := by
   obtain ⟨C, hCb⟩ := hF.bounded
@@ -370,7 +368,7 @@ theorem torusCov_tune (δ₀ ℓ dm' : ℝ) (hδ : 0 < δ₀) (N' k n : ℕ) [Ne
     torusExp_tune δ₀ ℓ dm' hδ N' k n (fun ω => NewLeanGen.Theta0 F (HiggsIF.per n ω)) m1 ⟨C, fun ω => b1 _⟩ i1, torusExp_tune δ₀ ℓ dm' hδ N' k n (fun ω => NewLeanGen.tauF s F (HiggsIF.per n ω)) m2 ⟨C, fun ω => b2 _⟩ i2]
 
 /-- the gap at the level `N'`, `ℓ + k (log 5)/2`, with rate `m`, is a gap of the mistuned model at the level `N' + k`, `ℓ`, with the rate `m 5^k`. -/
-theorem gapAt_tune (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j N' k : ℕ) (dm' : ℕ → ℝ) (m μ : ℝ) (hm : 0 < m) (hμ : μ ≤ m * 5 ^ k) (hj : 0 < j)
+theorem gapAt_tune [LamR] (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j N' k : ℕ) (dm' : ℕ → ℝ) (m μ : ℝ) (hm : 0 < m) (hμ : μ ≤ m * 5 ^ k) (hj : 0 < j)
     (h : GapAt δ₀ hδ (lv ℓ k) j N' dm' m) : GapAt δ₀ hδ ℓ j (N' + k) (fun n => bad δ₀ ℓ N' k (dm' n)) μ := by
   intro F hF hC hP
   obtain ⟨K, hK, H⟩ := h F hF hC hP
@@ -396,11 +394,11 @@ theorem gapAt_tune (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j N' k : ℕ) (d
   nlinarith
 
 /-- what the proof of the main theorem gives before it is weakened to `GoalStatement`: a rate that does not depend on `ℓ` and on `N`, for all `N ≥ 1`, with a counterterm of the size `C₁ e₀²` (assembly file, `massGap`: `N₀ = 1`, `C = 2 Cw e^(-2ℓ)`). -/
-def Uniform (δbar : ℝ) : Prop := ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → ∃ (j : ℕ) (m C₁ ℓmin : ℝ), 0 < j ∧ Even j ∧ 0 < m ∧
+def Uniform [LamR] (δbar : ℝ) : Prop := ∀ (δ₀ : ℝ) (hδ : 0 < δ₀), δ₀ ≤ δbar → ∃ (j : ℕ) (m C₁ ℓmin : ℝ), 0 < j ∧ Even j ∧ 0 < m ∧
   ∀ ℓ : ℝ, ℓmin ≤ ℓ → ∀ N : ℕ, 1 ≤ N → ∃ dm : ℕ → ℝ, (∀ n, |dm n| ≤ C₁ * Real.exp (-2 * ℓ) / 5 ^ N) ∧ GapAt δ₀ hδ ℓ j N dm m
 
 /-- one pair `δ₀, ℓ`: there is a counterterm of the allowed size for which the lattice model has every rate `μ` from some level on. -/
-theorem point (δ₀ : ℝ) (hδ : 0 < δ₀) (j : ℕ) (hj : 0 < j) (m C₁ ℓmin : ℝ) (hm : 0 < m)
+theorem point [LamR] (δ₀ : ℝ) (hδ : 0 < δ₀) (j : ℕ) (hj : 0 < j) (m C₁ ℓmin : ℝ) (hm : 0 < m)
     (H : ∀ ℓ : ℝ, ℓmin ≤ ℓ → ∀ N : ℕ, 1 ≤ N → ∃ dm : ℕ → ℝ, (∀ n, |dm n| ≤ C₁ * Real.exp (-2 * ℓ) / 5 ^ N) ∧ GapAt δ₀ hδ ℓ j N dm m)
     (ℓ : ℝ) (hℓ : ℓmin ≤ ℓ) :
     ∃ (C : ℝ) (δm : ℕ → ℕ → ℝ), (∀ N n, |δm N n| ≤ C / 5 ^ N) ∧ ∀ μ : ℝ, ∃ N₁ : ℕ, ∀ N, N₁ ≤ N → GapAt δ₀ hδ ℓ j N (δm N) μ := by
@@ -412,7 +410,7 @@ theorem point (δ₀ : ℝ) (hδ : 0 < δ₀) (j : ℕ) (hj : 0 < j) (m C₁ ℓ
     by_contra h
     have : C₁ * Real.exp (-2 * ℓ) / 5 ^ 1 < 0 := div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (not_le.1 h) (Real.exp_pos _)) (by norm_num)
     linarith
-  have h' : ∀ N : ℕ, ∃ dm : ℕ → ℝ, (∀ n, |dm n| ≤ (C₁ * Real.exp (-2 * ℓ) + δ₀ ^ 2) / 5 ^ N) ∧ ∀ μ : ℝ, 1 ≤ N → μ ≤ m * 5 ^ (N / 2) → GapAt δ₀ hδ ℓ j N dm μ := by
+  have h' : ∀ N : ℕ, ∃ dm : ℕ → ℝ, (∀ n, |dm n| ≤ (C₁ * Real.exp (-2 * ℓ) + 8 * lamR * δ₀ ^ 2) / 5 ^ N) ∧ ∀ μ : ℝ, 1 ≤ N → μ ≤ m * 5 ^ (N / 2) → GapAt δ₀ hδ ℓ j N dm μ := by
     intro N
     by_cases hN : 1 ≤ N
     · obtain ⟨N', hN'⟩ : ∃ N', N = N' + N / 2 := ⟨N - N / 2, by omega⟩
@@ -430,7 +428,7 @@ theorem point (δ₀ : ℝ) (hδ : 0 < δ₀) (j : ℕ) (hj : 0 < j) (m C₁ ℓ
   exact ⟨max N₁ 1, fun N h => h2 N μ ((le_max_right _ _).trans h) (hN N ((le_max_left _ _).trans h))⟩
 
 /-- **the statement with an INFINITE mass**: from the uniform estimates, a counterterm of the allowed size for which every continuum limit has the gap `μ` for EVERY `μ`. In particular `GoalStatement` holds with this counterterm. -/
-theorem infinite_mass (δbar : ℝ) (h0 : 0 < δbar) (h1 : δbar ≤ (10 : ℝ) ^ (-399 : ℤ)) (H : Uniform δbar) :
+theorem infinite_mass [LamR] (δbar : ℝ) (h0 : 0 < δbar) (h1 : δbar ≤ (10 : ℝ) ^ (-399 : ℤ)) (H : Uniform δbar) :
     ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar → ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ → ∃ (j : ℕ) (C : ℝ) (δm : ℕ → ℕ → ℝ),
       0 < j ∧ Even j ∧ (∀ N n, |δm N n| ≤ C / 5 ^ N) ∧ ∃ Zlev : ℕ → Source → ℂ, (∀ N, IsLevelLimit δ₀ ℓ δm j N (Zlev N)) ∧
         (∃ Z, IsContinuumLimit Zlev Z) ∧ ∀ Z, IsContinuumLimit Zlev Z → ReflectionPositive Z ∧ ∀ μ : ℝ, 0 < μ → Gap μ Z := by
@@ -527,7 +525,7 @@ theorem factor_elt {Z : Source → ℂ} (hT : TimeContinuous Z) (hg : ∀ μ : �
 /-! ## 6. the same without any extra hypothesis: the proof of the main theorem gives the uniform estimate -/
 
 /-- the inner clause of `PaperLean.UnitScale` at one level. -/
-def US (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j N : ℕ) (dm : ℕ → ℝ) (M₀ : ℕ) (μ Λ Kd ν κ' Cq κ₀ η τ : ℝ) : Prop :=
+def US [LamR] (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j N : ℕ) (dm : ℕ → ℝ) (M₀ : ℕ) (μ Λ Kd ν κ' Cq κ₀ η τ : ℝ) : Prop :=
     ∀ F : HiggsIF.Cfg ℤ → ℂ, HiggsIF.IsBBL F → PR31CC.CurvComb F → NewLeanP5.IsPosTime F →
       ∃ (cm : Fin 2 → ℝ) (v s : ℕ), ∀ q : ℕ, s < q * j → ∃ M₁ : ℕ, ∀ (M : ℕ) [NeZero M], j ∣ M → M₁ ≤ M → M₀ ≤ M →
         ∃ (K : PaperLean.Comps M) (E : PaperLean.Expo K), E.Conv ∧ E.Bounds μ Λ Kd ν κ' Cq κ₀ η τ cm ∧
@@ -542,7 +540,7 @@ def US (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j N : ℕ) (dm : ℕ → ℝ
 
 open PaperLean ShipGas NewLeanP5 Finset Matrix in
 /-- `gasExpansion_of_unitScale` and `uniform_lattice_gap_of_gas_expansion` (same proofs), at one level and with the constants kept. -/
-theorem gapAt_of_unit {μ Λ Kd ν κ' Cq κ₀ η : ℝ} (hμ : 0 < μ) (hμΛ : μ ≤ Λ) (hΛ : 1 ≤ Λ) (hν : 0 < ν) (hκ' : 0 < κ')
+theorem gapAt_of_unit [LamR] {μ Λ Kd ν κ' Cq κ₀ η : ℝ} (hμ : 0 < μ) (hμΛ : μ ≤ Λ) (hΛ : 1 ≤ Λ) (hν : 0 < ν) (hκ' : 0 < κ')
     (hCq : 1 ≤ Cq) (hκ₀ : 0 < κ₀) (hκ₀' : κ₀ ≤ κ' / 16) (hη : 0 < η) (hη' : η ≤ 1 / 2) :
     ∃ τ m : ℝ, 0 < τ ∧ 0 < m ∧ ∀ (δ₀ : ℝ) (hδ : 0 < δ₀) (ℓ : ℝ) (j N : ℕ) (dm : ℕ → ℝ) (M₀ : ℕ), US δ₀ hδ ℓ j N dm M₀ μ Λ Kd ν κ' Cq κ₀ η τ → GapAt δ₀ hδ ℓ j N dm m := by
   have hΛ0 : 0 < Λ := lt_of_lt_of_le one_pos hΛ
@@ -620,7 +618,7 @@ open scoped BigOperators Classical
 
 set_option maxHeartbeats 3200000 in
 /-- copy of the proof of `PaperLean.massGap`; only the form of the conclusion is changed: the uniform estimate is kept instead of being weakened to `GoalStatement`. -/
-theorem uniformGap (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) (h2 : ObsLaw) (h3 : ExpEx) (h4 : LocHyp) (h5 : IntSum) (h6 : ConvT) (h7 : FormH)
+theorem uniformGap [LamR] (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) (h2 : ObsLaw) (h3 : ExpEx) (h4 : LocHyp) (h5 : IntSum) (h6 : ConvT) (h7 : FormH)
     (h8 : ThmC0) (h9 : PriceC) : ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ Uniform δbar := by
   obtain ⟨M₁', δ, Mc, hM₁', hδ, hMc, hK⟩ := hG
   obtain ⟨g₀, hg₀, hmin⟩ := minAllHol hS δ Mc hδ hMc
@@ -658,8 +656,8 @@ theorem uniformGap (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) 
   obtain ⟨κ', Cq, hκ', hCq, hS6⟩ := section6E (C₀ := 4 * Ct) (c₀ := A.γ / 4000) (κ := 1) (by linarith) (by positivity) one_pos
   have hCq0 : 0 < Cq := by linarith
   have hk1 : 0 < k.M₁ := k.M₁_pos
-  obtain ⟨τ, m, hτ, hm, hGap⟩ := gapAt_of_unit (μ := δ₀ ^ 2 / 150) (Λ := Ct) (Kd := Ct) (ν := 1 / Ct) (κ' := κ') (Cq := Cq) (κ₀ := κ' / 16) (η := 1 / Ct)
-    (by positivity) (by nlinarith) (by linarith) (by positivity) hκ' hCq (by positivity) le_rfl (by positivity) (one_div_le_one_div_of_le (by norm_num) hCt2)
+  obtain ⟨τ, m, hτ, hm, hGap⟩ := gapAt_of_unit (μ := lamLo * δ₀ ^ 2 / 150) (Λ := Ct) (Kd := Ct) (ν := 1 / Ct) (κ' := κ') (Cq := Cq) (κ₀ := κ' / 16) (η := 1 / Ct)
+    (by positivity) (by nlinarith [mul_le_of_le_one_left (sq_nonneg δ₀) lamLo_le_one]) (by linarith) (by positivity) hκ' hCq (by positivity) le_rfl (by positivity) (one_div_le_one_div_of_le (by norm_num) hCt2)
   let u1 : PP := ⟨(1, 1), one_pos, one_pos⟩
   obtain ⟨l₂, H⟩ := H (((((( u1, u1), u1), u1), u1), ⟨(κ', Cq⁻¹), hκ', inv_pos.2 hCq0⟩), ⟨(κ' / 16, τ), by positivity, hτ⟩)
   have hε : 0 < min τ 1 / Cq := div_pos (lt_min hτ one_pos) hCq0
@@ -726,7 +724,7 @@ theorem uniformGap (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) 
     rw [a1, if_pos ⟨by omega, NeZero.pos M, hj, hM0⟩, hμ, he₀]
   obtain ⟨e0, e1, e01⟩ := x6 δ₀ ℓ (δm (n + 1) (M * 5 ^ (n + 1))) hδ₀
   have hI : ∀ G : (Pl (5 * side M n) → ℝ) → ℂ, int0 (n := 5 * side M n) (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).γ (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).lam
-      (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).ρ0 (δm (n + 1) (M * 5 ^ (n + 1))) G = int0 (n := 5 * side M n) P.p.e₀ (P.p.e₀ ^ 2 / 8) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) G := by
+      (NewLeanP5.cf δ₀ ℓ hδ₀ (n + 1) (δm (n + 1) (M * 5 ^ (n + 1)))).ρ0 (δm (n + 1) (M * 5 ^ (n + 1))) G = int0 (n := 5 * side M n) P.p.e₀ (lamR * P.p.e₀ ^ 2) (P.p.x₀ / P.p.e₀) (2 * P.μ₀ * P.p.e₀ ^ 2) G := by
     intro G
     show int0 (n := 5 * side M n) (Higgs3dCurv.ef ℓ (n + 1)) (Higgs3dCurv.lamf ℓ (n + 1)) (Real.sqrt (Higgs3dCurv.rhof2 δ₀ ℓ (n + 1))) (δm (n + 1) (M * 5 ^ (n + 1))) G = _
     rw [hdm, lamf_eq, rho_eq δ₀ ℓ hδ₀ (n + 1) P.p.x₀ hx0', he₀]
@@ -753,7 +751,7 @@ theorem uniformGap (hS : LitScalar) (hG : LitGauge) (hF : FlowHF) (h1 : GoodEx) 
 end copy
 
 /-- **from the two printed inputs alone**: the statement `GoalStatement` with, in place of "a gap `m / δ₀`", "the gap `μ` for EVERY `μ > 0`" (infinite mass). -/
-theorem main_infinite_mass (hS : PaperLean.LitScalar) (hG : PaperLean.LitGauge) :
+theorem main_infinite_mass [LamR] (hS : PaperLean.LitScalar) (hG : PaperLean.LitGauge) :
     ∃ δbar : ℝ, 0 < δbar ∧ δbar ≤ (10 : ℝ) ^ (-399 : ℤ) ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δbar → ∃ ℓmin : ℝ, ∀ ℓ : ℝ, ℓmin ≤ ℓ →
       ∃ (j : ℕ) (C : ℝ) (δm : ℕ → ℕ → ℝ), 0 < j ∧ Even j ∧ (∀ N n, |δm N n| ≤ C / 5 ^ N) ∧ ∃ Zlev : ℕ → Source → ℂ,
         (∀ N, IsLevelLimit δ₀ ℓ δm j N (Zlev N)) ∧ (∃ Z, IsContinuumLimit Zlev Z) ∧
@@ -768,7 +766,7 @@ theorem main_infinite_mass (hS : PaperLean.LitScalar) (hG : PaperLean.LitGauge) 
     factor_elt hZ.choose_spec.2.2.2 (a6 Z hZ).2 a ha⟩⟩
 
 /-- the same witness proves `GoalStatement`. -/
-theorem goal_from_infinite_mass (hS : PaperLean.LitScalar) (hG : PaperLean.LitGauge) : GoalStatement := by
+theorem goal_from_infinite_mass [LamR] (hS : PaperLean.LitScalar) (hG : PaperLean.LitGauge) : GoalStatement := by
   obtain ⟨δbar, h0, h1, H⟩ := main_infinite_mass hS hG
   refine ⟨δbar, h0, h1, fun δ₀ hδ hle => ?_⟩
   obtain ⟨ℓmin, h⟩ := H δ₀ hδ hle
