@@ -30,6 +30,9 @@ def Gap (μ : ℝ) (Z : Source → ℂ) : Prop :=
 
 All of this holds in a window deep in the Higgs phase. In the action above, `λ = e²/8`, so that the photon and the Higgs particle have the same bare mass (the mean-field boundary between type I and type II superconductors), and the coupling is weak: `e⁴` is small compared with `−m²`, with a threshold that is not computed. In three dimensions `e²` is a mass, so the coupling is weak only relative to `m`, whose value itself just sets the unit of mass.
 
+<p align="center"><img src="paper/phase_diagram.svg" width="620" alt="Schematic phase diagram in the plane λ/e², m²/e⁴, with the window of this repository at λ = e²/8"></p>
+<p align="center"><i>Schematic phase diagram, not to scale.</i></p>
+
 The proof is written as a paper and checked in Lean 4, without hypotheses: the formal proof contains proofs of the two estimates on linear operators that it uses, due to Bałaban (1982) and to Bałaban, Imbrie and Jaffe (1985). Bałaban, Brydges, Imbrie and Jaffe had proven a mass gap on the lattice of spacing one (Ann. Phys. 158, 1984).
 
 M. Goldstein and A. Guevara
