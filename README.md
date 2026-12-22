@@ -1,6 +1,6 @@
 # The mass gap of the three-dimensional abelian Higgs model
 
-This repository provides a proof of the mass gap in scalar QED3 through the Higgs mechanism. It complements our previous construction of the model in both the Higgs and Coulomb phases, see https://github.com/marikgoldstein/scalar-qed-existence (the Osterwalder-Schrader axioms)
+This repository provides a proof of the mass gap in scalar QED3 through the Higgs mechanism. It complements our previous construction of the model in both the Higgs and Coulomb phases, see https://github.com/marikgoldstein/scalar-qed-existence (the Osterwalder-Schrader axioms).
 
 More precisely, for a family of Villain lattice models, we prove and unconditionally formalize the following: 
 
@@ -21,9 +21,9 @@ def Gap (μ : ℝ) (Z : Source → ℂ) : Prop :=
 ```
 In particular we study the window
 
-$$0<\delta_0\le\bar\delta\le 10^{-399},\qquad 0<e\le e_*(\delta_0),\qquad \lambda=e^2/8$$
+$$0<\delta_0\le\bar\delta,\qquad 0<e\le e_*(\delta_0),\qquad \lambda=e^2/8$$
 
-where ​ δ₀ ⁠ is the unit of length, ​ e ⁠ the charge and ​ λ ⁠ the quartic coupling: weak coupling, and the photon and the Higgs particle have the same bare mass. Neither ​ δ̄ ⁠ nor ​ e* ⁠ is computed.
+where `δ₀` is the unit of length, `e` the charge and `λ` the quartic coupling: weak coupling, and the photon and the Higgs particle have the same bare mass. The thresholds `δ̄ ≤ 10⁻³⁹⁹` and `e*(δ₀)` are not computed.
 
 The proof is written as a paper and checked in Lean 4, without hypotheses: the formal proof contains proofs of the two estimates on linear operators that it uses, due to Bałaban (1982) and to Bałaban, Imbrie and Jaffe (1985). Bałaban, Brydges, Imbrie and Jaffe had proven a mass gap on the lattice of spacing one (Ann. Phys. 158, 1984).
 
@@ -50,10 +50,10 @@ This repository borrows from two libraries:
 - That the theory is interacting in the sense of scattering (haven't tried)
 - Other ratios of the couplings or strong coupling, in particular what happens at phase transition. 
 
- Is the theory actual scalar QED3? It is not shown that the the limit is actually the standard abelian Higgs action. One can convince oneself this is the case by running lattice simulations at e.g. couplings e² = 0.25, 0.5 , 1 with unit mass ratio, with finer and finer spacing, and comparing with the expected 1-loop perturbation theory. 4pt function matches up to a reminder of -0.069(10) × e⁴ (the expected size of the next correction). However, we note this is outside the window defined above.
+Is the theory actually scalar QED3? It is not shown that the limit is actually the standard abelian Higgs action. One can convince oneself this is the case by running lattice simulations at e.g. couplings e² = 0.25, 0.5 , 1 with unit mass ratio, with finer and finer spacing, and comparing with the expected 1-loop perturbation theory. 4pt function matches up to a remainder of -0.069(10) × e⁴ (the expected size of the next correction). However, we note this is outside the window defined above.
 
 `lean/README.md` says each point precisely, with the Lean statements that show it.
 
-## Licence
+## License
 
-The whole package is under the Apache License 2.0. `LICENSE` is for the files of this project, copyright 2026 the authors of the package. `lean/Balaban/` contains 28 files of balaban-lean, copyright 2026 Scott Armstrong, without change, under his copy of the same licence (`lean/Balaban/LICENSE`).
+The whole package is under the Apache License 2.0. `LICENSE` is for the files of this project, copyright 2026 the authors of the package. `lean/Balaban/` contains 28 files of balaban-lean, copyright 2026 Scott Armstrong, without change, under his copy of the same license (`lean/Balaban/LICENSE`).
