@@ -16,7 +16,7 @@ More precisely, for a family of Villain lattice models, we demonstrate and uncon
 - every continuum limit is non-trivial: its Hilbert space contains more than the vacuum;
 - no continuum limit is a free field: a truncated four-point function of the field strength at four different times is positive, and so is the fourth cumulant of a smeared field strength.
 
-Statements 1 and 3 are borrowed from the existence proof but formalized here.
+Statements 1 and 3 are borrowed from the existence proof but formalized here. The proof holds in a window deep in the Higgs phase, `e⁴` is small compared with `−m²`. and `λ = e²/8`, so that the photon and the Higgs particle have the same bare mass.
 
 The precise statements of the theorems are found in `lean/README.md` (`PaperLean.mainThmU`) and in Theorem 1.1 of the paper. For instance, the mass gap statement is:
 
@@ -27,11 +27,6 @@ def Gap (μ : ℝ) (Z : Source → ℂ) : Prop :=
     ‖SformShift Z t a b - Sbar Z a * Sval Z b‖ ^ 2
       ≤ Real.exp (-2 * μ * t) * (Sform Z a a).re * (Sform Z b b).re
 ```
-
-All of this holds in a window deep in the Higgs phase. In the action above, `λ = e²/8`, so that the photon and the Higgs particle have the same bare mass (the mean-field boundary between type I and type II superconductors), and the coupling is weak: `e⁴` is small compared with `−m²`, with a threshold that is not computed. In three dimensions `e²` is a mass, so the coupling is weak only relative to `m`, whose value itself just sets the unit of mass.
-
-<p align="center"><img src="paper/phase_diagram.svg" width="620" alt="Schematic phase diagram in the plane λ/e², m²/e⁴, with the window of this repository at λ = e²/8"></p>
-<p align="center"><i>Schematic phase diagram, not to scale.</i></p>
 
 The proof is written as a paper and checked in Lean 4, without hypotheses: the formal proof contains proofs of the two estimates on linear operators that it uses, due to Bałaban (1982) and to Bałaban, Imbrie and Jaffe (1985). Bałaban, Brydges, Imbrie and Jaffe had proven a mass gap on the lattice of spacing one (Ann. Phys. 158, 1984).
 
